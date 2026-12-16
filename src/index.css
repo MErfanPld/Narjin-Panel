@@ -1,0 +1,386 @@
+@import "tailwindcss";
+@plugin "daisyui";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ============================================================ */
+/*  THEME — all custom tokens go here (v4 CSS-first)             */
+/* ============================================================ */
+@theme {
+  /* -------- primary-green palette -------- */
+  --color-primary-green-50: #e6f4f0;
+  --color-primary-green-100: #d1f0e8;
+  --color-primary-green-200: #a3e0d1;
+  --color-primary-green-300: #75d1ba;
+  --color-primary-green-400: #47c1a3;
+  --color-primary-green-500: #19705d;
+  --color-primary-green-600: #14584b;
+  --color-primary-green-700: #0f4038;
+  --color-primary-green-800: #0a2826;
+  --color-primary-green-900: #051013;
+
+  /* -------- app font -------- */
+  --font-main: "mainFont", sans-serif;
+}
+
+/* ============================================================ */
+/*  SAFELIST — v4 replacement for tailwind.config safelist       */
+/*  Ensures these dynamically-referenced classes are generated   */
+/* ============================================================ */
+
+/* ---------- primary-green ---------- */
+@source inline("{bg,text,border,from,to}-primary-green-{50,100,200,300,400,500,600,700,800,900}");
+@source inline("{hover:,focus:,dark:,dark:hover:,dark:focus:}{bg,text,border,from,to}-primary-green-{50,100,200,300,400,500,600,700,800,900}");
+@source inline("{border,border-b-2,border-s}-primary-green-{50,100,200,300,400,500,600,700,800,900}");
+@source inline("marker:text-primary-green-{50,100,200,300,400,500,600,700,800,900}");
+@source inline("accent-primary-green-{50,100,200,300,400,500,600,700,800,900}");
+@source inline("bg-gradient-to-br from-primary-green-{50,100,200,300,400,500,600,700,800,900}");
+
+/* ---------- orange ---------- */
+@source inline("{bg,text,border,from,to}-orange-{50,100,200,300,400,500,600,700,800,900}");
+@source inline("{hover:,focus:,dark:,dark:hover:,dark:focus:}{bg,text,border,from,to}-orange-{50,100,200,300,400,500,600,700,800,900}");
+@source inline("{border,border-b-2,border-s}-orange-{50,100,200,300,400,500,600,700,800,900}");
+@source inline("marker:text-orange-{50,100,200,300,400,500,600,700,800,900}");
+@source inline("accent-orange-{50,100,200,300,400,500,600,700,800,900}");
+@source inline("bg-gradient-to-br from-orange-{50,100,200,300,400,500,600,700,800,900}");
+
+/* ---------- blue ---------- */
+@source inline("{bg,text,border,from,to}-blue-{50,100,200,300,400,500,600,700,800,900}");
+@source inline("{hover:,focus:,dark:,dark:hover:,dark:focus:}{bg,text,border,from,to}-blue-{50,100,200,300,400,500,600,700,800,900}");
+@source inline("{border,border-b-2,border-s}-blue-{50,100,200,300,400,500,600,700,800,900}");
+@source inline("marker:text-blue-{50,100,200,300,400,500,600,700,800,900}");
+@source inline("accent-blue-{50,100,200,300,400,500,600,700,800,900}");
+@source inline("bg-gradient-to-br from-blue-{50,100,200,300,400,500,600,700,800,900}");
+
+/* ---------- red ---------- */
+@source inline("{bg,text,border,from,to}-red-{50,100,200,300,400,500,600,700,800,900}");
+@source inline("{hover:,focus:,dark:,dark:hover:,dark:focus:}{bg,text,border,from,to}-red-{50,100,200,300,400,500,600,700,800,900}");
+@source inline("{border,border-b-2,border-s}-red-{50,100,200,300,400,500,600,700,800,900}");
+@source inline("marker:text-red-{50,100,200,300,400,500,600,700,800,900}");
+@source inline("accent-red-{50,100,200,300,400,500,600,700,800,900}");
+@source inline("bg-gradient-to-br from-red-{50,100,200,300,400,500,600,700,800,900}");
+
+/* ---------- green ---------- */
+@source inline("{bg,text,border,from,to}-green-{50,100,200,300,400,500,600,700,800,900}");
+@source inline("{hover:,focus:,dark:,dark:hover:,dark:focus:}{bg,text,border,from,to}-green-{50,100,200,300,400,500,600,700,800,900}");
+@source inline("{border,border-b-2,border-s}-green-{50,100,200,300,400,500,600,700,800,900}");
+@source inline("marker:text-green-{50,100,200,300,400,500,600,700,800,900}");
+@source inline("accent-green-{50,100,200,300,400,500,600,700,800,900}");
+@source inline("bg-gradient-to-br from-green-{50,100,200,300,400,500,600,700,800,900}");
+
+/* ============================================================ */
+/*  THEME COLOR (dynamic via JS)                                 */
+/* ============================================================ */
+:root {
+  --theme-color: #19705d;
+}
+
+/* ============================================================ */
+/*  COMPONENTS                                                   */
+/* ============================================================ */
+@layer components {
+  .primary-btn {
+    width: 100%;
+    height: 3rem;
+    background-color: #f97316;
+    color: #ffffff;
+    font-size: 1rem;
+    font-weight: 500;
+    border-radius: 9999px;
+    padding: 0.5rem 1rem;
+    cursor: pointer;
+    transition: background-color 0.3s;
+  }
+  .primary-btn:hover {
+    background-color: #ea580c;
+  }
+
+  .primary-title {
+    color: #1f2937;
+    font-size: 1.25rem;
+    font-weight: 600;
+  }
+
+  .primary-input {
+    outline: 2px solid #d1d5db;
+    background-color: #ffffff;
+    padding: 0.5rem 1rem;
+    border-radius: 0.75rem;
+    color: #1f2937;
+    font-weight: 500;
+    height: 3rem;
+    width: 100%;
+  }
+  .primary-input:focus {
+    outline-color: var(--theme-color);
+  }
+
+  .primary-input-green {
+    outline: 2px solid #d1d5db;
+    background-color: #ffffff;
+    padding: 0.5rem 1rem;
+    border-radius: 0.75rem;
+    color: #1f2937;
+    font-weight: 500;
+    height: 3rem;
+    width: 100%;
+  }
+  .primary-input-green:focus {
+    outline-color: var(--color-primary-green-500);
+  }
+
+  :where(.dark) .primary-input,
+  :where(.dark) .primary-input-green {
+    background-color: #374151;
+    color: #f3f4f6;
+    outline-color: #6b7280;
+  }
+  :where(.dark) .primary-input:focus {
+    outline-color: var(--theme-color);
+  }
+  :where(.dark) .primary-input-green:focus {
+    outline-color: var(--color-primary-green-500);
+  }
+}
+
+/* ============================================================ */
+/*  FONTS                                                        */
+/* ============================================================ */
+@font-face {
+  font-family: "mainFont";
+  src: url("/fonts/IranSansX(Pro)/Farsi numerals/IRANSansXFaNum-Regular.ttf");
+}
+
+body,
+html {
+  font-family: var(--font-main) !important;
+  background-color: #f1f5f9; /* slate-100 */
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.dark body,
+.dark html {
+  background-color: #111827; /* gray-900 */
+}
+
+.Toastify__toast {
+  font-family: var(--font-main) !important;
+}
+
+/* ============================================================ */
+/*  AUTH BACKGROUND                                              */
+/* ============================================================ */
+#auth_bg {
+  background-image: url("/images/authImage/auth-pic-3.jpg");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: cover;
+  overflow: hidden;
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  margin: 0;
+}
+
+#auth_bg::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 100%;
+  height: 100%;
+  background-color: black;
+  opacity: 0.7;
+  z-index: 1;
+}
+
+#auth_bg * {
+  z-index: 10;
+  position: relative;
+}
+
+/* ============================================================ */
+/*  SWIPER                                                       */
+/* ============================================================ */
+.swiper-pagination {
+  display: none;
+}
+
+/* ============================================================ */
+/*  DRIVER.JS — Salon theme (RTL)                                */
+/* ============================================================ */
+#driver-popover-content,
+#driver-popover-title,
+#driver-popover-description,
+.driver-popover-footer,
+.driver-popover-prev-btn,
+.driver-popover-next-btn {
+  font-family: var(--font-main) !important;
+}
+
+.driver-overlay {
+  pointer-events: auto;
+}
+.driver-no-interaction {
+  pointer-events: none !important;
+}
+.driver-active .topbar-motion-fix {
+  transform: none !important;
+}
+
+#rotation_profile {
+  animation: rotate-x-pause 4s linear infinite;
+}
+
+@keyframes rotate-x-pause {
+  0% {
+    transform: rotateY(0deg);
+  }
+  25% {
+    transform: rotateY(360deg);
+  }
+  100% {
+    transform: rotateY(360deg);
+  }
+}
+
+.driver-popover.salon-driver-theme {
+  background: #ffffff;
+  color: #1f2937;
+  border-radius: 1.25rem;
+  box-shadow:
+    0 20px 40px -12px rgba(0, 0, 0, 0.25),
+    0 0 0 1px rgba(0, 0, 0, 0.04);
+  padding: 1.25rem 1.25rem 1rem;
+  max-width: min(320px, calc(100vw - 2rem));
+  font-family: var(--font-main) !important;
+  direction: rtl;
+  text-align: right;
+}
+
+.dark .driver-popover.salon-driver-theme {
+  background: #1f2937;
+  color: #f3f4f6;
+  box-shadow:
+    0 20px 40px -12px rgba(0, 0, 0, 0.5),
+    0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+
+.driver-popover.salon-driver-theme .driver-popover-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  margin-bottom: 0.35rem;
+  color: inherit;
+}
+
+.driver-popover.salon-driver-theme .driver-popover-description {
+  font-size: 0.875rem;
+  line-height: 1.7;
+  color: #6b7280;
+  font-weight: 400;
+}
+
+.dark .driver-popover.salon-driver-theme .driver-popover-description {
+  color: #9ca3af;
+}
+
+.driver-popover.salon-driver-theme .driver-popover-progress-text {
+  font-size: 0.75rem;
+  color: #9ca3af;
+  font-variant-numeric: tabular-nums;
+  direction: ltr;
+  unicode-bidi: isolate;
+  letter-spacing: 0.02em;
+}
+
+.driver-popover.salon-driver-theme .driver-popover-navigation-btns {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: flex-start;
+  margin-top: 1rem;
+}
+
+.driver-popover.salon-driver-theme .driver-popover-prev-btn,
+.driver-popover.salon-driver-theme .driver-popover-next-btn {
+  border: none !important;
+  text-shadow: none !important;
+  border-radius: 9999px !important;
+  padding: 0.5rem 1.1rem !important;
+  font-size: 0.8125rem !important;
+  font-weight: 600 !important;
+  font-family: var(--font-main) !important;
+  cursor: pointer;
+  transition:
+    opacity 0.2s,
+    transform 0.15s;
+}
+
+.driver-popover.salon-driver-theme .driver-popover-prev-btn {
+  background: #f3f4f6 !important;
+  color: #4b5563 !important;
+}
+.dark .driver-popover.salon-driver-theme .driver-popover-prev-btn {
+  background: #374151 !important;
+  color: #e5e7eb !important;
+}
+
+.driver-popover.salon-driver-theme .driver-popover-next-btn {
+  background: var(--theme-color, #19705d) !important;
+  color: #fff !important;
+}
+
+.driver-popover.salon-driver-theme .driver-popover-prev-btn:hover,
+.driver-popover.salon-driver-theme .driver-popover-next-btn:hover {
+  opacity: 0.9;
+  transform: scale(1.02);
+}
+
+.driver-popover.salon-driver-theme .driver-popover-close-btn {
+  color: #9ca3af;
+  transition: color 0.15s;
+}
+.driver-popover.salon-driver-theme .driver-popover-close-btn:hover {
+  color: #ef4444;
+}
+
+.driver-popover.salon-driver-theme .driver-popover-arrow-side-left,
+.driver-popover.salon-driver-theme .driver-popover-arrow-side-right,
+.driver-popover.salon-driver-theme .driver-popover-arrow-side-top,
+.driver-popover.salon-driver-theme .driver-popover-arrow-side-bottom {
+  border-color: #ffffff;
+}
+
+.dark .driver-popover.salon-driver-theme .driver-popover-arrow-side-left,
+.dark .driver-popover.salon-driver-theme .driver-popover-arrow-side-right,
+.dark .driver-popover.salon-driver-theme .driver-popover-arrow-side-top,
+.dark .driver-popover.salon-driver-theme .driver-popover-arrow-side-bottom {
+  border-color: #1f2937;
+}
+
+.driver-active-element {
+  border-radius: 1rem !important;
+}
+
+/* Plans pagination */
+.plans-bullet {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: rgb(209 213 219); /* gray-300 */
+  transition: all 200ms ease;
+  cursor: pointer;
+}
+.plans-bullet-active {
+  width: 20px;
+  background: rgb(107 114 128); /* gray-500 — swap for your accent if desired */
+}
+.dark .plans-bullet {
+  background: rgb(75 85 99);
+}
+.dark .plans-bullet-active {
+  background: rgb(156 163 175);
+}
