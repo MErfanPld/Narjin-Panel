@@ -1,3 +1,4 @@
+import {isAxiosError} from "axios";
 import React, { useCallback, useId, useMemo, useState } from "react";
 import { FaPhoneAlt, FaUser } from "react-icons/fa";
 import { IoIosLock } from "react-icons/io";
@@ -16,19 +17,19 @@ import { useRateLimitGuard } from "../../hooks/useRateLimitGuard";
 
 const ACCENT_CLASSES = {
   green: {
-    text: "text-emerald-500 dark:text-emerald-400",
+    text: "text-emerald-700 dark:text-emerald-400",
     hover: "hover:text-emerald-600 dark:hover:text-emerald-300",
   },
   blue: {
-    text: "text-blue-500 dark:text-blue-400",
+    text: "text-blue-700 dark:text-blue-400",
     hover: "hover:text-blue-600 dark:hover:text-blue-300",
   },
   purple: {
-    text: "text-violet-500 dark:text-violet-400",
+    text: "text-violet-700 dark:text-violet-400",
     hover: "hover:text-violet-600 dark:hover:text-violet-300",
   },
   red: {
-    text: "text-red-500 dark:text-red-400",
+    text: "text-red-700 dark:text-red-400",
     hover: "hover:text-red-600 dark:hover:text-red-300",
   },
 } as const;
@@ -98,6 +99,15 @@ const Register: React.FC = () => {
   });
 
   const [isVisible, setIsVisible] = useState(false);
+  const [challenge,setChallenge] = useState("");
+  const [otp,setOtp] = useState("");
+  const [seconds,setSeconds] = useState(0);
+  React.useEffect(()=>{
+    if (!seconds) return;
+    const timer = setTimeout(()=>setSeconds(seconds-1),1000);
+    return ()=>clearTimeout(timer);
+  },[seconds]);
+  const verifying = !!challenge && challenge === watch("phone_number");
   const registerMutation = useRegister();
   const { themeColor } = useThemeColor();
   const rateLimit = useRateLimitGuard();
@@ -130,9 +140,15 @@ const Register: React.FC = () => {
         last_name: data.last_name.trim(),
         phone_number: data.phone_number,
         password: data.password,
+        otp: verifying ? otp : undefined,
       },
       {
         onError: (error) => {
+          if (isAxiosError(error) && error.response?.data?.code === "otp_required") {
+            setChallenge(data.phone_number);
+            setSeconds(60);
+            setOtp("");
+          }
           rateLimit.triggerFromError(error);
         },
       },
@@ -221,7 +237,7 @@ const Register: React.FC = () => {
                 {errors.first_name && (
                   <p
                     id={firstNameErrorId}
-                    className="text-sm text-red-500 dark:text-red-400"
+                    className="text-sm text-red-700 dark:text-red-400"
                     role="alert"
                   >
                     {errors.first_name.message}
@@ -264,7 +280,7 @@ const Register: React.FC = () => {
                 {errors.last_name && (
                   <p
                     id={lastNameErrorId}
-                    className="text-sm text-red-500 dark:text-red-400"
+                    className="text-sm text-red-700 dark:text-red-400"
                     role="alert"
                   >
                     {errors.last_name.message}
@@ -312,7 +328,7 @@ const Register: React.FC = () => {
               {errors.phone_number && (
                 <p
                   id={phoneErrorId}
-                  className="text-sm text-red-500 dark:text-red-400"
+                  className="text-sm text-red-700 dark:text-red-400"
                   role="alert"
                 >
                   {errors.phone_number.message}
@@ -370,7 +386,7 @@ const Register: React.FC = () => {
               {errors.password && (
                 <p
                   id={passwordErrorId}
-                  className="text-sm text-red-500 dark:text-red-400"
+                  className="text-sm text-red-700 dark:text-red-400"
                   role="alert"
                 >
                   {errors.password.message}
@@ -399,13 +415,23 @@ const Register: React.FC = () => {
               </div>
             </div>
 
+            {verifying && <div>
+              <label>کد تأیید پیامک‌شده به {challenge}
+                <input className="primary-input" inputMode="numeric" autoComplete="one-time-code" dir="ltr"
+                  value={otp} onChange={e=>setOtp(normalizePhoneInput(e.target.value).slice(0,6))}/>
+              </label>
+              <button type="button" className="my-3 underline" disabled={seconds>0 || isLoading}
+                onClick={()=>{setChallenge("");setOtp("");}}>
+                {seconds ? "ارسال مجدد تا " + seconds + " ثانیه" : "تغییر به مرحله دریافت کد"}
+              </button>
+            </div>}
             <Button
               type="submit"
-              disabled={submitDisabled}
+              disabled={submitDisabled || (verifying && otp.length !== 6)}
               className="h-11 w-full active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transform-none"
               aria-live="polite"
             >
-              {submitLabel}
+              {isLoading ? submitLabel : verifying ? "تأیید و ثبت‌نام" : "دریافت کد تأیید"}
             </Button>
 
             {isRateLimited && (

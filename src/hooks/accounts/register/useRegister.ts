@@ -1,3 +1,4 @@
+import {isAxiosError} from "axios";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "../../../context/AuthContext";
 import { registerFn } from "../../../services/accounts/register/registerFn";
@@ -33,6 +34,10 @@ export const useRegister = () => {
       navigate("/role-authentication", { replace: true });
     },
     onError: (error: unknown) => {
+      if (isAxiosError(error) && error.response?.data?.code === "otp_required") {
+        toast.success("کد پیامک‌شده را وارد کنید");
+        return;
+      }
       toast.error(parseApiError(error));
       if (!isRateLimited(error)) {
         clearAuthTokens();

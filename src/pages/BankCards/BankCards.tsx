@@ -1,3 +1,4 @@
+import { validCard, cleanCard } from "../../utils/booking";
 import React, { useState, useEffect, useCallback } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -33,7 +34,7 @@ import { useThemeColor } from "../../context/ThemeColor";
 import { themeBgSolid } from "../../utils/themeClasses"; // ⬅️ ADDED
 
 const schema = z.object({
-  num_code: z.string().min(16, "شماره کارت نامعتبر است").max(26),
+  num_code: z.string().refine(validCard, "شماره کارت یا شبا معتبر نیست"),
   name_bank: z.string().min(2, "نام بانک را وارد کنید"),
   card_holder_name: z.string().min(2, "نام صاحب حساب را وارد کنید"),
   description: z.string().optional(),
@@ -310,7 +311,7 @@ const BankCards: React.FC = () => {
             </label>
             <div className="relative">
               <input
-                {...register("num_code")}
+                {...register("num_code", {setValueAs: cleanCard})}
                 dir="ltr"
                 className="primary-input pl-12"
                 placeholder="6037 9975 1234 5678"

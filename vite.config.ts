@@ -54,17 +54,7 @@ export default defineConfig({
       workbox: {
         navigateFallback: "/index.html",
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
-        runtimeCaching: [
-          {
-            urlPattern:
-              /^https:\/\/queuingprojectapi\.pythonanywhere\.com\/.*/i,
-            handler: "NetworkFirst",
-            options: {
-              cacheName: "api-cache",
-              expiration: { maxEntries: 64, maxAgeSeconds: 60 * 60 },
-            },
-          },
-        ],
+        runtimeCaching: [],
       },
     }),
   ],

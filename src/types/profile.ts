@@ -7,6 +7,7 @@ export interface GetProfile {
   birthday_day?: number | null;
   birthday_month?: number | null;
   is_owner: boolean;
+  has_salon_role?: boolean;
   is_superuser: boolean;
   is_staff: boolean;
   is_active?: boolean;

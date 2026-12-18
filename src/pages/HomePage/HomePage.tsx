@@ -1,3 +1,4 @@
+import { duration } from "../../utils/booking";
 import React, { useMemo } from "react";
 import { getGreeting } from "../../utils/greetings";
 import { Link, useNavigate } from "react-router";
@@ -19,6 +20,8 @@ import Button from "../../components/Button/Button";
 import { themeText } from "../../utils/themeClasses";
 
 const BUSINESS_TYPE_LABELS: Record<string, string> = {
+  female_salon: "سالن زیبایی زنانه",
+  male_salon: "آرایشگاه مردانه",
   salon: "سالن زیبایی",
   barbershop: "آرایشگاه مردانه",
   spa: "اسپا",
@@ -212,7 +215,7 @@ const HomePage: React.FC = () => {
                 )}
                 <div className="mt-3 flex items-center justify-between text-sm">
                   <span className="text-gray-500 dark:text-gray-400">
-                    {service.duration ? `${service.duration} دقیقه` : "—"}
+                    {service.duration ? duration(service.duration) : "—"}
                   </span>
                   <span
                     className={`font-bold ${themeText[themeColor as ThemeColorName]}`}

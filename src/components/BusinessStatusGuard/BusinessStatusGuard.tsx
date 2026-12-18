@@ -23,7 +23,7 @@ export const BusinessStatusGuard: React.FC<{ children: React.ReactNode }> = ({
     error,
     refetch,
     isFetching,
-  } = useBusinessMe();
+  } = useBusinessMe(isOwnerFlow);
 
   if (!isAuthenticated) {
     return <Navigate to="/login" state={{ from: location }} replace />;

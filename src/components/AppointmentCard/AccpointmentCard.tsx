@@ -1,3 +1,4 @@
+import { type BookingInfo, schedule, duration, cancellation, paymentText } from "../../utils/booking";
 import React from "react";
 import { useNavigate } from "react-router";
 import { FaEye, FaUser } from "react-icons/fa";
@@ -7,7 +8,7 @@ import DetailsMenu from "../DetailsMenu/DetailsMenu";
 import { useCancelAppointment } from "../../hooks/appointments/useCancelAppointment";
 
 interface AppointmentCardProps {
-  appointment: {
+  appointment: BookingInfo & {
     id: number;
     service?: { name?: string; price?: string; duration?: string };
     status: string;
@@ -73,7 +74,7 @@ const AppointmentCard: React.FC<AppointmentCardProps> = ({ appointment }) => {
 
   const handleCancel = () => {
     if (!canCancel || cancelMutation.isPending) return;
-    if (!window.confirm("این نوبت لغو شود؟")) return;
+    if (!window.confirm(cancellation(appointment))) return;
     cancelMutation.mutate();
   };
 
@@ -126,10 +127,11 @@ const AppointmentCard: React.FC<AppointmentCardProps> = ({ appointment }) => {
             )}
           </p>
 
+          <p className="text-sm">{schedule(appointment)}</p><p>{paymentText(appointment)}</p>
           {(appointment.service?.price || appointment.service?.duration) && (
             <div className="mt-3 flex flex-wrap gap-3 text-xs text-gray-500 dark:text-gray-400">
               {appointment.service?.duration && (
-                <span>{appointment.service.duration} دقیقه</span>
+                <span>{duration(appointment.service.duration)}</span>
               )}
               {appointment.service?.price && (
                 <span className="font-medium text-gray-700 dark:text-gray-200">

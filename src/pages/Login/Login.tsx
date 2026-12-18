@@ -1,3 +1,4 @@
+import {useJoinedBusiness} from "../../context/JoinedBusinessContext";
 import React, { useCallback, useId, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { FaPhoneAlt } from "react-icons/fa";
@@ -21,25 +22,25 @@ import { useRateLimitGuard } from "../../hooks/useRateLimitGuard";
 
 const ACCENT_CLASSES = {
   green: {
-    text: "text-emerald-500 dark:text-emerald-400",
+    text: "text-emerald-700 dark:text-emerald-400",
     ring: "focus:ring-emerald-500/30",
     hover: "hover:text-emerald-600 dark:hover:text-emerald-300",
     bg: "bg-emerald-500",
   },
   blue: {
-    text: "text-blue-500 dark:text-blue-400",
+    text: "text-blue-700 dark:text-blue-400",
     ring: "focus:ring-blue-500/30",
     hover: "hover:text-blue-600 dark:hover:text-blue-300",
     bg: "bg-blue-500",
   },
   purple: {
-    text: "text-violet-500 dark:text-violet-400",
+    text: "text-violet-700 dark:text-violet-400",
     ring: "focus:ring-violet-500/30",
     hover: "hover:text-violet-600 dark:hover:text-violet-300",
     bg: "bg-violet-500",
   },
   red: {
-    text: "text-red-500 dark:text-red-400",
+    text: "text-red-700 dark:text-red-400",
     ring: "focus:ring-red-500/30",
     hover: "hover:text-red-600 dark:hover:text-red-300",
     bg: "bg-red-500",
@@ -113,6 +114,7 @@ const Login: React.FC = () => {
   const loginMutation = useLogin();
   const { themeColor } = useThemeColor();
   const queryClient = useQueryClient();
+  const {setJoinedBusiness,clearJoinedBusiness} = useJoinedBusiness();
   const { login: loginContext } = useAuth();
   const { setUserType } = useUserType();
   const rateLimit = useRateLimitGuard();
@@ -137,10 +139,13 @@ const Login: React.FC = () => {
       onSuccess: async (res) => {
         toast.success("ورود موفقیت‌آمیز بود!", { id: toastId });
         queryClient.setQueryData(["userProfile"], res.user);
+        queryClient.invalidateQueries({queryKey:["userProfile"]});
         loginContext({ access: res.access, refresh: res.refresh }, res.user);
 
         const isOwner = !!res.user?.is_owner;
-        const joined = localStorage.getItem("joinedBusiness");
+        const joined = res.last_salon;
+        if (joined && !isOwner) setJoinedBusiness(joined);
+        else clearJoinedBusiness();
 
         if (isOwner) {
           setUserType("owner");
@@ -238,7 +243,7 @@ const Login: React.FC = () => {
               {errors.phone_number && (
                 <p
                   id={phoneErrorId}
-                  className="text-sm text-red-500 dark:text-red-400"
+                  className="text-sm text-red-700 dark:text-red-400"
                   role="alert"
                 >
                   {errors.phone_number.message}
@@ -303,7 +308,7 @@ const Login: React.FC = () => {
               {errors.password && (
                 <p
                   id={passwordErrorId}
-                  className="text-sm text-red-500 dark:text-red-400"
+                  className="text-sm text-red-700 dark:text-red-400"
                   role="alert"
                 >
                   {errors.password.message}

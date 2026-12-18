@@ -11,6 +11,7 @@ export const useGetAppointments = () => {
 
   return useQuery({
     queryKey: ["appointments", "mine"],
+    staleTime: 0,
     queryFn: getAppointments,
     enabled: isAuthenticated && !isOwner,
     refetchInterval: 60_000,

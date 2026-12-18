@@ -18,6 +18,7 @@ export interface BusinessItem {
 }
 
 export interface BusinessResponse {
+  booking_confirmation_mode?: "automatic" | "manual";
   id: number;
   name: string;
   slug: string;

@@ -1,3 +1,4 @@
+import { duration, schedule, paymentText, canPay, cancellation } from "../../utils/booking";
 import React, { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import Loading from "../../components/Loading/Loading";
@@ -86,7 +87,7 @@ const ViewAppointment: React.FC = () => {
 
   const handleCancel = () => {
     if (!canCancel || cancelMutation.isPending) return;
-    if (!window.confirm("این نوبت لغو شود؟")) return;
+    if (!window.confirm(cancellation(appointmentData ?? {}))) return;
     cancelMutation.mutate(undefined, {
       onSuccess: () => {
         queryClient.invalidateQueries({
@@ -124,8 +125,9 @@ const ViewAppointment: React.FC = () => {
       "-----------------------------",
       `سرویس: ${appointmentData.service?.name ?? ""}`,
       `توضیحات: ${appointmentData.service?.description ?? ""}`,
-      `مدت زمان: ${appointmentData.service?.duration ?? ""}`,
-      `قیمت: ${appointmentData.service?.price ?? ""} تومان`,
+      schedule(appointmentData), paymentText(appointmentData),
+      `مدت زمان: ${duration(appointmentData.service?.duration)}`,
+      `قیمت: ${price.toLocaleString("fa-IR")} تومان`,
       "",
       `آرایشگر: ${employeeName}`,
       `مهارت: ${skill}`,
@@ -180,6 +182,7 @@ const ViewAppointment: React.FC = () => {
               {appointmentData.get_status || appointmentData.status}
             </span>
           </div>
+          <p className="my-3 font-semibold">{schedule(appointmentData)}</p><p>{paymentText(appointmentData)}</p>
           {appointmentData.service?.description && (
             <p className="mt-2 text-sm leading-6 text-white/90">
               {appointmentData.service.description}
@@ -191,7 +194,7 @@ const ViewAppointment: React.FC = () => {
           <Row
             icon={<LuAlarmClock className={`text-lg text-${themeColor}-500`} />}
             label="مدت زمان"
-            value={appointmentData.service?.duration}
+            value={duration(appointmentData.service?.duration)}
           />
           <Row
             icon={
@@ -267,13 +270,9 @@ const ViewAppointment: React.FC = () => {
           </Button>
         )}
 
-        <Button
-          type="button"
-          onClick={() => setIsModalOpen(true)}
-          disabled={appointmentData.status === "canceled"}
-        >
-          تکمیل پرداخت
-        </Button>
+        {canPay(appointmentData) && <Button type="button" onClick={() => setIsModalOpen(true)}>
+          {appointmentData.payment_status === "partially_paid" ? "پرداخت مانده مبلغ" : "تکمیل پرداخت"}
+        </Button>}
 
         <button
           type="button"
@@ -321,7 +320,7 @@ const ViewAppointment: React.FC = () => {
                   </span>
                 </p>
                 <p className="mt-2 text-xs leading-5 text-gray-500">
-                  کیف پول و درگاه آنلاین حذف شده‌اند. مبلغ را کارت‌به‌کارت واریز
+                  مانده مبلغ را کارت‌به‌کارت واریز
                   کنید و فیش را از صفحه پرداخت ثبت کنید.
                 </p>
               </div>
@@ -329,12 +328,7 @@ const ViewAppointment: React.FC = () => {
                 type="button"
                 onClick={() => {
                   setIsModalOpen(false);
-                  navigate("/submit-manual-payment", {
-                    state: {
-                      appointmentId: appointmentData.id,
-                      amount: price,
-                    },
-                  });
+                  navigate("/submit-manual-payment?appointment=" + appointmentData.id);
                 }}
               >
                 ثبت فیش کارت‌به‌کارت

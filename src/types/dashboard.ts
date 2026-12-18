@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 // Common types
-type Appointment = {
+type Appointment = import("../utils/booking").BookingInfo & {
   id: number;
   status: string; // Could be more specific if possible values are known
   user: number;

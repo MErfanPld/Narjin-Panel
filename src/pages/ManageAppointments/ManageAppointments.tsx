@@ -1,3 +1,6 @@
+import {paymentText} from "../../utils/booking";
+import api from "../../utils/api";
+import {useBusinessMe} from "../../hooks/business/useBusinessMe";
 import React, { useMemo, useState } from "react";
 import toast from "react-hot-toast";
 import { motion } from "framer-motion";
@@ -70,6 +73,8 @@ const statusMeta = (status?: string) => {
 };
 
 const ManageAppointments: React.FC = () => {
+  const {data:salon, refetch:refreshSalon} = useBusinessMe();
+  const [savingMode,setSavingMode] = useState(false);
   const { themeColor } = useThemeColor();
   const [filter, setFilter] = useState<FilterKey>("pending");
   const [busyId, setBusyId] = useState<number | null>(null);
@@ -201,10 +206,22 @@ const ManageAppointments: React.FC = () => {
         </div>
       </div>
 
-      <p className="text-xs leading-6 text-gray-500 dark:text-gray-400">
-        نوبت‌های جدید با وضعیت <b>در انتظار</b> ثبت می‌شوند. بعد از تأیید یا رد
-        شما، وضعیت برای مشتری نمایش داده می‌شود.
-      </p>
+      {salon && <label className="block text-sm">نحوه تأیید نوبت‌ها
+        <select className="primary-input mt-2" value={salon.booking_confirmation_mode ?? "automatic"}
+          disabled={savingMode} onChange={async event => {
+            setSavingMode(true);
+            try {
+              await api.patch("/business/"+salon.id+"/",{booking_confirmation_mode:event.target.value});
+              await refreshSalon();
+              toast.success("نحوه تأیید ذخیره شد");
+            } catch(error) { toast.error(parseApiError(error)); }
+            finally { setSavingMode(false); }
+          }}>
+          <option value="automatic">تأیید خودکار نوبت‌ها</option>
+          <option value="manual">تأیید دستی توسط مدیر سالن</option>
+        </select>
+        {salon.booking_confirmation_mode === "manual" ? "نوبت‌های جدید منتظر بررسی شما می‌مانند." : "نوبت‌های جدید خودکار تأیید می‌شوند."}
+      </label>}
 
       <div className="flex flex-wrap gap-2">
         {FILTERS.map((f) => {
@@ -292,6 +309,7 @@ const ManageAppointments: React.FC = () => {
                   </div>
                 </div>
 
+                <p className="mt-2 text-sm">{paymentText(item)}</p>
                 {item.status === "pending" && (
                   <div className="mt-4 flex flex-wrap gap-2">
                     <button

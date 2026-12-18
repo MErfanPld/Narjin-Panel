@@ -1,3 +1,5 @@
+import {useGetProfile} from "../profile/useGetProfile";
+import {useUserType} from "../../context/UserTypeContext";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 import {
@@ -36,12 +38,15 @@ export const usePlans = () =>
  * اصلی‌ترین هوک — فقط از access استفاده کن
  */
 export const useSubscriptionAccess = (enabled = true) => {
+  const {data:profile} = useGetProfile();
+  const {userType} = useUserType();
+  const hasSalonRole = userType === "owner" || profile?.has_salon_role || profile?.is_owner || profile?.is_superuser;
   const { isAuthenticated } = useAuth();
 
   return useQuery({
     queryKey: subscriptionKeys.access,
     queryFn: getSubscriptionAccess,
-    enabled: Boolean(isAuthenticated && enabled),
+    enabled: Boolean(isAuthenticated && enabled && hasSalonRole),
     staleTime: 30_000,
     retry: false,
   });

@@ -1,3 +1,4 @@
+import type {BookingInfo} from "../utils/booking";
 import { GetEmployeesItem } from "./employees";
 import { GetServicesItem } from "./services";
 
@@ -45,7 +46,7 @@ export type UpdateAppointmentBusinessPayload = {
   status: AppointmentStatus;
 };
 
-export interface Appointment {
+export interface Appointment extends BookingInfo {
   id: number;
   // date: string;
   // time: string;
@@ -68,7 +69,7 @@ export type AppointmentUpdate = {
   employee_id: number;
 };
 
-export interface AppointmentById {
+export interface AppointmentById extends BookingInfo {
   id: number;
   date: string;
   time: string;

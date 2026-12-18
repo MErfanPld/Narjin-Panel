@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   FaSpinner,
@@ -10,8 +10,8 @@ import {
   FaPhone,
   FaMapMarkerAlt,
   FaHashtag,
-  FaUserClock,
-  FaUsers,
+
+
   FaCheck,
 } from "react-icons/fa";
 import { useNavigate } from "react-router";
@@ -45,15 +45,9 @@ const BUSINESS_TYPE_LABELS: Record<string, string> = {
   female_salon: "سالن زیبایی زنانه",
 };
 
-export const WaitingRoom: React.FC<WaitingRoomProps> = ({
-  estimatedTime = 24,
-  position = 3,
-  totalAhead = 5,
-}) => {
+export const WaitingRoom: React.FC<WaitingRoomProps> = () => {
   const { data: businessData, isLoading, error } = useBusinessMe();
 
-  const [timeLeft, setTimeLeft] = useState(estimatedTime);
-  const [progress, setProgress] = useState(0);
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
@@ -79,18 +73,6 @@ export const WaitingRoom: React.FC<WaitingRoomProps> = ({
     // You might want to add additional logic here based on your backend
     return "pending";
   }, [isLoading, error, businessData]);
-
-  // Handle waiting timer progress
-  useEffect(() => {
-    if (currentStatus !== "pending") return;
-
-    const interval = setInterval(() => {
-      setTimeLeft((prev) => Math.max(0, prev - 0.01));
-      setProgress((prev) => Math.min(100, prev + 0.01));
-    }, 1000);
-
-    return () => clearInterval(interval);
-  }, [currentStatus]);
 
   if (isLoading) {
     return (
@@ -211,53 +193,6 @@ export const WaitingRoom: React.FC<WaitingRoomProps> = ({
                       title="شماره تماس"
                       value={businessData.phone_number}
                     />
-                  </div>
-                </div>
-              )}
-
-              {/* Pending Progress */}
-              {currentStatus === "pending" && (
-                <div className="space-y-4">
-                  <div>
-                    <div className="flex justify-between items-center mb-2">
-                      <span className="text-sm font-medium text-gray-700">
-                        زمان تقریبی بررسی
-                      </span>
-                      <span className="text-sm font-bold text-primary-green-600">
-                        {Math.ceil(timeLeft)} ساعت
-                      </span>
-                    </div>
-                    <div className="w-full bg-gray-200 rounded-full h-2.5 overflow-hidden">
-                      <div
-                        className="h-full bg-gradient-to-r from-primary-green-500 to-emerald-500 transition-all duration-500 rounded-full"
-                        style={{ width: `${Math.min(progress, 100)}%` }}
-                      />
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-3">
-                    <div className="bg-primary-green-50 rounded-xl p-3 sm:p-4 text-center border border-primary-green-100">
-                      <div className="flex items-center justify-center gap-2">
-                        <FaUserClock className="text-primary-green-500 text-xl" />
-                        <div className="text-2xl font-bold text-primary-green-600">
-                          {position}
-                        </div>
-                      </div>
-                      <div className="text-xs sm:text-sm text-gray-600 mt-1">
-                        موقعیت شما در صف
-                      </div>
-                    </div>
-                    <div className="bg-primary-green-50 rounded-xl p-3 sm:p-4 text-center border border-primary-green-100">
-                      <div className="flex items-center justify-center gap-2">
-                        <FaUsers className="text-primary-green-500 text-xl" />
-                        <div className="text-2xl font-bold text-primary-green-600">
-                          {totalAhead}
-                        </div>
-                      </div>
-                      <div className="text-xs sm:text-sm text-gray-600 mt-1">
-                        کسب‌وکارهای قبل از شما
-                      </div>
-                    </div>
                   </div>
                 </div>
               )}

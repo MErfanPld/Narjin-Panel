@@ -54,9 +54,9 @@ const PwaInstallPrompt: React.FC = () => {
                 <IoDownloadOutline className="h-6 w-6" />
               </div>
               <div className="min-w-0 flex-1">
-                <h3 className="text-sm font-bold text-gray-900 dark:text-white">
+                <h2 className="text-sm font-bold text-gray-900 dark:text-white">
                   نصب اپلیکیشن نارژین
-                </h3>
+                </h2>
                 <p className="mt-1 text-xs leading-5 text-gray-500 dark:text-gray-400">
                   برای دسترسی سریع‌تر و تجربهٔ بهتر، اپ را روی صفحهٔ اصلی گوشی
                   نصب کنید.
@@ -110,9 +110,9 @@ const PwaInstallPrompt: React.FC = () => {
             >
               <div className="mb-3 flex items-center gap-2">
                 <IoShareOutline className="h-6 w-6 text-blue-500" />
-                <h3 className="text-base font-bold text-gray-900 dark:text-white">
+                <h2 className="text-base font-bold text-gray-900 dark:text-white">
                   نصب روی آیفون / سافاری
-                </h3>
+                </h2>
               </div>
               <ol className="list-decimal space-y-2 pr-5 text-sm leading-6 text-gray-600 dark:text-gray-300">
                 <li>

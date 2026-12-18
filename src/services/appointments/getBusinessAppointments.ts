@@ -1,6 +1,6 @@
 import { getAllPages } from "../../utils/pagination";
 
-export type BusinessAppointment = {
+export type BusinessAppointment = import("../../utils/booking").BookingInfo & {
   id: number;
   status: "pending" | "confirmed" | "canceled" | string;
   customer_name: string;

@@ -16,6 +16,7 @@ export function parseApiError(error: unknown): string {
   const status = axiosError.response?.status;
   const data = axiosError.response?.data;
 
+  if (data && typeof data === "object" && "code" in data && data.code === "invalid_otp") return "کد اشتباه یا منقضی شده است.";
   if (status === 429) {
     const retryAfter = axiosError.response?.headers?.["retry-after"];
     return retryAfter
@@ -23,6 +24,10 @@ export function parseApiError(error: unknown): string {
       : "کمی صبر کنید و دوباره تلاش کنید.";
   }
 
+  if (status === 401 && axiosError.config?.url?.includes("/accounts/login")) return "شماره موبایل یا رمز عبور صحیح نیست.";
+  if (status && status >= 500) return "مشکلی در ارتباط با سرور پیش آمده است. دوباره تلاش کنید.";
+  if (axiosError.code === "ERR_NETWORK") return "اتصال اینترنت خود را بررسی کنید.";
+  if (data && typeof data === "object" && "code" in data && data.code === "duplicate_tracking_code") return "این کد پیگیری قبلاً ثبت شده است.";
   if (status === 401) {
     return "نشست شما منقضی شده. دوباره وارد شوید.";
   }

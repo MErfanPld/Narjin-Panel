@@ -1,3 +1,4 @@
+import {schedule} from "../../utils/booking";
 import React, { useMemo, useState, useEffect } from "react";
 import { useNavigate } from "react-router";
 import { useQueryClient } from "@tanstack/react-query";
@@ -239,14 +240,17 @@ const Reserve: React.FC = () => {
         random_code: randomCode,
       },
       {
-        onSuccess: () => {
-          toast.success("رزرو با موفقیت ثبت شد");
+        onSuccess: (booking) => {
+          toast.success("رزرو ثبت شد · " + schedule(booking));
           queryClient.invalidateQueries({ queryKey: ["appointments"] });
+          queryClient.invalidateQueries({queryKey:["dashboard-today"]});
           queryClient.invalidateQueries({ queryKey: ["available-times"] });
           queryClient.invalidateQueries({ queryKey: ["notifications"] });
           navigate("/appointments-list");
         },
         onError: (error: unknown) => {
+          setSelectedSlotId(null);
+          queryClient.invalidateQueries({queryKey:["available-times"]});
           toast.error(parseApiError(error));
         },
       },
@@ -374,11 +378,7 @@ const Reserve: React.FC = () => {
             <b className="text-gray-700 dark:text-gray-200">
               {selectedDatePersian}
             </b>
-            {" · "}
-            API:{" "}
-            <span className="font-mono" dir="ltr">
-              {selectedDate || "—"}
-            </span>
+
           </p>
         </div>
       </div>

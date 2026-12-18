@@ -57,7 +57,7 @@ export const AclProvider: React.FC<AclProviderProps> = ({ children }) => {
     data: businessMe,
     isLoading: businessLoading,
     isSuccess: hasBusiness,
-  } = useBusinessMe();
+  } = useBusinessMe(shouldCheckBusiness);
 
   const isBusinessOwner =
     isOwnerFlag || (hasBusiness && businessMe?.is_active !== false);

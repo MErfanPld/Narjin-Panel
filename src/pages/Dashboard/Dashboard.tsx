@@ -1,3 +1,4 @@
+import { schedule } from "../../utils/booking";
 import React, { useMemo } from "react";
 import { Link } from "react-router";
 import { motion } from "framer-motion";
@@ -542,7 +543,8 @@ const UserDashboardView: React.FC<{
             {next.service?.name ?? "سرویس"}
           </h4>
           <div className="mt-3 flex flex-wrap items-center gap-2 text-sm text-white/90">
-            {next.employee_name && (
+            <span>{schedule(next)}</span>
+              {next.employee_name && (
               <span className="truncate">{next.employee_name}</span>
             )}
             <span className="rounded-full bg-white/20 px-2 py-0.5 text-xs font-medium">
@@ -612,6 +614,7 @@ const UserDashboardView: React.FC<{
             </span>
             <StatusChip status={a.status} label={a.get_status || a.status} />
           </div>
+          <p>{schedule(a)}</p>
           {a.employee_name && (
             <p className="mt-1 truncate text-xs text-gray-500">
               {a.employee_name}

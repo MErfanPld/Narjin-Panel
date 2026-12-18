@@ -7,60 +7,60 @@ import {
   useLocation,
 } from "react-router";
 
-import HomePage from "../pages/HomePage/HomePage";
+const HomePage = React.lazy(() => import("../pages/HomePage/HomePage"));
 import Login from "../pages/Login/Login";
 import Register from "../pages/Register/Register";
 import PrivateRoutes from "./PrivateRoutes";
 import Auth from "../pages/Auth/Auth";
 import SplashScreen from "../components/SplashScreen/SplashScreen";
-import UserProfile from "../pages/UserProfile/UserProfile";
-import ForgotPassword from "../pages/ForgotPassword/ForgotPassword";
-import ForgotPasswordCode from "../pages/ForgotPasswordCode/ForgotPasswordCode";
-import ChangePassword from "../pages/ChangePassword/ChangePassword";
-import Dashboard from "../pages/Dashboard/Dashboard";
-import Reserve from "../pages/Reserve/Reserve";
+const UserProfile = React.lazy(() => import("../pages/UserProfile/UserProfile"));
+const ForgotPassword = React.lazy(() => import("../pages/ForgotPassword/ForgotPassword"));
+const ForgotPasswordCode = React.lazy(() => import("../pages/ForgotPasswordCode/ForgotPasswordCode"));
+const ChangePassword = React.lazy(() => import("../pages/ChangePassword/ChangePassword"));
+const Dashboard = React.lazy(() => import("../pages/Dashboard/Dashboard"));
+const Reserve = React.lazy(() => import("../pages/Reserve/Reserve"));
 import MainLayout from "../layout/MainLayout";
-import AppointmentsList from "../pages/AppointmentsList/AppointmentsList";
-import Settings from "../pages/Settings/Settings";
-import ManageEmployees from "../pages/ManageEmployees/ManageEmployees";
+const AppointmentsList = React.lazy(() => import("../pages/AppointmentsList/AppointmentsList"));
+const Settings = React.lazy(() => import("../pages/Settings/Settings"));
+const ManageEmployees = React.lazy(() => import("../pages/ManageEmployees/ManageEmployees"));
 import NotFound from "../../NotFound/NotFound";
 import OfflinePage from "../pages/OfflinePage/OfflinePage";
 import { useNetworkStatus } from "../hooks/useNetworkStatus";
-import ViewAppointment from "../pages/ViewAppointment/ViewAppointment";
-import ManageServices from "../pages/ManageServices/ManageServices";
-import UpdateAppointment from "../pages/UpdateAppointment/UpdateAppointment";
-import WorkingTime from "../pages/WorkingTime/WorkingTime";
-import Sliders from "../pages/Sliders/Sliders";
-import Packages from "../pages/Packages/Packages";
-import PackagesInfo from "../pages/PackagesInfo/PackagesInfo";
-import Logout from "../pages/Logout/Logout";
+const ViewAppointment = React.lazy(() => import("../pages/ViewAppointment/ViewAppointment"));
+const ManageServices = React.lazy(() => import("../pages/ManageServices/ManageServices"));
+const UpdateAppointment = React.lazy(() => import("../pages/UpdateAppointment/UpdateAppointment"));
+const WorkingTime = React.lazy(() => import("../pages/WorkingTime/WorkingTime"));
+const Sliders = React.lazy(() => import("../pages/Sliders/Sliders"));
+const Packages = React.lazy(() => import("../pages/Packages/Packages"));
+const PackagesInfo = React.lazy(() => import("../pages/PackagesInfo/PackagesInfo"));
+const Logout = React.lazy(() => import("../pages/Logout/Logout"));
 import AclManager from "../components/AclManager/AclManager";
 import { useAuth } from "../context/AuthContext";
-import AvailableTimes from "../pages/AvailableTimes/AvailableTimes";
-import UserProfileDetail from "../pages/UserProfileDetail/UserProfileDetail";
+const AvailableTimes = React.lazy(() => import("../pages/AvailableTimes/AvailableTimes"));
+const UserProfileDetail = React.lazy(() => import("../pages/UserProfileDetail/UserProfileDetail"));
 // import UpdateSlots from "../pages/UpdateSlots/UpdateSlots";
 // import Users from "../pages/Users/Users";
 import { UserTypeProvider, useUserType } from "../context/UserTypeContext";
-import RoleAuthentication from "../pages/RoleAuthentication/RoleAuthentication";
-import CreateBusiness from "../pages/CreateBusiness/CreateBusiness";
-import RandomCodeInput from "../pages/RandomCodeInput/RandomCodeInput";
+const RoleAuthentication = React.lazy(() => import("../pages/RoleAuthentication/RoleAuthentication"));
+const CreateBusiness = React.lazy(() => import("../pages/CreateBusiness/CreateBusiness"));
+const RandomCodeInput = React.lazy(() => import("../pages/RandomCodeInput/RandomCodeInput"));
 import UserFlow from "../layout/UserFlow";
-import WaitingRoom from "../pages/WaitingRoom/WaitingRoom";
+const WaitingRoom = React.lazy(() => import("../pages/WaitingRoom/WaitingRoom"));
 import { BusinessStatusGuard } from "../components/BusinessStatusGuard/BusinessStatusGuard";
 import { RoleRoute } from "./RoleRoute";
-import JoinSalon from "../pages/JoinSalon/JoinSalon";
+const JoinSalon = React.lazy(() => import("../pages/JoinSalon/JoinSalon"));
 import Dots from "../components/Dots/Dots";
-import ManageAppointments from "../pages/ManageAppointments/ManageAppointments";
-import CustomersList from "../pages/CustomersList/CustomersList";
-import BankCards from "../pages/BankCards/BankCards";
-import ManualPayments from "../pages/ManualPayments/ManualPayments";
-import SubmitManualPayment from "../pages/SubmitManualPayment/SubmitManualPayment";
-import BookingQr from "../pages/BookingQr/BookingQr";
-import BusinessLogo from "../pages/BusinessLogo/BusinessLogo";
-import OwnerAppointment from "../pages/OwnerAppointment/OwnerAppointment";
+const ManageAppointments = React.lazy(() => import("../pages/ManageAppointments/ManageAppointments"));
+const CustomersList = React.lazy(() => import("../pages/CustomersList/CustomersList"));
+const BankCards = React.lazy(() => import("../pages/BankCards/BankCards"));
+const ManualPayments = React.lazy(() => import("../pages/ManualPayments/ManualPayments"));
+const SubmitManualPayment = React.lazy(() => import("../pages/SubmitManualPayment/SubmitManualPayment"));
+const BookingQr = React.lazy(() => import("../pages/BookingQr/BookingQr"));
+const BusinessLogo = React.lazy(() => import("../pages/BusinessLogo/BusinessLogo"));
+const OwnerAppointment = React.lazy(() => import("../pages/OwnerAppointment/OwnerAppointment"));
 import SubscriptionGuard from "../components/SubscriptionGuard/SubscriptionGuard";
-import Plans from "../pages/Subscription/Plans";
-import BuySubscription from "../pages/Subscription/BuySubscription";
+const Plans = React.lazy(() => import("../pages/Subscription/Plans"));
+const BuySubscription = React.lazy(() => import("../pages/Subscription/BuySubscription"));
 import FeatureGate from "../components/FeatureGate/FeatureGate";
 
 /* -------------------------------------------------------------------------- */
@@ -234,6 +234,7 @@ const AppRoutes: React.FC = () => {
   return (
     <Router>
       <UserTypeProvider>
+        <React.Suspense fallback={<div role="status" className="p-6 text-center">در حال بارگذاری…</div>}>
         <Routes>
           {/* ===================== PUBLIC ===================== */}
           <Route path="/" element={<SplashScreen />} />
@@ -562,6 +563,7 @@ const AppRoutes: React.FC = () => {
 
           <Route path="*" element={<NotFound />} />
         </Routes>
+        </React.Suspense>
       </UserTypeProvider>
     </Router>
   );

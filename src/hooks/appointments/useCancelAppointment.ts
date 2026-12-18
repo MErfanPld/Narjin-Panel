@@ -13,6 +13,7 @@ export const useCancelAppointment = (id: number) => {
         (data as { message?: string })?.message ?? "رزرو با موفقیت لغو شد.";
       toast.success(msg);
       queryClient.invalidateQueries({ queryKey: ["appointments"] });
+          queryClient.invalidateQueries({queryKey:["dashboard-today"]});
       queryClient.invalidateQueries({ queryKey: ["available-times"] });
       queryClient.invalidateQueries({ queryKey: ["slots"] });
     },

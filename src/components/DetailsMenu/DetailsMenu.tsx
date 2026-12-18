@@ -1,8 +1,33 @@
+import { createTheme, ThemeProvider } from "@mui/material";
+import createCache from "@emotion/cache";
+import rtlPlugin from "stylis-plugin-rtl";
+import { CacheProvider } from "@emotion/react";
 import * as React from "react";
 import Button from "@mui/material/Button";
 import Menu from "@mui/material/Menu";
 import MenuItem from "@mui/material/MenuItem";
 import { BsThreeDotsVertical } from "react-icons/bs";
+
+  const cacheRtl = createCache({
+    key: "muirtl",
+    stylisPlugins: [rtlPlugin],
+  });
+
+  const theme = createTheme({
+    direction: "rtl",
+    typography: {
+      fontFamily: "myCustomFont",
+    },
+    palette: {
+      primary: {
+        main: "#19705D",
+        contrastText: "#fff",
+      },
+      secondary: {
+        main: "#14584b",
+      },
+    },
+  });
 
 interface MenuItem {
   label: string;
@@ -25,9 +50,9 @@ const DetailsMenu: React.FC<DetailsMenuProps> = ({ menuItems }) => {
   };
 
   return (
-    <div>
+    <CacheProvider value={cacheRtl}><ThemeProvider theme={theme}><div>
       <Button
-        id="basic-button"
+        aria-label="گزینه‌ها" id="basic-button"
         aria-controls={open ? "basic-menu" : undefined}
         aria-haspopup="true"
         aria-expanded={open ? "true" : undefined}
@@ -70,7 +95,7 @@ const DetailsMenu: React.FC<DetailsMenuProps> = ({ menuItems }) => {
           </MenuItem>
         ))}
       </Menu>
-    </div>
+    </div></ThemeProvider></CacheProvider>
   );
 };
 

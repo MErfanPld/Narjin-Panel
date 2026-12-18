@@ -333,7 +333,7 @@ const SalonCodeForm: React.FC<SalonCodeFormProps> = ({
         {/* Decorative elements */}
         <div className="mt-4 text-center">
           <p className="text-xs text-slate-400 dark:text-gray-600">
-            با اتصال به سالن، تمام امکانات مدیریتی در اختیار شما قرار می‌گیرد.
+            با اتصال به سالن می‌توانید خدمات را ببینید و نوبت رزرو کنید.
           </p>
         </div>
       </motion.div>

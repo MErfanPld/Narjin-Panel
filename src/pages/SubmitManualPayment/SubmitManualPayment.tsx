@@ -1,3 +1,7 @@
+import {isAxiosError} from "axios";
+import { digits as normalizeDigits, schedule, paymentText, canPay } from "../../utils/booking";
+import { useNavigate } from "react-router";
+import {useAppointmentById} from "../../hooks/appointments/useAppointmentById";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -82,7 +86,7 @@ function resolveSalonCode(
 }
 
 const formatAmount = (raw: string): string => {
-  const digits = raw.replace(/[^\d]/g, "");
+  const digits = normalizeDigits(raw).replace(/[^\d]/g, "");
   if (!digits) return "";
   return digits.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
 };
@@ -256,13 +260,17 @@ const ThemedButton: React.FC<
 const SubmitManualPayment: React.FC = () => {
   const { themeColor } = useThemeColor();
   const { joinedBusiness, isReady } = useJoinedBusiness();
-  const randomCode = useMemo(
+  const joinedCode = useMemo(
     () => resolveSalonCode(joinedBusiness),
     [joinedBusiness],
   );
 
   const [searchParams] = useSearchParams();
   const appointmentId = searchParams.get("appointment");
+  const linked = searchParams.has("appointment");
+  const {data: booking, isLoading: loadingBooking} = useAppointmentById(Number(appointmentId));
+  const randomCode = linked ? booking?.salon_code : joinedCode;
+  const navigate = useNavigate();
 
   const {
     data: salonCardsData,
@@ -282,6 +290,7 @@ const SubmitManualPayment: React.FC = () => {
     salonCardsData?.business?.name || joinedBusiness?.name || null;
 
   const createMut = useCreateManualPayment();
+  const [submitted,setSubmitted] = useState(false);
 
   const fileRef = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
@@ -293,6 +302,7 @@ const SubmitManualPayment: React.FC = () => {
     handleSubmit,
     reset,
     setValue,
+    setError,
     watch,
     formState: { errors, isSubmitting },
   } = useForm<FormValues>({
@@ -301,6 +311,9 @@ const SubmitManualPayment: React.FC = () => {
     defaultValues: { amount: "", tracking_code: "" },
   });
 
+  useEffect(() => {
+    if (booking) setValue("amount", formatAmount(String(Number(booking.remaining_amount))), {shouldValidate:true});
+  }, [booking,setValue]);
   const amountValue = watch("amount");
 
   useEffect(() => {
@@ -355,7 +368,7 @@ const SubmitManualPayment: React.FC = () => {
       toast.error("تصویر فیش را انتخاب کنید");
       return;
     }
-    if (createMut.isPending) return;
+    if (submitted || createMut.isPending || !visibleCards.length || (linked && (!booking || !canPay(booking)))) return;
 
     createMut.mutate(
       {
@@ -366,7 +379,13 @@ const SubmitManualPayment: React.FC = () => {
         receipt_image: file,
       },
       {
+        onError: (error) => {
+          if (isAxiosError(error) && error.response?.data?.code === "duplicate_tracking_code")
+            setError("tracking_code",{message:"این کد پیگیری قبلاً ثبت شده است."});
+        },
         onSuccess: () => {
+          if (booking) setSubmitted(true);
+          if (booking) navigate("/view-appointment/" + booking.id, {replace:true});
           reset();
           clearFile();
         },
@@ -374,7 +393,8 @@ const SubmitManualPayment: React.FC = () => {
     );
   };
 
-  if (!isReady) {
+  if (linked && !loadingBooking && (!booking || !canPay(booking))) return <p className="p-6">{booking ? paymentText(booking) || "امکان پرداخت وجود ندارد." : "نوبت پیدا نشد."}</p>;
+  if (!isReady || loadingBooking) {
     return (
       <div className="flex min-h-[40vh] items-center justify-center">
         <Dots />
@@ -489,6 +509,12 @@ const SubmitManualPayment: React.FC = () => {
         )}
       </SectionCard>
 
+      {booking && <section className="space-y-2 rounded-xl border p-4">
+        <p>{booking.service.name} · {booking.employee_name}</p><p>{schedule(booking)}</p>
+        <p>مبلغ کل {Number(booking.total_amount).toLocaleString("fa-IR")} تومان</p>
+        <p>پرداخت شده {Number(booking.paid_amount).toLocaleString("fa-IR")} تومان</p>
+        <p>مانده {Number(booking.remaining_amount).toLocaleString("fa-IR")} تومان</p>
+      </section>}
       <form onSubmit={handleSubmit(onValid)} className="space-y-5">
         <SectionCard
           step={2}
@@ -504,7 +530,7 @@ const SubmitManualPayment: React.FC = () => {
                 مبلغ (تومان)
               </label>
               <ThemedInput
-                id="amount"
+                id="amount" readOnly={linked}
                 {...register("amount")}
                 onChange={handleAmountChange}
                 value={amountValue}
@@ -618,7 +644,7 @@ const SubmitManualPayment: React.FC = () => {
 
         <div className="sticky bottom-4 z-10">
           <div className="rounded-2xl border border-gray-100 bg-white/90 p-3 shadow-lg backdrop-blur dark:border-gray-700 dark:bg-gray-800/90">
-            <ThemedButton type="submit" loading={isBusy}>
+            <ThemedButton type="submit" disabled={submitted || !visibleCards.length} loading={isBusy}>
               {createMut.isPending ? (
                 "در حال ارسال..."
               ) : (
