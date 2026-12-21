@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "ir.narjin.panel",
+      "sha256_cert_fingerprints": [
+        "81:55:F0:9B:3C:38:4A:D9:A3:95:2F:C6:BB:6F:E4:BA:47:68:1B:71:8E:0C:C0:E8:36:96:25:A0:1B:35:DB:1D"
+      ]
+    }
+  }
+]
