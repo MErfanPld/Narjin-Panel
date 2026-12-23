@@ -8,6 +8,7 @@ import toast from "react-hot-toast";
 import { useUserType } from "../../../context/UserTypeContext";
 import { useJoinedBusiness } from "../../../context/JoinedBusinessContext";
 import { parseApiError } from "../../../utils/parseApiError";
+import { forgetRegistrationChallenge } from "../../../utils/registrationSession";
 
 export const useRegister = () => {
   const queryClient = useQueryClient();
@@ -20,6 +21,7 @@ export const useRegister = () => {
     mutationFn: registerFn,
     gcTime: 0, // Registration includes a password: discard inactive mutation data promptly.
     onSuccess: (data) => {
+      forgetRegistrationChallenge();
       // New account → wipe previous role / salon from this browser
       clearUserType();
       clearJoinedBusiness();

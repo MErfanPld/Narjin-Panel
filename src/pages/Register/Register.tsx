@@ -13,6 +13,7 @@ import { useRateLimitGuard } from "../../hooks/useRateLimitGuard";
 import VerifyRegistration from "./VerifyRegistration";
 import { normalizeRegistrationOtp, otpSecondsRemaining } from "../../utils/registrationOtp";
 import { parseApiError } from "../../utils/parseApiError";
+import { saveRegistrationChallenge, restoreRegistrationChallenge, forgetRegistrationChallenge } from "../../utils/registrationSession";
 
 /* -------------------------------------------------------------------------- */
 /* Theme color → safe class strings (Tailwind can see these literally)        */
@@ -95,27 +96,31 @@ const inputErrorClass = (hasError: boolean) =>
 /* -------------------------------------------------------------------------- */
 
 const Register: React.FC = () => {
+  const [restored] = useState(() => restoreRegistrationChallenge());
   const {
     register,
     handleSubmit,
     watch,
+    reset,
     formState: { errors },
   } = useForm<RegisterType>({
     mode: "onBlur",
+    defaultValues: restored?.data,
   });
 
   const [isVisible, setIsVisible] = useState(false);
-  const [challenge, setChallenge] = useState("");
+  const [challenge, setChallenge] = useState(restored?.data.phone_number ?? "");
   const [otp, setOtp] = useState("");
-  const [resendAt, setResendAt] = useState(0);
-  const [seconds, setSeconds] = useState(0);
+  const [resendAt, setResendAt] = useState(restored ? restored.sentAt + 60_000 : 0);
+  const [seconds, setSeconds] = useState(otpSecondsRemaining(restored ? restored.sentAt + 60_000 : 0));
   const [verifyError, setVerifyError] = useState("");
-  const draft = useRef<RegisterType | null>(null);
+  const draft = useRef<RegisterType | null>(restored?.data ?? null);
+  const [recoveryPassword, setRecoveryPassword] = useState("");
   const inFlight = useRef(false);
   const otpController = useRef<AbortController | null>(null);
   const location = useLocation();
   const navigate = useNavigate();
-  const verifying = location.pathname === "/register/verify";
+  const verifying = /^\/register\/verify\/?$/.test(location.pathname);
 
   const stopWebOtp = useCallback(() => {
     otpController.current?.abort();
@@ -166,7 +171,9 @@ const Register: React.FC = () => {
     // Clear only when returning FROM verification, never during initial navigation.
     if (wasVerifying.current && !verifying) {
       stopWebOtp();
+      forgetRegistrationChallenge();
       draft.current = null;
+      setRecoveryPassword("");
       setChallenge("");
       setOtp("");
       setVerifyError("");
@@ -220,10 +227,12 @@ const Register: React.FC = () => {
     registerMutation.mutate(payload, {
       onError: (error) => {
         if (isAxiosError(error) && error.response?.data?.code === "otp_required") {
+          const sentAt = Date.now();
+          saveRegistrationChallenge(payload, sentAt);
           setChallenge(payload.phone_number);
-          setResendAt(Date.now() + 60_000);
+          setResendAt(sentAt + 60_000);
           setSeconds(60);
-          // Keep the draft in this mounted route component; neither URL nor history stores the password.
+          // Save only metadata before navigation, so PWA reloads cannot lose the OTP step.
           if (!resend) navigate("/register/verify");
           return;
         }
@@ -238,12 +247,15 @@ const Register: React.FC = () => {
 
   const handleRegister: SubmitHandler<RegisterType> = (data) => sendChallenge(data);
 
+  const requiredPassword = !draft.current?.password;
+  const verificationPassword = draft.current?.password || recoveryPassword;
+
   const handleVerify = () => {
-    if (!draft.current || otp.length !== 6 || submitDisabled || inFlight.current) return;
+    if (!draft.current || verificationPassword.length < 8 || otp.length !== 6 || submitDisabled || inFlight.current) return;
     inFlight.current = true;
     stopWebOtp();
     setVerifyError("");
-    registerMutation.mutate({ ...draft.current, otp }, {
+    registerMutation.mutate({ ...draft.current, password: verificationPassword, otp }, {
       onError: (error) => {
         setVerifyError(parseApiError(error));
         rateLimit.triggerFromError(error);
@@ -256,7 +268,12 @@ const Register: React.FC = () => {
   const editPhone = () => {
     if (inFlight.current) return;
     stopWebOtp();
+    if (draft.current) {
+      reset({ ...draft.current, password: verificationPassword });
+    }
+    forgetRegistrationChallenge();
     draft.current = null;
+    setRecoveryPassword("");
     setChallenge("");
     setOtp("");
     setVerifyError("");
@@ -266,14 +283,26 @@ const Register: React.FC = () => {
     navigate("/register", { replace: true });
   };
 
+  // If a PWA reload returned to /register, resume a still-valid challenge.
+  // An intentional Back or Edit clears the challenge instead.
+  if (!verifying && restored && challenge && draft.current && !wasVerifying.current) {
+    return <Navigate to="/register/verify" replace />;
+  }
+
   if (verifying) {
-    // Refresh or directly opening this URL has no sensitive registration draft.
     if (!challenge || !draft.current) return <Navigate to="/register" replace />;
     return <VerifyRegistration
       phone={challenge} otp={otp}
+      requiresPassword={requiredPassword}
+      recoveryPassword={recoveryPassword}
+      onRecoveryPasswordChange={setRecoveryPassword}
       onOtpChange={(value) => { setOtp(value); setVerifyError(""); }}
       onVerify={handleVerify}
-      onResend={() => { if (draft.current && otpSecondsRemaining(resendAt) === 0) sendChallenge(draft.current, true); }}
+      onResend={() => {
+        if (draft.current && verificationPassword.length >= 8 && otpSecondsRemaining(resendAt) === 0) {
+          sendChallenge({ ...draft.current, password: verificationPassword }, true);
+        }
+      }}
       onEditPhone={editPhone}
       seconds={seconds}
       isLoading={isLoading}

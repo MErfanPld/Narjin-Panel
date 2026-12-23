@@ -6,6 +6,9 @@ import { normalizeRegistrationOtp } from "../../utils/registrationOtp";
 interface Props {
   phone: string;
   otp: string;
+  requiresPassword: boolean;
+  recoveryPassword: string;
+  onRecoveryPasswordChange: (value: string) => void;
   onOtpChange: (value: string) => void;
   onVerify: () => void;
   onResend: () => void;
@@ -19,7 +22,7 @@ interface Props {
 
 /** One native input for OTP autofill/accessibility; six visual digit cells. */
 export default function VerifyRegistration({
-  phone, otp, onOtpChange, onVerify, onResend, onEditPhone, seconds,
+  phone, otp, requiresPassword, recoveryPassword, onRecoveryPasswordChange, onOtpChange, onVerify, onResend, onEditPhone, seconds,
   isLoading, isRateLimited, rateLimitSeconds, error,
 }: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
@@ -28,12 +31,14 @@ export default function VerifyRegistration({
   const errorId = useId();
   const [focused, setFocused] = useState(false);
   const disabled = isLoading || isRateLimited;
+  const hasPassword = !requiresPassword || recoveryPassword.length >= 8;
+  const recoveryId = useId();
   const count = Math.max(seconds, rateLimitSeconds);
   const formattedCount = `${String(Math.floor(count / 60)).padStart(2, "0")}:${String(count % 60).padStart(2, "0")}`;
 
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (!disabled && otp.length === 6) onVerify();
+    if (!disabled && hasPassword && otp.length === 6) onVerify();
   }
 
   return (
@@ -109,7 +114,19 @@ export default function VerifyRegistration({
               کد را تایپ یا جای‌گذاری کنید؛ در گوشی‌های سازگار، کد پیامک پیشنهاد می‌شود.
             </p>
             {error && <p id={errorId} role="alert" className="mt-3 text-sm leading-6 text-red-700 dark:text-red-400">{error}</p>}
-            <Button type="submit" disabled={disabled || otp.length !== 6}
+            {requiresPassword && (
+              <div className="mt-4 rounded-xl border border-emerald-100 bg-emerald-50/40 p-3 dark:border-emerald-800 dark:bg-gray-900/30">
+                <label htmlFor={recoveryId} className="block text-sm font-semibold text-gray-800 dark:text-gray-100">رمز عبور حساب</label>
+                <p className="mb-2 mt-1 text-xs leading-6 text-gray-500 dark:text-gray-400">
+                  صفحه دوباره بارگذاری شده است. برای امنیت، رمز عبور ذخیره نشده؛ لطفاً آن را دوباره وارد کنید.
+                </p>
+                <input id={recoveryId} type="password" autoComplete="new-password" value={recoveryPassword}
+                  onChange={(e) => onRecoveryPasswordChange(e.target.value)}
+                  minLength={8} disabled={isLoading} placeholder="حداقل ۸ کاراکتر"
+                  className="primary-input h-11 w-full" />
+              </div>
+            )}
+            <Button type="submit" disabled={disabled || !hasPassword || otp.length !== 6}
               className="mt-6 h-12 w-full disabled:cursor-not-allowed disabled:opacity-60">
               {isLoading ? "در حال بررسی..." : "تأیید و ثبت‌نام"}
             </Button>
@@ -118,7 +135,7 @@ export default function VerifyRegistration({
           <div className="mt-6 border-t border-gray-100 pt-4 text-center dark:border-gray-700">
             <p className="text-sm text-gray-500 dark:text-gray-400">پیامک را دریافت نکردید؟</p>
             <button type="button" onClick={() => { onResend(); inputRef.current?.focus(); }}
-              disabled={disabled || count > 0}
+              disabled={disabled || !hasPassword || count > 0}
               className="mt-2 inline-flex items-center gap-2 rounded-lg px-2 py-1 text-sm font-semibold text-emerald-700 enabled:hover:underline disabled:cursor-not-allowed disabled:text-gray-400 dark:text-emerald-400 dark:disabled:text-gray-500">
               ارسال مجدد کد
               {count > 0 && <span dir="ltr" className="font-mono tabular-nums">{formattedCount}</span>}
