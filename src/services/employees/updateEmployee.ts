@@ -15,6 +15,7 @@ export const updateEmployee = async (data: {
     first_name: data.values.first_name.trim(),
     last_name: data.values.last_name.trim(),
     skill: data.values.skill.trim(),
+    ...(data.values.appointment_permissions !== undefined ? { appointment_permissions: data.values.appointment_permissions } : {}),
   };
 
   const response = await api.put(

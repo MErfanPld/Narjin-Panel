@@ -18,6 +18,8 @@ import { motion } from "framer-motion";
 import { AxiosError } from "axios";
 import {
   GetEmployeesItem,
+  employeePermissionOptions,
+  type EmployeeAppointmentPermission,
   getEmployeeDisplayName,
   getEmployeeFirstName,
   getEmployeeLastName,
@@ -35,6 +37,21 @@ import SearchBar from "../../components/SearchBar/SearchBar";
 import { useDebouncedValue } from "../../hooks/useDebouncedValue";
 
 type StatusFilter = "all" | "active" | "inactive";
+
+function EmployeePermissions({ value, onChange }: { value: EmployeeAppointmentPermission[]; onChange: (value: EmployeeAppointmentPermission[]) => void }) {
+  return (
+    <fieldset className="space-y-2 rounded-2xl border border-gray-200 p-3 dark:border-gray-600">
+      <legend className="px-2 text-sm font-bold text-gray-900 dark:text-white">دسترسی‌های کارمند</legend>
+      <p className="text-xs leading-6 text-gray-500 dark:text-gray-300">به‌صورت پیش‌فرض فقط نوبت‌های خودش را می‌بیند. هر گزینه‌ای که انتخاب کنید در همین سالن فعال می‌شود. دسترسی مالی و مدیریت کارکنان مخصوص مدیر سالن است.</p>
+      {employeePermissionOptions.map(({ key, label, description }) => (
+        <label key={key} className="flex items-start gap-3 rounded-xl border border-gray-100 bg-slate-50 p-3 dark:border-gray-700 dark:bg-gray-800">
+          <input type="checkbox" className="mt-1 h-5 w-5 shrink-0 accent-emerald-700" checked={value.includes(key)} onChange={(event) => onChange(event.target.checked ? [...value, key] : value.filter(p => p !== key))} />
+          <span className="min-w-0"><span className="block text-sm font-semibold text-gray-900 dark:text-white">{label}</span><span className="mt-1 block text-xs leading-5 text-gray-500 dark:text-gray-300">{description}</span></span>
+        </label>
+      ))}
+    </fieldset>
+  );
+}
 
 
 
@@ -64,12 +81,14 @@ const ManageEmployees: React.FC = () => {
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [skill, setSkill] = useState("");
+  const [appointmentPermissions, setAppointmentPermissions] = useState<EmployeeAppointmentPermission[]>([]);
 
   // Edit form
   const [editingId, setEditingId] = useState<number | null>(null);
   const [editFirstName, setEditFirstName] = useState("");
   const [editLastName, setEditLastName] = useState("");
   const [editSkill, setEditSkill] = useState("");
+  const [editAppointmentPermissions, setEditAppointmentPermissions] = useState<EmployeeAppointmentPermission[]>([]);
 
   const isSelf = (emp: GetEmployeesItem) => {
     const empUserId = getEmployeeUserId(emp.user);
@@ -84,6 +103,7 @@ const ManageEmployees: React.FC = () => {
     setPhone("");
     setPassword("");
     setSkill("");
+    setAppointmentPermissions([]);
   };
 
   const openAdd = () => {
@@ -116,6 +136,7 @@ const ManageEmployees: React.FC = () => {
     setEditFirstName(first);
     setEditLastName(last);
     setEditSkill(emp.skill || "");
+    setEditAppointmentPermissions(emp.appointment_permissions ?? []);
     setIsUpdateOpen(true);
   };
 
@@ -169,6 +190,7 @@ const ManageEmployees: React.FC = () => {
         phone_number: normalizedPhone,
         skill: skill.trim(),
         password: password.trim() || undefined,
+        appointment_permissions: appointmentPermissions,
       },
       {
         onSuccess: () => {
@@ -208,6 +230,7 @@ const ManageEmployees: React.FC = () => {
           first_name: editFirstName.trim(),
           last_name: editLastName.trim(),
           skill: editSkill.trim(),
+          appointment_permissions: editAppointmentPermissions,
         },
       },
       {
@@ -343,6 +366,7 @@ const ManageEmployees: React.FC = () => {
             value={editSkill}
             onChange={(e) => setEditSkill(e.target.value)}
           />
+          <EmployeePermissions value={editAppointmentPermissions} onChange={setEditAppointmentPermissions} />
           <Button
             type="button"
             variant="primary"
@@ -404,6 +428,7 @@ const ManageEmployees: React.FC = () => {
             value={skill}
             onChange={(e) => setSkill(e.target.value)}
           />
+          <EmployeePermissions value={appointmentPermissions} onChange={setAppointmentPermissions} />
           <Button
             type="button"
             variant="primary"
@@ -421,6 +446,8 @@ const ManageEmployees: React.FC = () => {
           <PageTitle title="آرایشگران" />
           <LimitBadge limitKey="max_employees" unit="آرایشگر" />
         </div>
+        <div className="flex items-center gap-2">
+        <Button type="button" variant="primary" onClick={openAdd}>افزودن کارمند</Button>
         <Dropdown
           isAddOpen={isAddOpen}
           setIsAddOpen={(open) => {
@@ -432,6 +459,7 @@ const ManageEmployees: React.FC = () => {
           isDeleteOpen={isDeleteOpen}
           setIsDeleteOpen={setIsDeleteOpen}
         />
+        </div>
       </div>
 
       {/* Search + Filter */}
@@ -567,6 +595,9 @@ const ManageEmployees: React.FC = () => {
                         className={`rounded-full bg-${themeColor}-50 px-2.5 py-0.5 textarea-xs font-semibold text-${themeColor}-700`}
                       >
                         {roleLabel}
+                      </span>
+                      <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200">
+                        {(employee.appointment_permissions?.length ?? 0) > 0 ? `${employee.appointment_permissions!.length.toLocaleString("fa-IR")} دسترسی اضافه` : "فقط نوبت‌های خودش"}
                       </span>
                       <span
                         className="rounded-full bg-gray-50 px-2.5 py-0.5 textarea-xs text-gray-600 dark:bg-gray-700 dark:text-gray-300"

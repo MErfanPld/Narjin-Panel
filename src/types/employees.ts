@@ -3,11 +3,21 @@ import { User } from "./users";
 /** Swagger Employee.user is often a string; sometimes a full User object */
 export type EmployeeUser = User | string;
 
+export const employeePermissionOptions = [
+  { key: "view_all_appointments", label: "مشاهده همه نوبت‌های سالن", description: "علاوه بر نوبت‌های خودش، نوبت کارکنان دیگر و نوبت‌های بدون کارمند را می‌بیند." },
+  { key: "confirm_appointments", label: "تأیید نوبت", description: "درخواست‌های در انتظار را تأیید می‌کند." },
+  { key: "reject_appointments", label: "رد نوبت", description: "درخواست‌های در انتظار را رد و زمان رزرو را آزاد می‌کند." },
+  { key: "cancel_confirmed_appointments", label: "لغو نوبت تأییدشده", description: "می‌تواند نوبت قطعی را لغو کند؛ بازپرداخت با مدیر سالن است." },
+  { key: "view_customer_phone", label: "مشاهده شماره مشتری", description: "برای هماهنگی نوبت‌های مجاز خود به شماره تماس مشتری دسترسی دارد." },
+] as const;
+export type EmployeeAppointmentPermission = (typeof employeePermissionOptions)[number]["key"];
+
 export interface Employee {
   id: number;
   user: EmployeeUser;
   skill: string;
   business?: string | number;
+  appointment_permissions?: EmployeeAppointmentPermission[];
 }
 
 export interface GetEmployeesItem {
@@ -15,6 +25,7 @@ export interface GetEmployeesItem {
   skill: string;
   user: EmployeeUser;
   business?: string | number;
+  appointment_permissions?: EmployeeAppointmentPermission[];
 }
 
 export type GetEmployees = GetEmployeesItem[];
@@ -26,6 +37,7 @@ export type EmployeeCreatePayload = {
   phone_number: string;
   skill: string;
   password?: string;
+  appointment_permissions?: EmployeeAppointmentPermission[];
 };
 
 /** PUT /business/employees/update/{id}/ */
@@ -33,6 +45,7 @@ export type EmployeeUpdatePayload = {
   first_name: string;
   last_name: string;
   skill: string;
+  appointment_permissions?: EmployeeAppointmentPermission[];
 };
 
 export type NewEmployeePromiseType = {
@@ -40,6 +53,7 @@ export type NewEmployeePromiseType = {
   user: string | { id?: number; name?: string; phone?: string };
   skill: string;
   business?: string;
+  appointment_permissions?: EmployeeAppointmentPermission[];
 };
 
 export function isUserObject(

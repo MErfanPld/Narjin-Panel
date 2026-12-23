@@ -12,11 +12,12 @@ import api from "../../utils/api";
 export const addEmployee = async (
   payload: EmployeeCreatePayload,
 ): Promise<NewEmployeePromiseType> => {
-  const body: Record<string, string> = {
+  const body: EmployeeCreatePayload = {
     first_name: payload.first_name.trim(),
     last_name: payload.last_name.trim(),
     phone_number: payload.phone_number.trim(),
     skill: payload.skill.trim(),
+    ...(payload.appointment_permissions !== undefined ? { appointment_permissions: payload.appointment_permissions } : {}),
   };
 
   if (payload.password?.trim()) {
