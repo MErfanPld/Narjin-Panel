@@ -1,15 +1,18 @@
 import {isAxiosError} from "axios";
-import React, { useCallback, useId, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { FaPhoneAlt, FaUser } from "react-icons/fa";
 import { IoIosLock } from "react-icons/io";
 import { IoEye, IoEyeOff } from "react-icons/io5";
-import { Link } from "react-router";
+import { Link, Navigate, useLocation, useNavigate } from "react-router";
 import Button from "../../components/Button/Button";
 import { useForm, SubmitHandler } from "react-hook-form";
 import { useRegister } from "../../hooks/accounts/register/useRegister";
 import { RegisterType } from "../../types/register";
 import { useThemeColor } from "../../context/ThemeColor";
 import { useRateLimitGuard } from "../../hooks/useRateLimitGuard";
+import VerifyRegistration from "./VerifyRegistration";
+import { normalizeRegistrationOtp, otpSecondsRemaining } from "../../utils/registrationOtp";
+import { parseApiError } from "../../utils/parseApiError";
 
 /* -------------------------------------------------------------------------- */
 /* Theme color → safe class strings (Tailwind can see these literally)        */
@@ -102,15 +105,77 @@ const Register: React.FC = () => {
   });
 
   const [isVisible, setIsVisible] = useState(false);
-  const [challenge,setChallenge] = useState("");
-  const [otp,setOtp] = useState("");
-  const [seconds,setSeconds] = useState(0);
-  React.useEffect(()=>{
-    if (!seconds) return;
-    const timer = setTimeout(()=>setSeconds(seconds-1),1000);
-    return ()=>clearTimeout(timer);
-  },[seconds]);
-  const verifying = !!challenge && challenge === watch("phone_number");
+  const [challenge, setChallenge] = useState("");
+  const [otp, setOtp] = useState("");
+  const [resendAt, setResendAt] = useState(0);
+  const [seconds, setSeconds] = useState(0);
+  const [verifyError, setVerifyError] = useState("");
+  const draft = useRef<RegisterType | null>(null);
+  const inFlight = useRef(false);
+  const otpController = useRef<AbortController | null>(null);
+  const location = useLocation();
+  const navigate = useNavigate();
+  const verifying = location.pathname === "/register/verify";
+
+  const stopWebOtp = useCallback(() => {
+    otpController.current?.abort();
+    otpController.current = null;
+  }, []);
+
+  const startWebOtp = useCallback(() => {
+    stopWebOtp();
+    // Start listening BEFORE requesting the message, so a fast SMS is not missed.
+    if (!window.isSecureContext || !("OTPCredential" in window) || !navigator.credentials?.get) return;
+    const controller = new AbortController();
+    otpController.current = controller;
+    const timeout = window.setTimeout(() => controller.abort(), 5 * 60 * 1000);
+    const options = { otp: { transport: ["sms"] }, signal: controller.signal } as CredentialRequestOptions;
+    void navigator.credentials.get(options).then((credential) => {
+      if (!credential || controller.signal.aborted || otpController.current !== controller) return;
+      const code = normalizeRegistrationOtp((credential as Credential & { code?: string }).code ?? "");
+      if (code.length === 6) {
+        setOtp(code);
+        setVerifyError("");
+      }
+    }).catch(() => {
+      // Unsupported browser, timeout, dismissal, or denied permission: manual entry still works.
+    }).finally(() => {
+      window.clearTimeout(timeout);
+      if (otpController.current === controller) otpController.current = null;
+    });
+  }, [stopWebOtp]);
+
+  useEffect(() => {
+    return () => {
+      stopWebOtp();
+      draft.current = null;
+    };
+  }, [stopWebOtp]);
+
+  useEffect(() => {
+    if (!resendAt) return;
+    const tick = () => setSeconds(otpSecondsRemaining(resendAt));
+    tick();
+    const timer = window.setInterval(tick, 1000);
+    return () => window.clearInterval(timer);
+  }, [resendAt]);
+
+  const wasVerifying = useRef(verifying);
+  useEffect(() => {
+    // React Router may commit a state update before a transition to /verify.
+    // Clear only when returning FROM verification, never during initial navigation.
+    if (wasVerifying.current && !verifying) {
+      stopWebOtp();
+      draft.current = null;
+      setChallenge("");
+      setOtp("");
+      setVerifyError("");
+      setResendAt(0);
+      setSeconds(0);
+    }
+    wasVerifying.current = verifying;
+  }, [verifying, stopWebOtp]);
+
   const registerMutation = useRegister();
   const { themeColor } = useThemeColor();
   const rateLimit = useRateLimitGuard();
@@ -135,38 +200,98 @@ const Register: React.FC = () => {
     setIsVisible((prev) => !prev);
   }, []);
 
-  const handleRegister: SubmitHandler<RegisterType> = (data) => {
-    if (rateLimit.isLimited || registerMutation.isPending || (verifying && otp.length !== 6)) return;
-    registerMutation.mutate(
-      {
-        first_name: data.first_name.trim(),
-        last_name: data.last_name.trim(),
-        phone_number: data.phone_number,
-        password: data.password,
-        otp: verifying ? otp : undefined,
-      },
-      {
-        onError: (error) => {
-          if (isAxiosError(error) && error.response?.data?.code === "otp_required") {
-            setChallenge(data.phone_number);
-            setSeconds(60);
-            setOtp("");
-          }
-          rateLimit.triggerFromError(error);
-        },
-      },
-    );
-  };
-
   const isLoading = registerMutation.isPending;
   const isRateLimited = rateLimit.isLimited;
   const submitDisabled = isLoading || isRateLimited;
 
+  const sendChallenge = (data: RegisterType, resend = false) => {
+    if (rateLimit.isLimited || inFlight.current || registerMutation.isPending) return;
+    inFlight.current = true;
+    const payload: RegisterType = {
+      first_name: data.first_name.trim(),
+      last_name: data.last_name.trim(),
+      phone_number: data.phone_number,
+      password: data.password,
+    };
+    draft.current = payload;
+    setOtp("");
+    setVerifyError("");
+    startWebOtp();
+    registerMutation.mutate(payload, {
+      onError: (error) => {
+        if (isAxiosError(error) && error.response?.data?.code === "otp_required") {
+          setChallenge(payload.phone_number);
+          setResendAt(Date.now() + 60_000);
+          setSeconds(60);
+          // Keep the draft in this mounted route component; neither URL nor history stores the password.
+          if (!resend) navigate("/register/verify");
+          return;
+        }
+        stopWebOtp();
+        if (resend) setVerifyError(parseApiError(error));
+        else draft.current = null;
+        rateLimit.triggerFromError(error);
+      },
+      onSettled: () => { inFlight.current = false; },
+    });
+  };
+
+  const handleRegister: SubmitHandler<RegisterType> = (data) => sendChallenge(data);
+
+  const handleVerify = () => {
+    if (!draft.current || otp.length !== 6 || submitDisabled || inFlight.current) return;
+    inFlight.current = true;
+    stopWebOtp();
+    setVerifyError("");
+    registerMutation.mutate({ ...draft.current, otp }, {
+      onError: (error) => {
+        setVerifyError(parseApiError(error));
+        rateLimit.triggerFromError(error);
+      },
+      onSuccess: () => { draft.current = null; },
+      onSettled: () => { inFlight.current = false; },
+    });
+  };
+
+  const editPhone = () => {
+    if (inFlight.current) return;
+    stopWebOtp();
+    draft.current = null;
+    setChallenge("");
+    setOtp("");
+    setVerifyError("");
+    setResendAt(0);
+    setSeconds(0);
+    registerMutation.reset();
+    navigate("/register", { replace: true });
+  };
+
+  if (verifying) {
+    // Refresh or directly opening this URL has no sensitive registration draft.
+    if (!challenge || !draft.current) return <Navigate to="/register" replace />;
+    return <VerifyRegistration
+      phone={challenge} otp={otp}
+      onOtpChange={(value) => { setOtp(value); setVerifyError(""); }}
+      onVerify={handleVerify}
+      onResend={() => { if (draft.current && otpSecondsRemaining(resendAt) === 0) sendChallenge(draft.current, true); }}
+      onEditPhone={editPhone}
+      seconds={seconds}
+      isLoading={isLoading}
+      isRateLimited={isRateLimited}
+      rateLimitSeconds={rateLimit.secondsLeft}
+      error={verifyError}
+    />;
+  }
+
+  if (location.pathname !== "/register" && location.pathname !== "/register/") {
+    return <Navigate to="/register" replace />;
+  }
+
   const submitLabel = isRateLimited
     ? `لطفاً ${rateLimit.secondsLeft} ثانیه صبر کنید`
     : isLoading
-      ? "در حال ثبت‌نام..."
-      : "ثبت‌نام و ادامه";
+      ? "در حال ارسال کد..."
+      : "دریافت کد تأیید";
 
   return (
     <section
@@ -420,23 +545,13 @@ const Register: React.FC = () => {
               </div>
             </div>
 
-            {verifying && <div>
-              <label>کد تأیید پیامک‌شده به {challenge}
-                <input className="primary-input" inputMode="numeric" autoComplete="one-time-code" dir="ltr"
-                  value={otp} onChange={e=>setOtp(normalizePhoneInput(e.target.value).slice(0,6))}/>
-              </label>
-              <button type="button" className="my-3 underline" disabled={seconds>0 || isLoading}
-                onClick={()=>{setChallenge("");setOtp("");}}>
-                {seconds ? "ارسال مجدد تا " + seconds + " ثانیه" : "تغییر به مرحله دریافت کد"}
-              </button>
-            </div>}
             <Button
               type="submit"
-              disabled={submitDisabled || (verifying && otp.length !== 6)}
+              disabled={submitDisabled}
               className="h-11 w-full active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transform-none"
               aria-live="polite"
             >
-              {isLoading ? submitLabel : verifying ? "تأیید و ثبت‌نام" : "دریافت کد تأیید"}
+              {submitLabel}
             </Button>
 
             {isRateLimited && (

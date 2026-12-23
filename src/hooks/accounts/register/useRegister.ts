@@ -18,6 +18,7 @@ export const useRegister = () => {
 
   return useMutation({
     mutationFn: registerFn,
+    gcTime: 0, // Registration includes a password: discard inactive mutation data promptly.
     onSuccess: (data) => {
       // New account → wipe previous role / salon from this browser
       clearUserType();

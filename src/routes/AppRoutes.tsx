@@ -290,7 +290,7 @@ const AppRoutes: React.FC = () => {
             element={isAuthenticated ? <PostAuthRedirect /> : <Auth />}
           />
           <Route path="/login" element={<Login />} />
-          <Route path="/register" element={<Register />} />
+          <Route path="/register/*" element={<Register />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/receive-code" element={<ForgotPasswordCode />} />
           <Route path="/change-password" element={<ChangePassword />} />
