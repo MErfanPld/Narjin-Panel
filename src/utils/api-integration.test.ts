@@ -70,3 +70,9 @@ test("structured 403 errors from the backend are shown to the user", () => {
   assert.match(parseApiError(err({ detail: "اشتراک شما منقضی شده است.", code: "subscription_required" })), /اشتراک فعال/);
   assert.equal(parseApiError(err({ detail: "دسترسی ندارید." })), "دسترسی ندارید.");
 });
+
+test("banner errors show the server validation message without rendering a raw HTML error page", () => {
+  const err = (data: unknown) => ({ isAxiosError: true, response: { status: 400, data, headers: {} } });
+  assert.equal(parseApiError(err({ image: ["فرمت تصویر معتبر نیست."] })), "فرمت تصویر معتبر نیست.");
+  assert.match(parseApiError(err("<!doctype html><html><h1>Bad Request (400)</h1></html>")), /اطلاعات ارسالی/);
+});

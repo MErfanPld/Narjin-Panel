@@ -4,7 +4,7 @@ import { useForm } from "react-hook-form";
 import { SliderItems } from "../../types/sliders";
 import { useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
-import { AxiosError } from "axios";
+import { parseApiError } from "../../utils/parseApiError";
 import Button from "../../components/Button/Button";
 import CustomModal from "../../components/CustomModal/CustomModal";
 import { useGetSliders } from "../../hooks/sliders/useGetSliders";
@@ -70,10 +70,9 @@ const Sliders: React.FC = () => {
   const { themeColor } = useThemeColor();
   const tc = themeColor;
 
-  if (isError) {
-    toast.error("خطا در بارگذاری بنرها!");
-    console.log(error);
-  }
+  React.useEffect(() => {
+    if (isError) toast.error(parseApiError(error), { id: "slider-list-error" });
+  }, [isError, error]);
 
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -82,11 +81,13 @@ const Sliders: React.FC = () => {
       setImagePreview(null);
       return;
     }
-    if (!ALLOWED.includes(file.type)) {
+    if (!ALLOWED.includes(file.type) || !/\.(jpe?g|png|webp)$/i.test(file.name)) {
+      e.target.value = "";
       toast.error("فقط PNG / JPG / WEBP مجاز است");
       return;
     }
     if (file.size > MAX_SIZE) {
+      e.target.value = "";
       toast.error("حجم فایل نباید بیشتر از ۵ مگابایت باشد");
       return;
     }
@@ -103,8 +104,8 @@ const Sliders: React.FC = () => {
 
   const handleAddSlider = (data: SliderItems) => {
     const formData = new FormData();
-    formData.append("title", data.title);
-    formData.append("sub_title", data.sub_title);
+    formData.append("title", data.title.trim());
+    formData.append("sub_title", data.sub_title.trim());
     formData.append("is_active", String(!!data.is_active));
     if (selectedImage) formData.append("image", selectedImage);
 
@@ -118,8 +119,7 @@ const Sliders: React.FC = () => {
         setIsAddOpen(false);
       },
       onError: (err) => {
-        console.log(err as AxiosError);
-        toast.error("خطا در ایجاد بنر", { id: toastId });
+        toast.error(parseApiError(err), { id: toastId });
       },
     });
   };
@@ -132,8 +132,7 @@ const Sliders: React.FC = () => {
         queryClient.invalidateQueries({ queryKey: ["sliders"] });
       },
       onError: (err) => {
-        console.log(err as AxiosError);
-        toast.error("خطا در حذف بنر", { id: toastId });
+        toast.error(parseApiError(err), { id: toastId });
       },
     });
   };
@@ -154,10 +153,14 @@ const Sliders: React.FC = () => {
       return;
     }
 
+    if (!selectedSlider.title.trim() || !selectedSlider.sub_title.trim()) {
+      toast.error("عنوان و زیرعنوان الزامی است");
+      return;
+    }
     const formData = new FormData();
     formData.append("id", String(selectedSliderId));
-    formData.append("title", selectedSlider.title || "");
-    formData.append("sub_title", selectedSlider.sub_title || "");
+    formData.append("title", selectedSlider.title.trim() || "");
+    formData.append("sub_title", selectedSlider.sub_title.trim() || "");
     formData.append("is_active", String(!!selectedSlider.is_active));
     if (selectedImage) formData.append("image", selectedImage);
 
@@ -171,8 +174,7 @@ const Sliders: React.FC = () => {
         queryClient.invalidateQueries({ queryKey: ["sliders"] });
       },
       onError: (err) => {
-        console.log(err as AxiosError);
-        toast.error("خطا در بروزرسانی", { id: toastId });
+        toast.error(parseApiError(err), { id: toastId });
       },
     });
   };
@@ -232,6 +234,7 @@ const Sliders: React.FC = () => {
               className="primary-input"
               {...register("title", {
                 required: "عنوان الزامی است",
+                validate: (v) => !!v.trim() || "عنوان الزامی است",
                 maxLength: { value: 30, message: "حداکثر ۳۰ کاراکتر" },
               })}
             />
@@ -251,6 +254,7 @@ const Sliders: React.FC = () => {
               className="primary-input h-auto min-h-20"
               {...register("sub_title", {
                 required: "زیرعنوان الزامی است",
+                validate: (v) => !!v.trim() || "زیرعنوان الزامی است",
                 maxLength: { value: 60, message: "حداکثر ۶۰ کاراکتر" },
               })}
             />

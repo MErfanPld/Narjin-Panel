@@ -83,7 +83,14 @@ export function parseApiError(error: unknown): string {
 
   if (!data) return "خطا در ارتباط با سرور.";
 
-  if (typeof data === "string") return data;
+  if (typeof data === "string") {
+    if (/^\s*<(?:!doctype|html|head|body|h1)\b/i.test(data)) {
+      return status === 400
+        ? "اطلاعات ارسالی پذیرفته نشد. فیلدها و تصویر را بررسی کنید."
+        : "خطا در ارتباط با سرور.";
+    }
+    return data;
+  }
 
   if ("detail" in data && data.detail) return String(data.detail);
   if ("error" in data && data.error) return String(data.error);
