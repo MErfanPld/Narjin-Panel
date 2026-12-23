@@ -1,3 +1,4 @@
+import { mediaUrl } from "../../utils/themeClasses";
 import React, { useEffect, useMemo, useState } from "react";
 import { MdAttachMoney, MdOutlineRoomService } from "react-icons/md";
 import { PiTimerBold } from "react-icons/pi";
@@ -173,8 +174,8 @@ const ManageServices: React.FC = () => {
       return;
     }
 
-    if (!data.employee_id || Number.isNaN(Number(data.employee_id))) {
-      toast.error("انتخاب آرایشگر الزامی است");
+    if (time.hour * 60 + time.minute <= 0) {
+      toast.error("مدت سرویس باید بیشتر از صفر باشد");
       return;
     }
 
@@ -188,7 +189,7 @@ const ManageServices: React.FC = () => {
       price: String(data.price),
       duration,
       business_id: myBusinessId, // always THIS owner's business
-      employee_id: Number(data.employee_id),
+      employee_id: Number(data.employee_id) > 0 ? Number(data.employee_id) : null,
     };
 
     const toastId = toast.loading(
@@ -423,7 +424,7 @@ const ManageServices: React.FC = () => {
               className="primary-input appearance-none"
               {...register("price", {
                 required: "قیمت الزامی است",
-                validate: (v) => !isNaN(Number(v)) || "قیمت باید عدد باشد",
+                validate: (v) => (Number.isFinite(Number(v)) && Number(v) >= 0) || "قیمت باید عدد غیرمنفی باشد",
               })}
             />
             {errors.price && (
@@ -438,11 +439,10 @@ const ManageServices: React.FC = () => {
               className="primary-input"
               disabled={employeesLoading}
               {...register("employee_id", {
-                required: "آرایشگر الزامی است",
                 valueAsNumber: true,
               })}
             >
-              <option value="">انتخاب آرایشگر</option>
+              <option value="">بدون آرایشگر اختصاصی</option>
               {employees.map((emp) => (
                 <option key={emp.id} value={emp.id}>
                   {getEmployeeLabel(emp)}
@@ -456,7 +456,7 @@ const ManageServices: React.FC = () => {
             )}
             {!employeesLoading && !employees.length && (
               <p className="mt-1 text-xs text-amber-600">
-                ابتدا از بخش آرایشگران، کارمند اضافه کنید.
+                اگر خودتان خدمات را انجام می‌دهید نیازی به ایجاد کارمند نیست.
               </p>
             )}
           </div>
@@ -585,7 +585,7 @@ const ManageServices: React.FC = () => {
                       src={
                         img.startsWith("http")
                           ? img
-                          : `https://queuingprojectapi.pythonanywhere.com${img}`
+                          : mediaUrl(img)
                       }
                       alt=""
                       className="h-8 w-8 rounded-full object-cover"

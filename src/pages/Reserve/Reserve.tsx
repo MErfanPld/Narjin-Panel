@@ -133,7 +133,6 @@ const Reserve: React.FC = () => {
       setEmployeeId(employees[0].id);
     } else if (
       employeeId &&
-      employees.length &&
       !employees.some((e) => e.id === employeeId)
     ) {
       setEmployeeId(null);
@@ -219,7 +218,7 @@ const Reserve: React.FC = () => {
     const finalEmployeeId =
       toPositiveInt(employeeId) ?? toPositiveInt(selectedSlot.employee_id);
 
-    if (finalEmployeeId == null) {
+    if (employees.length > 0 && finalEmployeeId == null) {
       toast.error(
         "آرایشگر مشخص نیست. سرویس باید به آرایشگر وصل باشد یا اسلات employee_id داشته باشد.",
       );
@@ -235,7 +234,7 @@ const Reserve: React.FC = () => {
     addAppointmentMutation.mutate(
       {
         service_id: serviceId,
-        employee_id: finalEmployeeId,
+        employee_id: finalEmployeeId ?? undefined,
         time_slot_id: slotPk,
         random_code: randomCode,
       },
@@ -262,7 +261,7 @@ const Reserve: React.FC = () => {
     !!selectedDate &&
     toPositiveInt(selectedSlotId) != null &&
     !!selectedSlot &&
-    (toPositiveInt(employeeId) != null ||
+    (employees.length === 0 || toPositiveInt(employeeId) != null ||
       toPositiveInt(selectedSlot.employee_id) != null) &&
     !!randomCode &&
     !addAppointmentMutation.isPending;

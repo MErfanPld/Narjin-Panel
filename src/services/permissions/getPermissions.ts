@@ -7,6 +7,6 @@ export const getPermissions = async (): Promise<PermissionsResponse[]> => {
     return response.data;
   } catch (error) {
     console.log("خطا در دریافت لیست مجوزها", error);
-    return [];
+    throw error;
   }
 };

@@ -31,5 +31,5 @@ export type PostServicesData = {
   description: string;
   duration: string;
   business_id?: number;
-  employee_id: number;
+  employee_id: number | null;
 };

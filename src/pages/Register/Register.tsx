@@ -72,7 +72,10 @@ const PERSIAN_DIGITS: Record<string, string> = {
 
 function normalizePhoneInput(raw: string): string {
   const latin = raw.replace(/[۰-۹٠-٩]/g, (d) => PERSIAN_DIGITS[d] ?? d);
-  return latin.replace(/\D/g, "").slice(0, 11);
+  const digits = latin.replace(/\D/g, "");
+  if (/^(0098|98)9\d{9}$/.test(digits)) return "0" + digits.slice(-10);
+  if (/^9\d{9}$/.test(digits)) return "0" + digits;
+  return digits;
 }
 
 /* -------------------------------------------------------------------------- */
@@ -126,14 +129,14 @@ const Register: React.FC = () => {
   /* Live password length indicator */
   const passwordValue = watch("password") ?? "";
   const passwordLength = passwordValue.length;
-  const passwordMeetsMin = passwordLength >= 6;
+  const passwordMeetsMin = passwordLength >= 8;
 
   const toggleVisibility = useCallback(() => {
     setIsVisible((prev) => !prev);
   }, []);
 
   const handleRegister: SubmitHandler<RegisterType> = (data) => {
-    if (rateLimit.isLimited) return;
+    if (rateLimit.isLimited || registerMutation.isPending || (verifying && otp.length !== 6)) return;
     registerMutation.mutate(
       {
         first_name: data.first_name.trim(),
@@ -224,6 +227,8 @@ const Register: React.FC = () => {
                     )}`}
                     {...register("first_name", {
                       required: "نام الزامی است",
+                      validate: (value) => value.trim().length >= 2 || "نام باید حداقل ۲ کاراکتر باشد",
+                      maxLength: { value: 100, message: "حداکثر ۱۰۰ کاراکتر" },
                       minLength: {
                         value: 2,
                         message: "نام باید حداقل ۲ کاراکتر باشد",
@@ -302,7 +307,7 @@ const Register: React.FC = () => {
                   id={phoneId}
                   type="tel"
                   inputMode="numeric"
-                  maxLength={11}
+                  maxLength={16}
                   autoComplete="username"
                   placeholder="09123456789"
                   aria-invalid={!!errors.phone_number}
@@ -348,9 +353,9 @@ const Register: React.FC = () => {
                 <input
                   id={passwordId}
                   type={isVisible ? "text" : "password"}
-                  maxLength={32}
+                  maxLength={128}
                   autoComplete="new-password"
-                  placeholder="حداقل ۶ کاراکتر"
+                  placeholder="حداقل ۸ کاراکتر"
                   aria-invalid={!!errors.password}
                   aria-describedby={
                     errors.password ? passwordErrorId : undefined
@@ -361,8 +366,8 @@ const Register: React.FC = () => {
                   {...register("password", {
                     required: "رمز عبور الزامی است",
                     minLength: {
-                      value: 6,
-                      message: "رمز عبور باید حداقل ۶ کاراکتر باشد",
+                      value: 8,
+                      message: "رمز عبور باید حداقل ۸ کاراکتر باشد",
                     },
                   })}
                 />
@@ -394,7 +399,7 @@ const Register: React.FC = () => {
               )}
               <div className="flex items-center gap-2 text-xs text-gray-400 dark:text-gray-500">
                 <span className="flex items-center gap-1" aria-hidden="true">
-                  {Array.from({ length: 6 }).map((_, i) => (
+                  {Array.from({ length: 8 }).map((_, i) => (
                     <span
                       key={i}
                       className={`inline-block h-1.5 w-1.5 rounded-full transition-colors ${
@@ -410,7 +415,7 @@ const Register: React.FC = () => {
                 <span>
                   {passwordMeetsMin
                     ? "طول رمز کافی است"
-                    : `حداقل ۶ کاراکتر (${passwordLength}/۶)`}
+                    : `حداقل ۸ کاراکتر (${passwordLength}/۸)`}
                 </span>
               </div>
             </div>

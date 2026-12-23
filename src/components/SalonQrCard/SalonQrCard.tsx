@@ -1,4 +1,4 @@
-import { useState, useMemo, useCallback } from "react";
+import { useState, useEffect, useCallback } from "react";
 import {
   LuQrCode,
   LuCopy,
@@ -8,6 +8,7 @@ import {
   LuChevronDown,
   LuChevronUp,
 } from "react-icons/lu";
+import { useBookingQr } from "../../hooks/payments/useBookingQr";
 import { ThemeColorName } from "../../context/ThemeColor";
 import { themeBgSoft, themeText } from "../../utils/themeClasses";
 
@@ -32,17 +33,9 @@ export const SalonQrCard: React.FC<SalonQrCardProps> = ({
   const [copied, setCopied] = useState(false);
   const [isDownloading, setIsDownloading] = useState(false);
 
-  const qrSrc = useMemo(() => {
-    if (!code) return "";
-    const params = new URLSearchParams({
-      size: "300x300",
-      data: code,
-      format: "png",
-      margin: "10",
-      bgcolor: "ffffff",
-    });
-    return `https://api.qrserver.com/v1/create-qr-code/?${params.toString()}`;
-  }, [code]);
+  const qr = useBookingQr(code, window.location.origin, "code");
+  const qrSrc = qr.data?.qr_image_base64 ?? "";
+  useEffect(() => { setImageLoaded(false); setImageError(false); }, [qrSrc]);
 
   const handleToggle = useCallback(() => {
     const newState = !isExpanded;
@@ -224,7 +217,7 @@ export const SalonQrCard: React.FC<SalonQrCardProps> = ({
           <div className="flex shrink-0 flex-col items-center gap-2">
             <div className="relative">
               <img
-                src={qrSrc}
+                src={qrSrc || undefined}
                 alt={`QR Code for salon ${name || code}`}
                 width={160}
                 height={160}
@@ -237,14 +230,14 @@ export const SalonQrCard: React.FC<SalonQrCardProps> = ({
               />
 
               {/* Loading State */}
-              {!imageLoaded && !imageError && (
+              {!imageLoaded && !imageError && !qr.isError && (
                 <div className="absolute inset-0 flex items-center justify-center rounded-2xl bg-gray-50 dark:bg-gray-800">
                   <div className="h-8 w-8 animate-spin rounded-full border-4 border-gray-300 border-t-primary-500" />
                 </div>
               )}
 
               {/* Error State */}
-              {imageError && (
+              {(imageError || qr.isError) && (
                 <div className="absolute inset-0 flex flex-col items-center justify-center rounded-2xl bg-gray-50 p-2 text-center dark:bg-gray-800">
                   <LuRefreshCw className="mb-1 text-gray-400" size={24} />
                   <span className="text-xs text-gray-500">خطا در بارگذاری</span>
@@ -255,7 +248,7 @@ export const SalonQrCard: React.FC<SalonQrCardProps> = ({
             {/* Download Button */}
             <button
               onClick={handleDownloadQR}
-              disabled={isDownloading || imageError}
+              disabled={isDownloading || imageError || !qrSrc}
               className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
                 imageError
                   ? "cursor-not-allowed bg-gray-200 text-gray-400 dark:bg-gray-700"

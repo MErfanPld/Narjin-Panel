@@ -1,4 +1,3 @@
-import { isAxiosError } from "axios";
 import api from "../../utils/api";
 import { BusinessMeResponse } from "../../types/business";
 
@@ -42,47 +41,8 @@ export const resolveBusiness = async (
 
   const encoded = encodeURIComponent(code);
 
-  // 1) POST resolve (creates the join on backend)
-  try {
-    const resolveRes = await api.post(`/business/resolve/${encoded}/`);
-    const fromPost = pickBusiness(resolveRes.data, code);
-    if (fromPost) return fromPost;
-  } catch (err) {
-    if (isAxiosError(err)) {
-      const status = err.response?.status;
-      // Real client errors → bubble up for toast
-      if (
-        status === 400 ||
-        status === 404 ||
-        status === 401 ||
-        status === 403
-      ) {
-        throw err;
-      }
-      // 5xx / network: still try GET detail below
-      console.warn("resolve POST failed, trying GET detail", status);
-    } else {
-      throw err;
-    }
-  }
-
-  // 2) GET business by code (detail)
-  try {
-    const detailRes = await api.get(`/business/customer/business/${encoded}/`);
-    const fromGet = pickBusiness(detailRes.data, code);
-    if (fromGet) return fromGet;
-
-    // 200 with empty / unusable body
-    throw Object.assign(new Error("empty business payload"), {
-      response: {
-        status: 404,
-        data: { detail: "آرایشگاهی با این کد یافت نشد." },
-      },
-    });
-  } catch (err) {
-    if (isAxiosError(err) || (err as { response?: unknown })?.response) {
-      throw err;
-    }
-    throw err;
-  }
+  const res = await api.post(`/business/resolve/${encoded}/`);
+  const result = pickBusiness(res.data, code);
+  if (!result) throw new Error("پاسخ اتصال به سالن نامعتبر است.");
+  return result;
 };

@@ -2,13 +2,12 @@ import {isAxiosError} from "axios";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "../../../context/AuthContext";
 import { registerFn } from "../../../services/accounts/register/registerFn";
-import { clearAuthTokens, storeAuthTokens } from "../../../utils/tokenHelper";
+import { storeAuthTokens } from "../../../utils/tokenHelper";
 import { useNavigate } from "react-router";
 import toast from "react-hot-toast";
 import { useUserType } from "../../../context/UserTypeContext";
 import { useJoinedBusiness } from "../../../context/JoinedBusinessContext";
 import { parseApiError } from "../../../utils/parseApiError";
-import { isRateLimited } from "../../../utils/rateLimit";
 
 export const useRegister = () => {
   const queryClient = useQueryClient();
@@ -26,6 +25,7 @@ export const useRegister = () => {
       localStorage.removeItem("userType");
       localStorage.removeItem("joinedBusiness");
 
+      queryClient.clear();
       storeAuthTokens(data);
       queryClient.setQueryData(["userProfile"], data.user);
       loginContext({ access: data.access, refresh: data.refresh }, data.user);
@@ -39,9 +39,6 @@ export const useRegister = () => {
         return;
       }
       toast.error(parseApiError(error));
-      if (!isRateLimited(error)) {
-        clearAuthTokens();
-      }
     },
   });
 };

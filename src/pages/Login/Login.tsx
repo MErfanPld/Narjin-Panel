@@ -116,7 +116,7 @@ const Login: React.FC = () => {
   const queryClient = useQueryClient();
   const {setJoinedBusiness,clearJoinedBusiness} = useJoinedBusiness();
   const { login: loginContext } = useAuth();
-  const { setUserType } = useUserType();
+  const { setUserType, clearUserType } = useUserType();
   const rateLimit = useRateLimitGuard();
 
   const accent = useAccent(themeColor);
@@ -138,6 +138,7 @@ const Login: React.FC = () => {
     loginMutation.mutate(data, {
       onSuccess: async (res) => {
         toast.success("ورود موفقیت‌آمیز بود!", { id: toastId });
+        queryClient.clear();
         queryClient.setQueryData(["userProfile"], res.user);
         queryClient.invalidateQueries({queryKey:["userProfile"]});
         loginContext({ access: res.access, refresh: res.refresh }, res.user);
@@ -153,8 +154,9 @@ const Login: React.FC = () => {
           return;
         }
 
-        setUserType("customer");
-        navigate(joined ? "/home" : "/join-salon", { replace: true });
+        if (joined) setUserType("customer");
+        else clearUserType();
+        navigate(joined ? "/home" : "/role-authentication", { replace: true });
       },
       onError: (error) => {
         rateLimit.triggerFromError(error);

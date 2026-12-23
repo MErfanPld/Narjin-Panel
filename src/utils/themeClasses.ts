@@ -79,5 +79,5 @@ export const themeBarFill: Record<ThemeColorName, string> = {
 export const mediaUrl = (path?: string | null) => {
   if (!path) return "/images/no-image.jpg";
   if (path.startsWith("http")) return path;
-  return `https://queuingprojectapi.pythonanywhere.com${path}`;
+  try { return new URL(path, import.meta.env.VITE_API_BASE_URL || "https://api.narjin.ir").href; } catch { return "/images/no-image.jpg"; }
 };

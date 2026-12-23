@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { normalizePersian } from "../../utils/slug";
 import {
   LuKeyRound,
   LuArrowRight,
@@ -231,7 +232,7 @@ const SalonCodeForm: React.FC<SalonCodeFormProps> = ({
                 <input
                   type="text"
                   value={code}
-                  onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
+                  onChange={(e) => setCode(normalizePersian(e.target.value).replace(/\D/g, ""))}
                   onKeyDown={(e) => {
                     if (e.key === "Enter") handleSubmit();
                   }}

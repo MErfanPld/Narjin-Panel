@@ -1,3 +1,4 @@
+import { mediaUrl } from "../../utils/themeClasses";
 import React from "react";
 import toast from "react-hot-toast";
 import { HiOutlineBuildingOffice } from "react-icons/hi2";
@@ -76,7 +77,7 @@ const PackagesList: React.FC = () => {
                   <img
                     src={
                       item?.image
-                        ? `https://queuingprojectapi.pythonanywhere.com${item?.image}`
+                        ? mediaUrl(item?.image)
                         : "/images/no-image.jpg"
                     }
                     alt="Package Image"

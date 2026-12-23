@@ -11,13 +11,15 @@ const slugify = (value: string) =>
     .replace(/-+/g, "-")
     .replace(/^-|-$/g, "");
 
+const latinDigits = (v: string) => v.replace(/[۰-۹٠-٩]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".includes(d) ? "۰۱۲۳۴۵۶۷۸۹".indexOf(d) : "٠١٢٣٤٥٦٧٨٩".indexOf(d)));
 export const businessSchema = z.object({
-  name: z.string().min(3, "نام کسب‌وکار باید حداقل ۳ کاراکتر باشد"),
+  name: z.string().trim().max(255).min(3, "نام کسب‌وکار باید حداقل ۳ کاراکتر باشد"),
 
   slug: z
     .string()
     .min(3, "اسلاگ باید حداقل ۳ کاراکتر باشد")
     .transform(slugify)
+    .refine((v) => v.length >= 3 && v.length <= 255, "آدرس اختصاصی باید ۳ تا ۲۵۵ نویسه باشد")
     .refine((v) => /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(v), {
       message: "اسلاگ فقط حروف کوچک انگلیسی، عدد و خط تیره (مثال: my-salon)",
     }),
@@ -26,16 +28,19 @@ export const businessSchema = z.object({
     message: "لطفاً نوع کسب‌وکار را انتخاب کنید",
   }),
 
-  address: z.string().min(10, "آدرس وارد شده خیلی کوتاه است"),
+  address: z.string().trim().max(255).min(10, "آدرس وارد شده خیلی کوتاه است"),
 
   // موبایل
   phone_number: z
     .string()
-    .regex(/^09\d{9}$/, "شماره موبایل معتبر نیست (مثال: 09123456789)"),
+    .transform(latinDigits)
+    .transform((v) => v.trim().replace(/[\s-]/g, ""))
+    .pipe(z.string().regex(/^09\d{9}$/, "شماره موبایل معتبر نیست (مثال: 09123456789)")),
 
   // تلفن ثابت
   telephone_number: z
     .string()
-    .min(8, "تلفن ثابت الزامی است")
-    .regex(/^[0-9-]{8,15}$/, "تلفن ثابت معتبر نیست (مثال: 021-12345678)"),
+    .transform(latinDigits)
+    .transform((v) => v.trim().replace(/[\s-]/g, ""))
+    .pipe(z.string().refine(v => !v || /^\d{8,15}$/.test(v), "تلفن ثابت معتبر نیست (مثال: 021-12345678)")),
 });

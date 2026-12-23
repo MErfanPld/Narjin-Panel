@@ -6,5 +6,6 @@ export const removePermission = async (id: number) => {
     return response.data;
   } catch (error) {
     console.log("خطا در حذف مجوز", error);
+    throw error;
   }
 };

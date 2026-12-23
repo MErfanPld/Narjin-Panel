@@ -16,6 +16,7 @@ import { useAddBusiness } from "../../hooks/business/useAddBusiness";
 import toast from "react-hot-toast";
 import { useUserType } from "../../context/UserTypeContext";
 import { useQueryClient } from "@tanstack/react-query";
+import { parseApiError } from "../../utils/parseApiError";
 import { toSlug, toSlugLive } from "../../utils/slug";
 
 const CreateBusiness: React.FC = () => {
@@ -69,6 +70,7 @@ const CreateBusiness: React.FC = () => {
   const handleBack = () => navigate(-1);
 
   const onSubmit = (data: BusinessData) => {
+    if (addBusinessMutation.isPending) return;
     addBusinessMutation.mutate(
       {
         ...data,
@@ -78,6 +80,7 @@ const CreateBusiness: React.FC = () => {
         onSuccess: (business) => {
           setUserType("owner");
           queryClient.invalidateQueries({ queryKey: ["subscription-status"] });
+          queryClient.setQueryData(["business-me"], business);
           queryClient.invalidateQueries({ queryKey: ["business-me"] });
 
           if (business?.is_active) {
@@ -90,7 +93,7 @@ const CreateBusiness: React.FC = () => {
         },
         onError: (error: unknown) => {
           console.error(error);
-          toast.error("خطا در ثبت کسب‌وکار. لطفاً دوباره تلاش کنید.");
+          toast.error(parseApiError(error));
         },
       },
     );
@@ -172,7 +175,7 @@ const CreateBusiness: React.FC = () => {
               <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
                 آدرس نهایی:{" "}
                 <span className="font-mono" dir="ltr">
-                  narjin.ir/{slugValue}
+                  panel.narjin.ir
                 </span>
               </p>
             ) : (
@@ -261,7 +264,7 @@ const CreateBusiness: React.FC = () => {
           {/* Landline */}
           <div>
             <label className="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-200">
-              تلفن ثابت
+              تلفن ثابت (اختیاری)
             </label>
             <div className="relative">
               <FaPhoneAlt className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400" />
@@ -290,7 +293,7 @@ const CreateBusiness: React.FC = () => {
             >
               انصراف
             </Button>
-            <Button type="submit" variant="green">
+            <Button type="submit" variant="green" disabled={addBusinessMutation.isPending}>
               {addBusinessMutation.isPending ? "در حال ثبت..." : "ثبت کسب‌وکار"}
             </Button>
           </div>

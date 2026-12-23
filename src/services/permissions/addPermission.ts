@@ -11,6 +11,6 @@ export const addPermission = async (data: {
     return response.data;
   } catch (error) {
     console.log("خطا در افزودن مجوز", error);
-    return [];
+    throw error;
   }
 };

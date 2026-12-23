@@ -1,3 +1,4 @@
+import { mediaUrl } from "../../utils/themeClasses";
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
@@ -45,7 +46,7 @@ const PackagesInfo: React.FC = () => {
             <img
               src={
                 packageData?.image
-                  ? `https://queuingprojectapi.pythonanywhere.com${packageData.image}`
+                  ? mediaUrl(packageData.image)
                   : "/images/no-image.jpg"
               }
               alt={packageData?.name ?? "پکیج"}

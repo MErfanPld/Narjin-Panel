@@ -13,7 +13,7 @@ export const updateService = async (data: {
     price: String(data.values.price),
     description: data.values.description?.trim() ?? "",
     duration: data.values.duration,
-    employee_id: Number(data.values.employee_id),
+    employee_id: data.values.employee_id == null ? null : Number(data.values.employee_id),
   };
 
   if (data.values.business_id) {

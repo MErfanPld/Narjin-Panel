@@ -66,7 +66,7 @@ const BookingQr: React.FC = () => {
     isError: qrError,
     refetch: refetchQr,
     isFetching: qrFetching,
-  } = useBookingQr(randomCode || undefined, baseUrl);
+  } = useBookingQr(randomCode || undefined, baseUrl, "code");
 
   const isLoading = businessLoading || (!!randomCode && qrLoading);
 

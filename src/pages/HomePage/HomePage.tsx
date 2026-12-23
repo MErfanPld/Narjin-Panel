@@ -1,3 +1,4 @@
+import { mediaUrl } from "../../utils/themeClasses";
 import { duration } from "../../utils/booking";
 import React, { useMemo } from "react";
 import { getGreeting } from "../../utils/greetings";
@@ -253,7 +254,7 @@ const HomePage: React.FC = () => {
                 <img
                   src={
                     pkg.image
-                      ? `https://queuingprojectapi.pythonanywhere.com${pkg.image}`
+                      ? mediaUrl(pkg.image)
                       : "/images/no-image.jpg"
                   }
                   alt={pkg.name}

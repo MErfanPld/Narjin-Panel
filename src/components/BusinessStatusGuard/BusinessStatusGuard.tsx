@@ -119,6 +119,8 @@ export const BusinessStatusGuard: React.FC<{ children: React.ReactNode }> = ({
     );
   }
 
+  if (isError && !noBusiness) return <div role="alert" className="p-6 text-center">بررسی کسب‌وکار ناموفق بود. <button onClick={() => refetch()}>تلاش مجدد</button></div>;
+
   if (noBusiness) {
     if (
       location.pathname === "/create-business" ||

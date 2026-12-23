@@ -127,8 +127,8 @@ const ManageAppointments: React.FC = () => {
     item: BusinessAppointment,
     status: "confirmed" | "canceled",
   ) => {
-    if (item.status !== "pending") {
-      toast.error("فقط نوبت‌های در انتظار قابل تغییرند");
+    if (item.status !== "pending" && !(item.status === "confirmed" && status === "canceled")) {
+      toast.error("این تغییر وضعیت مجاز نیست");
       return;
     }
     const toastId = toast.loading(
@@ -258,7 +258,7 @@ const ManageAppointments: React.FC = () => {
         <div className="space-y-3">
           {visibleAppointments.map((item) => {
             const meta = statusMeta(item.status);
-            const canAct = item.status === "pending" && busyId !== item.id;
+            const canAct = busyId == null;
             return (
               <motion.article
                 key={item.id}
@@ -310,8 +310,9 @@ const ManageAppointments: React.FC = () => {
                 </div>
 
                 <p className="mt-2 text-sm">{paymentText(item)}</p>
-                {item.status === "pending" && (
+                {item.status !== "canceled" && (
                   <div className="mt-4 flex flex-wrap gap-2">
+                    {item.status === "pending" && (
                     <button
                       type="button"
                       disabled={!canAct}
@@ -319,14 +320,14 @@ const ManageAppointments: React.FC = () => {
                       className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-50 sm:flex-none"
                     >
                       <LuCheck size={16} /> تأیید
-                    </button>
+                    </button>)}
                     <button
                       type="button"
                       disabled={!canAct}
-                      onClick={() => handleStatus(item, "canceled")}
+                      onClick={() => { if (window.confirm("نوبت لغو شود؟")) void handleStatus(item, "canceled"); }}
                       className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-rose-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-rose-700 disabled:opacity-50 sm:flex-none"
                     >
-                      <LuX size={16} /> رد
+                      <LuX size={16} /> {item.status === "confirmed" ? "لغو" : "رد"}
                     </button>
                   </div>
                 )}

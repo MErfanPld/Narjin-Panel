@@ -5,10 +5,10 @@ export const getPermissionsById = async (
   id: number
 ): Promise<PermissionsResponse[]> => {
   try {
-    const response = await api.get(`/acl/permissions/${id}`);
+    const response = await api.get(`/acl/permissions/${id}/`);
     return response.data;
   } catch (error) {
     console.log("خطا در دریافت مجوز مورد نظر", error);
-    return [];
+    throw error;
   }
 };

@@ -83,7 +83,7 @@ const OwnerAppointment: React.FC = () => {
   const setStatus = (status: OwnerAllowedStatus) => {
     if (!appt) return;
     // Hard guard: never re-open canceled/confirmed as pending from client
-    if (appt.status !== "pending") return;
+    if (appt.status !== "pending" && !(appt.status === "confirmed" && status === "canceled")) return;
 
     const msg = status === "confirmed" ? "نوبت تأیید شود؟" : "نوبت رد/لغو شود؟";
     if (!window.confirm(msg)) return;
@@ -122,7 +122,7 @@ const OwnerAppointment: React.FC = () => {
   }
 
   const st = statusMeta[appt.status] ?? statusMeta.pending;
-  const canDecide = appt.status === "pending" && !updateMut.isPending;
+  const canDecide = appt.status !== "canceled" && !updateMut.isPending;
 
   const rows: {
     icon: React.ReactNode;
@@ -234,7 +234,7 @@ const OwnerAppointment: React.FC = () => {
           </button>
           <button
             type="button"
-            disabled={updateMut.isPending}
+            disabled={updateMut.isPending || appt.status !== "pending"}
             onClick={() => setStatus("confirmed")}
             className={`flex items-center justify-center gap-2 rounded-xl py-3 text-sm font-semibold text-white transition disabled:opacity-60 ${themeBgSolid[themeColor]}`}
           >

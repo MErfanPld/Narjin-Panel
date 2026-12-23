@@ -1,5 +1,5 @@
 import { GetEmployees } from "../../types/employees";
-import api from "../../utils/api";
+import { getAllPages } from "../../utils/pagination";
 
 /**
  * Owner employees only (scoped by token).
@@ -7,14 +7,12 @@ import api from "../../utils/api";
  */
 export const getEmployees = async (): Promise<GetEmployees> => {
   try {
-    const res = await api.get("/business/employees/mine/");
-    return Array.isArray(res.data) ? res.data : [];
+    return getAllPages<GetEmployees[number]>("/business/employees/mine/");
   } catch (err: unknown) {
     const status = (err as { response?: { status?: number } })?.response
       ?.status;
     if (status === 404 || status === 403) {
-      const res = await api.get("/business/employees/");
-      return Array.isArray(res.data) ? res.data : [];
+      return getAllPages<GetEmployees[number]>("/business/employees/");
     }
     throw err;
   }

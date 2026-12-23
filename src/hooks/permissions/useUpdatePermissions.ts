@@ -7,7 +7,7 @@ export const useUpdatePermissions = () => {
 
   return useMutation({
     mutationFn: ({ id, data }: { id: number; data: PermissionsRequest }) =>
-      updatePermissions(id, [data]),
+      updatePermissions(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["permissions-list"] });
     },

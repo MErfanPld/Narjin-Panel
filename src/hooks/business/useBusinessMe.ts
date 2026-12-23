@@ -14,6 +14,10 @@ export const useBusinessMe = (enabled = true) => {
     queryFn: getBusinessMe,
     enabled: isAuthenticated && enabled,
     staleTime: 60_000,
+    retry: (count, error) => {
+      const status = (error as {response?: {status?: number}})?.response?.status;
+      return count < 2 && (!status || status >= 500);
+    },
   });
 };
 

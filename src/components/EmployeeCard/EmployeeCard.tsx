@@ -1,3 +1,4 @@
+import { mediaUrl } from "../../utils/themeClasses";
 import React from "react";
 import { FaUser } from "react-icons/fa";
 import {
@@ -32,7 +33,7 @@ const EmployeeCard: React.FC<EmployeeCardProps> = ({
     image &&
     (image.startsWith("http")
       ? image
-      : `https://queuingprojectapi.pythonanywhere.com${image}`);
+      : mediaUrl(image));
 
   return (
     <div className="flex items-center gap-3 rounded-2xl border border-gray-100 bg-white p-3 shadow-sm dark:border-gray-600 dark:bg-gray-700">

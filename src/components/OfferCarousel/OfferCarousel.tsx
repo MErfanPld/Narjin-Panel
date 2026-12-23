@@ -7,6 +7,7 @@ import { motion } from "framer-motion";
 import { useThemeColor } from "../../context/ThemeColor";
 import { useDisplaySlider } from "../../hooks/sliders/useDisplaySlider";
 import Loading from "../Loading/Loading";
+import { mediaUrl } from "../../utils/themeClasses";
 
 const OfferCarousel: React.FC = () => {
   const { data: sliders, isPending, isError, isFetched } = useDisplaySlider();
@@ -45,11 +46,15 @@ const OfferCarousel: React.FC = () => {
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
           >
-            <h3 className="text-lg font-bold text-white">{slider.title}</h3>
-            <p className="mt-1 line-clamp-2 text-sm text-white/85">
+            {typeof slider.image === "string" && slider.image && <>
+              <img src={mediaUrl(slider.image)} alt="" className="absolute inset-0 h-full w-full object-cover" loading="lazy" onError={e => { e.currentTarget.hidden = true; }} />
+              <div aria-hidden className="absolute inset-0 bg-black/50" />
+            </>}
+            <h3 className="relative text-lg font-bold text-white">{slider.title}</h3>
+            <p className="relative mt-1 line-clamp-2 text-sm text-white/85">
               {slider.sub_title}
             </p>
-            <span className="mt-auto self-start rounded-xl bg-white/20 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur">
+            <span className="relative mt-auto self-start rounded-xl bg-white/20 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur">
               پیشنهاد ویژه
             </span>
           </motion.div>

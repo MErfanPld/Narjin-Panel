@@ -32,7 +32,8 @@ export async function getAllPages<T>(
     });
     all.push(...unwrapList<T>(data));
     const next = (data as { next?: unknown } | null)?.next;
-    if (Array.isArray(data) || typeof next !== "string" || !next) break;
+    if (Array.isArray(data) || typeof next !== "string" || !next) return all;
+    if (page === MAX_PAGES) throw new Error("تعداد صفحات بیش از حد مجاز است؛ فهرست کامل دریافت نشد.");
   }
   return all;
 }

@@ -1,3 +1,4 @@
+import { mediaUrl } from "../../utils/themeClasses";
 import React, { useMemo, useState } from "react";
 import toast from "react-hot-toast";
 import { FaRegTrashAlt, FaUser } from "react-icons/fa";
@@ -35,7 +36,7 @@ import { useDebouncedValue } from "../../hooks/useDebouncedValue";
 
 type StatusFilter = "all" | "active" | "inactive";
 
-const API_ORIGIN = "https://queuingprojectapi.pythonanywhere.com";
+
 
 const ManageEmployees: React.FC = () => {
   const { data: employees = [], isError, error } = useGetEmployees();
@@ -149,7 +150,8 @@ const ManageEmployees: React.FC = () => {
       toast.error("نام و نام خانوادگی الزامی است");
       return;
     }
-    if (!/^09[0-9]{9}$/.test(phone.trim())) {
+    const normalizedPhone = phone.trim().replace(/[۰-۹٠-٩]/g,d=>String("۰۱۲۳۴۵۶۷۸۹".includes(d)?"۰۱۲۳۴۵۶۷۸۹".indexOf(d):"٠١٢٣٤٥٦٧٨٩".indexOf(d)));
+    if (!/^09[0-9]{9}$/.test(normalizedPhone)) {
       toast.error("شماره موبایل معتبر وارد کنید (۱۱ رقم، با ۰۹)");
       return;
     }
@@ -164,7 +166,7 @@ const ManageEmployees: React.FC = () => {
       {
         first_name: firstName.trim(),
         last_name: lastName.trim(),
-        phone_number: phone.trim(),
+        phone_number: normalizedPhone,
         skill: skill.trim(),
         password: password.trim() || undefined,
       },
@@ -505,7 +507,7 @@ const ManageEmployees: React.FC = () => {
             const imageSrc = image
               ? image.startsWith("http")
                 ? image
-                : `${API_ORIGIN}${image}`
+                : mediaUrl(image)
               : null;
 
             return (

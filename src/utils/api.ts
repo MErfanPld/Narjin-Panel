@@ -24,6 +24,8 @@ const api: AxiosInstance = axios.create({
 /* -------------------------------------------------------------------------- */
 
 api.interceptors.request.use((config: InternalAxiosRequestConfig) => {
+  const publicAuth = /\/accounts\/(login|register|send-reset-code|verify-reset-code|reset-password|token\/refresh)\/?(?:\?|$)/.test(config.url ?? "");
+  if (publicAuth) { config.headers.delete("Authorization"); return config; }
   const token = getAccessToken();
   if (token) {
     config.headers = config.headers ?? {};
@@ -129,6 +131,7 @@ api.interceptors.response.use(
         return Promise.reject(error);
       }
 
+      originalConfig._retry = true;
       if (isRefreshing) {
         return new Promise((resolve, reject) => {
           failedQueue.push({
@@ -165,6 +168,9 @@ api.interceptors.response.use(
           throw new Error("No access token in refresh response");
         }
 
+        if (getRefreshToken() !== refresh) {
+          throw new Error("Session changed during refresh");
+        }
         setAccessToken(newAccess);
         // اگر بک‌اند refresh جدید هم برگرداند:
         if (refreshData?.refresh) {
@@ -179,9 +185,9 @@ api.interceptors.response.use(
         return api(originalConfig);
       } catch (refreshError) {
         processQueue(refreshError, null);
-        clearAuthTokens();
-        if (window.location.pathname !== "/login") {
-          window.location.assign("/login");
+        if (getRefreshToken() === refresh) {
+          clearAuthTokens();
+          if (window.location.pathname !== "/login") window.location.assign("/login");
         }
         return Promise.reject(refreshError);
       } finally {

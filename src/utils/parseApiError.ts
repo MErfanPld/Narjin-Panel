@@ -25,6 +25,7 @@ export function parseApiError(error: unknown): string {
   }
 
   if (status === 401 && axiosError.config?.url?.includes("/accounts/login")) return "شماره موبایل یا رمز عبور صحیح نیست.";
+  if (status === 503 && axiosError.config?.url?.includes("/accounts/register")) return "ارسال کد تأیید فعلاً ممکن نیست؛ چند دقیقه دیگر دوباره تلاش کنید.";
   if (status && status >= 500) return "مشکلی در ارتباط با سرور پیش آمده است. دوباره تلاش کنید.";
   if (axiosError.code === "ERR_NETWORK") return "اتصال اینترنت خود را بررسی کنید.";
   if (data && typeof data === "object" && "code" in data && data.code === "duplicate_tracking_code") return "این کد پیگیری قبلاً ثبت شده است.";

@@ -28,7 +28,7 @@ import OfflinePage from "../pages/OfflinePage/OfflinePage";
 import { useNetworkStatus } from "../hooks/useNetworkStatus";
 const ViewAppointment = React.lazy(() => import("../pages/ViewAppointment/ViewAppointment"));
 const ManageServices = React.lazy(() => import("../pages/ManageServices/ManageServices"));
-const UpdateAppointment = React.lazy(() => import("../pages/UpdateAppointment/UpdateAppointment"));
+
 const WorkingTime = React.lazy(() => import("../pages/WorkingTime/WorkingTime"));
 const Sliders = React.lazy(() => import("../pages/Sliders/Sliders"));
 const Packages = React.lazy(() => import("../pages/Packages/Packages"));
@@ -62,6 +62,8 @@ import SubscriptionGuard from "../components/SubscriptionGuard/SubscriptionGuard
 const Plans = React.lazy(() => import("../pages/Subscription/Plans"));
 const BuySubscription = React.lazy(() => import("../pages/Subscription/BuySubscription"));
 import FeatureGate from "../components/FeatureGate/FeatureGate";
+import PwaInstallPrompt from "../components/PwaInstallPrompt/PwaInstallPrompt";
+import { useBusinessMe } from "../hooks/business/useBusinessMe";
 
 /* -------------------------------------------------------------------------- */
 /* Network wrapper                                                            */
@@ -88,8 +90,6 @@ const PostAuthRedirect: React.FC = () => {
     if (authLoading || !isReady || !user) return;
     if (isOwner && userType !== "owner") {
       setUserType("owner");
-    } else if (!isOwner && userType !== "customer" && userType !== "owner") {
-      setUserType("customer");
     }
   }, [authLoading, isReady, user, isOwner, userType, setUserType]);
 
@@ -106,6 +106,7 @@ const PostAuthRedirect: React.FC = () => {
   }
 
   const joined = localStorage.getItem("joinedBusiness");
+  if (!joined && !userType) return <Navigate to="/role-authentication" replace />;
   return <Navigate to={joined ? "/home" : "/join-salon"} replace />;
 };
 
@@ -122,6 +123,7 @@ const OnboardingOnly: React.FC<{ children: React.ReactNode }> = ({
 
   const profileOwner = !!user?.is_owner;
   const hasJoinedSalon = !!localStorage.getItem("joinedBusiness");
+  const business = useBusinessMe(isAuthenticated && profileOwner);
 
   useEffect(() => {
     if (authLoading || !isReady || !user) return;
@@ -142,8 +144,16 @@ const OnboardingOnly: React.FC<{ children: React.ReactNode }> = ({
     return <Navigate to="/auth" state={{ from: location }} replace />;
   }
 
-  if (profileOwner) {
+  if (profileOwner && location.pathname !== "/create-business") {
     return <Navigate to="/dashboard" replace />;
+  }
+  if (profileOwner && location.pathname === "/create-business") {
+    if (business.isLoading || !business.isFetched) return <Dots />;
+    if (business.data) return <Navigate to="/dashboard" replace />;
+    if (business.isError && (business.error as {response?: {status?: number}})?.response?.status !== 404) {
+      return <div role="alert" className="p-6 text-center">بررسی سالن ناموفق بود. <button onClick={() => business.refetch()}>تلاش مجدد</button></div>;
+    }
+    return <>{children}</>;
   }
 
   if (location.pathname === "/role-authentication") {
@@ -228,12 +238,20 @@ const SubscriptionShell: React.FC = () => (
 /* Routes                                                                     */
 /* -------------------------------------------------------------------------- */
 
+const SafeInstallPrompt: React.FC = () => {
+  const { pathname } = useLocation();
+  const { isAuthenticated } = useAuth();
+  return isAuthenticated && (pathname === "/dashboard" || pathname === "/home")
+    ? <PwaInstallPrompt /> : null;
+};
+
 const AppRoutes: React.FC = () => {
   const { isAuthenticated } = useAuth();
 
   return (
     <Router>
       <UserTypeProvider>
+        <SafeInstallPrompt />
         <React.Suspense fallback={<div role="status" className="p-6 text-center">در حال بارگذاری…</div>}>
         <Routes>
           {/* ===================== PUBLIC ===================== */}
@@ -430,7 +448,7 @@ const AppRoutes: React.FC = () => {
               element={
                 <RoleRoute allow="owner">
                   <FeatureGate>
-                    <UpdateAppointment />
+                    <Navigate to="/manage-appointments" replace />
                   </FeatureGate>
                 </RoleRoute>
               }

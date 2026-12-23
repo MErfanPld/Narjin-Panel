@@ -12,7 +12,7 @@ export const addService = async (serviceData: PostServicesData) => {
     price: String(serviceData.price),
     description: serviceData.description?.trim() ?? "",
     duration: serviceData.duration,
-    employee_id: Number(serviceData.employee_id),
+    employee_id: serviceData.employee_id == null ? null : Number(serviceData.employee_id),
   };
 
   if (serviceData.business_id) {

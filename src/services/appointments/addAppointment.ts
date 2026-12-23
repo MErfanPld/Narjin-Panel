@@ -13,7 +13,7 @@ export const addAppointment = async (bookingData: ReservationRequest) => {
 
   const payload = {
     service_id: Number(bookingData.service_id),
-    employee_id: Number(bookingData.employee_id),
+    ...(bookingData.employee_id ? {employee_id: Number(bookingData.employee_id)} : {}),
     time_slot_id: Number(bookingData.time_slot_id),
   };
 
