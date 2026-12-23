@@ -143,7 +143,14 @@ const Login: React.FC = () => {
         queryClient.invalidateQueries({queryKey:["userProfile"]});
         loginContext({ access: res.access, refresh: res.refresh }, res.user);
 
-        const isOwner = !!res.user?.is_owner;
+        if (res.user.application_role === "employee") {
+          clearJoinedBusiness();
+          setUserType("employee");
+          navigate("/employee", { replace: true });
+          return;
+        }
+        const isOwner = res.user.application_role === "owner" ||
+          !!res.user?.is_owner;
         const joined = res.last_salon;
         if (joined && !isOwner) setJoinedBusiness(joined);
         else clearJoinedBusiness();

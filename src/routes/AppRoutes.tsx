@@ -64,6 +64,8 @@ const BuySubscription = React.lazy(() => import("../pages/Subscription/BuySubscr
 import FeatureGate from "../components/FeatureGate/FeatureGate";
 import PwaInstallPrompt from "../components/PwaInstallPrompt/PwaInstallPrompt";
 import { useBusinessMe } from "../hooks/business/useBusinessMe";
+import { useGetProfile } from "../hooks/profile/useGetProfile";
+const EmployeePortal = React.lazy(() => import("../pages/EmployeePortal/EmployeePortal"));
 
 /* -------------------------------------------------------------------------- */
 /* Network wrapper                                                            */
@@ -84,7 +86,7 @@ const PostAuthRedirect: React.FC = () => {
   const { userType, isReady, setUserType } = useUserType();
   const { user, isLoading: authLoading } = useAuth();
 
-  const isOwner = !!user?.is_owner;
+  const isOwner = !!user?.is_owner || user?.application_role === "owner";
 
   useEffect(() => {
     if (authLoading || !isReady || !user) return;
@@ -245,6 +247,32 @@ const SafeInstallPrompt: React.FC = () => {
     ? <PwaInstallPrompt /> : null;
 };
 
+/** Dedicated employee shell, without owner payment/customer menus. */
+const EmployeeRoleBoundary: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const { user, isAuthenticated, isLoading } = useAuth();
+  const { data: profile, isLoading: profileLoading } = useGetProfile();
+  const { pathname } = useLocation();
+  const { userType, setUserType, clearUserType } = useUserType();
+  const role = profile?.application_role ?? user?.application_role;
+  const employee = isAuthenticated && role === "employee";
+
+  useEffect(() => {
+    if (employee && userType !== "employee") setUserType("employee");
+    if (!employee && profile?.application_role && userType === "employee") clearUserType();
+  }, [employee, profile?.application_role, userType, setUserType, clearUserType]);
+
+  if (isLoading || (isAuthenticated && !role && profileLoading)) return <Dots />;
+  if (employee && !["/", "/employee", "/offline", "/login", "/forgot-password", "/receive-code", "/change-password"].includes(pathname)) {
+    return <Navigate to="/employee" replace />;
+  }
+  if (pathname === "/employee" && !employee) {
+    // When a former employee's profile was cached, wait for role resolution.
+    if (isAuthenticated && !role && profileLoading) return <Dots />;
+    return <Navigate to="/auth" replace />;
+  }
+  return <>{children}</>;
+};
+
 const AppRoutes: React.FC = () => {
   const { isAuthenticated } = useAuth();
 
@@ -253,6 +281,7 @@ const AppRoutes: React.FC = () => {
       <UserTypeProvider>
         <SafeInstallPrompt />
         <React.Suspense fallback={<div role="status" className="p-6 text-center">در حال بارگذاری…</div>}>
+        <EmployeeRoleBoundary>
         <Routes>
           {/* ===================== PUBLIC ===================== */}
           <Route path="/" element={<SplashScreen />} />
@@ -267,6 +296,7 @@ const AppRoutes: React.FC = () => {
           <Route path="/change-password" element={<ChangePassword />} />
           <Route path="/acl" element={<AclManager />} />
           <Route path="/offline" element={<OfflinePage />} />
+          <Route path="/employee" element={<EmployeePortal />} />
 
           {/* ===================== ONBOARDING ===================== */}
           <Route
@@ -581,6 +611,7 @@ const AppRoutes: React.FC = () => {
 
           <Route path="*" element={<NotFound />} />
         </Routes>
+        </EmployeeRoleBoundary>
         </React.Suspense>
       </UserTypeProvider>
     </Router>

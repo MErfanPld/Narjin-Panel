@@ -97,9 +97,9 @@ export const AclProvider: React.FC<AclProviderProps> = ({ children }) => {
 
   const role = useMemo<"admin" | "employee" | "normal-user">(() => {
     if (isSuperuser || isBusinessOwner) return "admin";
-    if (userPermissions.length > 0) return "employee";
+    if (isEmployeeByAccess || userInfo?.application_role === "employee" || userPermissions.length > 0) return "employee";
     return "normal-user";
-  }, [isSuperuser, isBusinessOwner, userPermissions.length]);
+  }, [isSuperuser, isBusinessOwner, isEmployeeByAccess, userInfo?.application_role, userPermissions.length]);
 
   const hasPermission = (permission: string | PermissionsList): boolean => {
     if (isSuperuser) return true;

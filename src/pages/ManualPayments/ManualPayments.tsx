@@ -25,7 +25,7 @@ import {
   useReviewManualPayment,
 } from "../../hooks/payments/useManualPayments";
 import { ManualPayment } from "../../types/payments";
-import { mediaUrl } from "../../utils/themeClasses";
+import { fetchManualReceipt } from "../../services/payments/privateReceipt";
 import { useThemeColor } from "../../context/ThemeColor";
 import {
   themeText,
@@ -103,7 +103,7 @@ interface PaymentCardProps {
   index: number;
   onApprove: (p: ManualPayment) => void;
   onReject: (p: ManualPayment) => void;
-  onOpenImage: (url: string) => void;
+  onOpenImage: (id: number) => void;
   themeColor: string;
 }
 
@@ -121,7 +121,7 @@ const PaymentCard: React.FC<PaymentCardProps> = ({
   // Cap stagger so long lists don't feel sluggish
   const delay = Math.min(index * 0.04, 0.32);
 
-  const receiptUrl = p.receipt_image ? mediaUrl(p.receipt_image) : null;
+  const hasReceipt = Boolean(p.receipt_image);
 
   return (
     <motion.article
@@ -133,22 +133,17 @@ const PaymentCard: React.FC<PaymentCardProps> = ({
       className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm transition-shadow hover:shadow-md dark:border-gray-700 dark:bg-gray-800"
     >
       <div className="flex flex-col gap-4 p-4 sm:flex-row">
-        {/* Left: Receipt thumbnail */}
-        {receiptUrl && (
+        {/* Receipt images are private: retrieve only after an authorized click. */}
+        {hasReceipt && (
           <button
             type="button"
-            onClick={() => onOpenImage(receiptUrl)}
+            onClick={() => onOpenImage(p.id)}
             aria-label="مشاهده فیش"
             className={`group relative h-28 w-full shrink-0 overflow-hidden rounded-xl border border-gray-100 bg-gray-50 outline-none sm:h-28 sm:w-28 dark:border-gray-700 dark:bg-gray-900 ${themeRing[themeColor as keyof typeof themeRing] ?? ""}`}
           >
-            <img
-              src={receiptUrl}
-              alt="فیش پرداخت"
-              loading="lazy"
-              className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
-            />
-            <span className="absolute inset-0 flex items-center justify-center bg-black/0 text-white opacity-0 transition group-hover:bg-black/40 group-hover:opacity-100">
-              <FaImage size={18} />
+            <span className="flex h-full flex-col items-center justify-center gap-2 text-sm text-gray-600 dark:text-gray-300">
+              <FaImage size={24} />
+              مشاهده فیش
             </span>
           </button>
         )}
@@ -254,7 +249,39 @@ const ManualPayments: React.FC = () => {
   const [selected, setSelected] = useState<ManualPayment | null>(null);
   const [action, setAction] = useState<"approved" | "rejected" | null>(null);
   const [note, setNote] = useState("");
-  const [imageUrl, setImageUrl] = useState<string | null>(null);
+  const [receiptId, setReceiptId] = useState<number | null>(null);
+  const [receiptRetry, setReceiptRetry] = useState(0);
+  const [preview, setPreview] = useState<{ id: number; url?: string; error?: boolean } | null>(null);
+
+  useEffect(() => {
+    if (receiptId === null) return;
+    const controller = new AbortController();
+    let objectUrl: string | null = null;
+    fetchManualReceipt(receiptId, controller.signal)
+      .then(blob => {
+        if (controller.signal.aborted) return;
+        objectUrl = URL.createObjectURL(blob);
+        setPreview({ id: receiptId, url: objectUrl });
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setPreview({ id: receiptId, error: true });
+      });
+    return () => {
+      controller.abort();
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [receiptId, receiptRetry]);
+
+  const openReceipt = (id: number) => {
+    setPreview(null);
+    setReceiptId(id);
+    setReceiptRetry(value => value + 1);
+  };
+
+  const closeReceipt = () => {
+    setReceiptId(null);
+    setPreview(null);
+  };
 
   // Show error toast once, not on every render
   useEffect(() => {
@@ -477,7 +504,7 @@ const ManualPayments: React.FC = () => {
                 index={i}
                 onApprove={(x) => openReview(x, "approved")}
                 onReject={(x) => openReview(x, "rejected")}
-                onOpenImage={setImageUrl}
+                onOpenImage={openReceipt}
                 themeColor={themeColor}
               />
             ))}
@@ -614,17 +641,29 @@ const ManualPayments: React.FC = () => {
 
       {/* ---------------------- Image lightbox ---------------------- */}
       <CustomModal
-        isOpen={!!imageUrl}
-        onClose={() => setImageUrl(null)}
+        isOpen={receiptId !== null}
+        onClose={closeReceipt}
         title="فیش پرداخت"
       >
-        {imageUrl && (
+        {preview?.id === receiptId && preview?.url ? (
           <div className="flex justify-center">
             <img
-              src={imageUrl}
+              src={preview.url}
               alt="فیش پرداخت"
               className="max-h-[70vh] w-full rounded-xl border border-gray-100 object-contain dark:border-gray-700"
             />
+          </div>
+        ) : preview?.id === receiptId && preview?.error ? (
+          <div className="space-y-3 text-center">
+            <p className="text-sm text-red-600">فیش قابل دریافت نیست.</p>
+            <Button type="button" onClick={() => {
+              setPreview(null);
+              setReceiptRetry(value => value + 1);
+            }}>تلاش مجدد</Button>
+          </div>
+        ) : (
+          <div className="flex min-h-32 items-center justify-center" aria-label="در حال دریافت فیش">
+            <Dots />
           </div>
         )}
       </CustomModal>

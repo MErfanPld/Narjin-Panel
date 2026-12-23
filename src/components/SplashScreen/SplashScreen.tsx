@@ -96,7 +96,6 @@ const colorMap: Record<ThemeColorType, ColorShades> = {
 
 const SplashScreen: React.FC = () => {
   const [showSplash, setShowSplash] = useState(true);
-  const token = localStorage.getItem("accessToken");
   const navigate = useNavigate();
   const { themeColor } = useThemeColor();
 
@@ -110,12 +109,12 @@ const SplashScreen: React.FC = () => {
     const timer = setTimeout(() => {
       setShowSplash(false);
       setTimeout(() => {
-        navigate(token ? "/dashboard" : "/auth");
+        navigate("/auth");
       }, 800);
     }, 2500);
 
     return () => clearTimeout(timer);
-  }, [navigate, token]);
+  }, [navigate]);
 
   return (
     <AnimatePresence>

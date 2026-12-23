@@ -4,6 +4,7 @@ import { useAclOptional } from "../context/AclContext";
 import { useUserType } from "../context/UserTypeContext";
 import { useAuth } from "../context/AuthContext";
 import Dots from "../components/Dots/Dots";
+import { useGetProfile } from "../hooks/profile/useGetProfile";
 
 type RoleRouteProps = {
   children: React.ReactNode;
@@ -17,7 +18,8 @@ type RoleRouteProps = {
 export const RoleRoute: React.FC<RoleRouteProps> = ({ children, allow }) => {
   const acl = useAclOptional();
   const { userType, isReady: userTypeReady } = useUserType();
-  const { isAuthenticated, isLoading: authLoading } = useAuth();
+  const { isAuthenticated, isLoading: authLoading, user } = useAuth();
+  const { data: profile } = useGetProfile();
 
   if (authLoading || !userTypeReady || acl?.isLoading) {
     return (
@@ -25,6 +27,12 @@ export const RoleRoute: React.FC<RoleRouteProps> = ({ children, allow }) => {
         <Dots />
       </div>
     );
+  }
+
+  // Employee sessions must never fall back to the owner/customer layouts.
+  // The backend verifies every authorization independently.
+  if (isAuthenticated && (profile?.application_role ?? user?.application_role) === "employee") {
+    return <Navigate to="/employee" replace />;
   }
 
   // Prefer ACL when available; otherwise userType from onboarding

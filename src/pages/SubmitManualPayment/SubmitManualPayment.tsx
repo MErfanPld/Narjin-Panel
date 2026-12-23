@@ -286,6 +286,9 @@ const SubmitManualPayment: React.FC = () => {
     () => (salonCardsData?.cards ?? []).filter((c) => c.status !== false),
     [salonCardsData],
   );
+  const [selectedCardId, setSelectedCardId] = useState<number | null>(null);
+  const selectedCard = visibleCards.find(c => c.id === selectedCardId)
+    ?? (visibleCards.length === 1 ? visibleCards[0] : null);
   const salonName =
     salonCardsData?.business?.name || joinedBusiness?.name || null;
 
@@ -327,7 +330,7 @@ const SubmitManualPayment: React.FC = () => {
   };
 
   const validateAndSetFile = (f: File) => {
-    if (!f.type.startsWith("image/")) {
+    if (!["image/jpeg", "image/png", "image/webp"].includes(f.type)) {
       toast.error("فقط فایل تصویری مجاز است");
       return;
     }
@@ -368,11 +371,12 @@ const SubmitManualPayment: React.FC = () => {
       toast.error("تصویر فیش را انتخاب کنید");
       return;
     }
-    if (submitted || createMut.isPending || !visibleCards.length || (linked && (!booking || !canPay(booking)))) return;
+    if (submitted || createMut.isPending || !selectedCard || (linked && (!booking || !canPay(booking)))) return;
 
     createMut.mutate(
       {
         business_code: randomCode,
+        destination_card_id: selectedCard.id,
         amount: Number(values.amount.replace(/,/g, "")),
         tracking_code: values.tracking_code.trim(),
         appointment: appointmentId ? Number(appointmentId) : null,
@@ -491,6 +495,11 @@ const SubmitManualPayment: React.FC = () => {
           <div className="space-y-4">
             {visibleCards.map((card) => (
               <div key={card.id} className="space-y-2">
+                <label className="flex items-center justify-between rounded-xl border p-3 text-sm">
+                  <span>انتخاب این شماره برای واریز</span>
+                  <input type="radio" name="destination" checked={selectedCard?.id === card.id}
+                    onChange={() => setSelectedCardId(card.id)} />
+                </label>
                 <BankCard3D
                   card={card}
                   showFlipHint={false}
@@ -644,7 +653,7 @@ const SubmitManualPayment: React.FC = () => {
 
         <div className="sticky bottom-4 z-10">
           <div className="rounded-2xl border border-gray-100 bg-white/90 p-3 shadow-lg backdrop-blur dark:border-gray-700 dark:bg-gray-800/90">
-            <ThemedButton type="submit" disabled={submitted || !visibleCards.length} loading={isBusy}>
+            <ThemedButton type="submit" disabled={submitted || !selectedCard} loading={isBusy}>
               {createMut.isPending ? (
                 "در حال ارسال..."
               ) : (

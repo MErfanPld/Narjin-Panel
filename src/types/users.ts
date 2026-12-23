@@ -1,3 +1,5 @@
+export type ApplicationRole = "owner" | "employee" | "customer" | "admin";
+
 export interface User {
   id: number;
   first_name: string;
@@ -5,6 +7,7 @@ export interface User {
   phone_number: string;
   image: string | null;
   is_owner: boolean;
+  application_role?: ApplicationRole;
   is_superuser?: boolean;
   is_active: boolean;
   is_staff: boolean;

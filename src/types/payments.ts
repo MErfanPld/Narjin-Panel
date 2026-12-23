@@ -42,6 +42,7 @@ export interface ManualPayment {
   amount: string | null;
   tracking_code: string;
   receipt_image: string | null;
+  destination_number?: string;
   status: ManualPaymentStatus;
   owner_note: string;
   reviewed_by: number | null;
@@ -54,6 +55,7 @@ export interface ManualPayment {
 
 export type CreateManualPaymentPayload = {
   business_code: string;
+  destination_card_id: number;
   amount: number;
   tracking_code: string;
   appointment?: number | null;

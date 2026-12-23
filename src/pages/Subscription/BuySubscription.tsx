@@ -497,6 +497,10 @@ const BuySubscription: React.FC = () => {
   }, [plansLoading, accessLoading, ordersLoading, shouldAutoStart, autoPlanId]);
 
   const handleFile = (file: File) => {
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 5 * 1024 * 1024) {
+      toast.error("تصویر JPG، PNG یا WEBP تا ۵ مگابایت انتخاب کنید");
+      return;
+    }
     if (preview) URL.revokeObjectURL(preview);
     setReceiptFile(file);
     setPreview(URL.createObjectURL(file));
@@ -509,7 +513,7 @@ const BuySubscription: React.FC = () => {
   };
 
   const handleUpload = () => {
-    if (!order || !receiptFile) {
+    if (!order || !order.card_number || !receiptFile) {
       toast.error("فیش را انتخاب کنید");
       return;
     }
@@ -628,7 +632,7 @@ const BuySubscription: React.FC = () => {
               <div>
                 <p className="text-xs font-medium text-gray-500">پلن انتخابی</p>
                 <p className="mt-0.5 truncate text-sm font-bold text-gray-900 dark:text-white">
-                  {selectedPlan?.title ?? order.plan?.title}
+                  {order.plan?.title ?? selectedPlan?.title}
                 </p>
               </div>
               <div className="text-left">
@@ -714,7 +718,7 @@ const BuySubscription: React.FC = () => {
             <button
               type="button"
               onClick={handleUpload}
-              disabled={!receiptFile || uploadReceiptMutation.isPending}
+              disabled={!receiptFile || !order.card_number || uploadReceiptMutation.isPending}
               className={`flex w-full items-center justify-center gap-1.5 rounded-xl px-4 py-3 text-sm font-semibold text-white shadow-sm transition disabled:cursor-not-allowed disabled:opacity-60 ${themeBgSolid[themeColor]}`}
             >
               {uploadReceiptMutation.isPending ? (

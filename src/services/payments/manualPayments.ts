@@ -21,6 +21,7 @@ export const createManualPayment = async (
   const form = new FormData();
   form.append("business_code", payload.business_code);
   form.append("amount", String(payload.amount));
+  form.append("destination_card_id", String(payload.destination_card_id));
   form.append("tracking_code", payload.tracking_code);
   if (payload.appointment != null) {
     form.append("appointment", String(payload.appointment));

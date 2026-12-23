@@ -1,3 +1,5 @@
+import type { ApplicationRole } from "./users";
+
 export interface GetProfile {
   id: number;
   first_name: string;
@@ -7,6 +9,7 @@ export interface GetProfile {
   birthday_day?: number | null;
   birthday_month?: number | null;
   is_owner: boolean;
+  application_role?: ApplicationRole;
   has_salon_role?: boolean;
   is_superuser: boolean;
   is_staff: boolean;

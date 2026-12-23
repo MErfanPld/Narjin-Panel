@@ -6,11 +6,11 @@ import React, {
   useEffect,
 } from "react";
 
-export type UserType = "customer" | "owner" | null;
+export type UserType = "customer" | "owner" | "employee" | null;
 
 interface UserTypeContextType {
   userType: UserType;
-  setUserType: (type: "customer" | "owner") => void;
+  setUserType: (type: "customer" | "owner" | "employee") => void;
   clearUserType: () => void;
   isReady: boolean;
 }
@@ -29,13 +29,13 @@ export const UserTypeProvider: React.FC<{ children: ReactNode }> = ({
 
   useEffect(() => {
     const saved = localStorage.getItem(STORAGE_KEY) as UserType | null;
-    if (saved === "customer" || saved === "owner") {
+    if (saved === "customer" || saved === "owner" || saved === "employee") {
       setUserTypeState(saved);
     }
     setIsReady(true);
   }, []);
 
-  const setUserType = (type: "customer" | "owner") => {
+  const setUserType = (type: "customer" | "owner" | "employee") => {
     setUserTypeState(type);
     localStorage.setItem(STORAGE_KEY, type);
   };
