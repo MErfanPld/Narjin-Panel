@@ -9,6 +9,7 @@ import { useForm, SubmitHandler } from "react-hook-form";
 import { useRegister } from "../../hooks/accounts/register/useRegister";
 import { RegisterType } from "../../types/register";
 import { useThemeColor } from "../../context/ThemeColor";
+import { useAuth } from "../../context/AuthContext";
 import { useRateLimitGuard } from "../../hooks/useRateLimitGuard";
 import VerifyRegistration from "./VerifyRegistration";
 import { normalizeRegistrationOtp, otpSecondsRemaining } from "../../utils/registrationOtp";
@@ -120,6 +121,7 @@ const Register: React.FC = () => {
   const otpController = useRef<AbortController | null>(null);
   const location = useLocation();
   const navigate = useNavigate();
+  const { isAuthenticated, isLoading: authLoading } = useAuth();
   const verifying = /^\/register\/verify\/?$/.test(location.pathname);
 
   const stopWebOtp = useCallback(() => {
@@ -260,7 +262,6 @@ const Register: React.FC = () => {
         setVerifyError(parseApiError(error));
         rateLimit.triggerFromError(error);
       },
-      onSuccess: () => { draft.current = null; },
       onSettled: () => { inFlight.current = false; },
     });
   };
@@ -282,6 +283,15 @@ const Register: React.FC = () => {
     registerMutation.reset();
     navigate("/register", { replace: true });
   };
+
+  // Authentication is the source of truth. This guard takes precedence over
+  // stale/missing OTP state even during a router transition or PWA reload.
+  if (authLoading) {
+    return <div dir="rtl" role="status" className="flex min-h-dvh items-center justify-center bg-gray-50 text-gray-500 dark:bg-gray-900 dark:text-gray-300">در حال بارگذاری…</div>;
+  }
+  if (isAuthenticated) {
+    return <Navigate to="/role-authentication" replace />;
+  }
 
   // If a PWA reload returned to /register, resume a still-valid challenge.
   // An intentional Back or Edit clears the challenge instead.

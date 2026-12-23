@@ -3,7 +3,6 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "../../../context/AuthContext";
 import { registerFn } from "../../../services/accounts/register/registerFn";
 import { storeAuthTokens } from "../../../utils/tokenHelper";
-import { useNavigate } from "react-router";
 import toast from "react-hot-toast";
 import { useUserType } from "../../../context/UserTypeContext";
 import { useJoinedBusiness } from "../../../context/JoinedBusinessContext";
@@ -13,7 +12,6 @@ import { forgetRegistrationChallenge } from "../../../utils/registrationSession"
 export const useRegister = () => {
   const queryClient = useQueryClient();
   const { login: loginContext } = useAuth();
-  const navigate = useNavigate();
   const { clearUserType } = useUserType();
   const { clearJoinedBusiness } = useJoinedBusiness();
 
@@ -28,13 +26,15 @@ export const useRegister = () => {
       localStorage.removeItem("userType");
       localStorage.removeItem("joinedBusiness");
 
-      queryClient.clear();
+      // Clear old user queries, not the currently executing registration mutation.
+      queryClient.getQueryCache().clear();
       storeAuthTokens(data);
       queryClient.setQueryData(["userProfile"], data.user);
       loginContext({ access: data.access, refresh: data.refresh }, data.user);
 
       toast.success("ثبت‌نام با موفقیت انجام شد!");
-      navigate("/role-authentication", { replace: true });
+      // Register redirects when AuthContext confirms the new authenticated user.
+      // An imperative navigation here can race with the OTP page guard.
     },
     onError: (error: unknown) => {
       if (isAxiosError(error) && error.response?.data?.code === "otp_required") {
