@@ -29,7 +29,7 @@ export const AppointmentStatus = {
 } as const;
 
 /** جزئیات نوبت برای صاحب سالن */
-export interface AppointmentBusiness {
+export interface AppointmentBusiness extends BookingInfo {
   id: number;
   status: AppointmentStatus;
   customer_name: string;

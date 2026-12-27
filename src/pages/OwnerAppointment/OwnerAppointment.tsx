@@ -1,3 +1,4 @@
+import PackageSchedule from "../../components/PackageSchedule/PackageSchedule";
 import React from "react";
 import { useNavigate, useParams } from "react-router";
 import {
@@ -220,6 +221,7 @@ const OwnerAppointment: React.FC = () => {
         </ul>
       </div>
 
+      {appt.package_booking && <PackageSchedule services={appt.package_booking.services}/>}
       {/* Only pending: confirm or reject. No restore / activate for canceled. */}
       {canDecide && (
         <div className="grid grid-cols-2 gap-3">

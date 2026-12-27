@@ -247,6 +247,14 @@ const SafeInstallPrompt: React.FC = () => {
     ? <PwaInstallPrompt /> : null;
 };
 
+const PackageDetailRoute: React.FC = () => {
+  const {userType,isReady}=useUserType();
+  if (!isReady) return <Dots/>;
+  return userType==="owner"
+    ? <FeatureGate featureKey="packages"><PackagesInfo /></FeatureGate>
+    : <RoleRoute allow="customer"><PackagesInfo /></RoleRoute>;
+};
+
 /** Dedicated employee shell, without owner payment/customer menus. */
 const EmployeeRoleBoundary: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { user, isAuthenticated, isLoading } = useAuth();
@@ -366,6 +374,11 @@ const AppRoutes: React.FC = () => {
                   <JoinSalon />
                 </RoleRoute>
               }
+            />
+
+            <Route
+              path="/packages/:id"
+              element={<RoleRoute allow="any"><PackageDetailRoute /></RoleRoute>}
             />
 
             {/* داشبورد برای هر دو نقش — بنر اشتراک فقط داخل صفحه برای owner */}
@@ -594,16 +607,6 @@ const AppRoutes: React.FC = () => {
               }
             />
 
-            <Route
-              path="/packages/:id"
-              element={
-                <RoleRoute allow="owner">
-                  <FeatureGate>
-                    <PackagesInfo />
-                  </FeatureGate>
-                </RoleRoute>
-              }
-            />
 
             {/* فقط superuser پلتفرم — RoleRoute/ACL داخل Users */}
             {/* <Route path="/users" element={<Users />} /> */}

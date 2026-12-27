@@ -253,10 +253,13 @@ const Packages: React.FC = () => {
   const ServicePicker = ({
     selected,
     onToggle,
+    onReorder,
   }: {
     selected: number[];
     onToggle: (id: number) => void;
+    onReorder: (ids:number[])=>void;
   }) => (
+    <div className="space-y-3">
     <div className="flex max-h-40 flex-wrap gap-2 overflow-y-auto rounded-xl border border-gray-200 p-3 dark:border-gray-600">
       {services.length === 0 && (
         <p className="text-xs text-gray-400">سرویسی ثبت نشده است</p>
@@ -278,6 +281,12 @@ const Packages: React.FC = () => {
           </button>
         );
       })}
+    </div>
+    {selected.length>0&&<ol className="space-y-1 rounded-xl bg-gray-50 p-2 dark:bg-gray-700">
+      <p className="mb-2 text-xs font-medium">ترتیب اجرا (از بالا به پایین)</p>
+      {selected.map((id,i)=><li key={id} className="flex items-center justify-between gap-2 text-sm"><span>{i+1}. {services.find(s=>s.id===id)?.name||id}</span>
+        <div className="flex gap-2">{[-1,1].map(delta=><button key={delta} type="button" aria-label={delta<0?"انتقال به بالا":"انتقال به پایین"} disabled={i+delta<0||i+delta>=selected.length} className="rounded border px-2 py-1 disabled:opacity-30" onClick={()=>{const next=[...selected];[next[i],next[i+delta]]=[next[i+delta],next[i]];onReorder(next);}}>{delta<0?"↑":"↓"}</button>)}</div></li>)}
+    </ol>}
     </div>
   );
 
@@ -359,6 +368,7 @@ const Packages: React.FC = () => {
             </p>
             <ServicePicker
               selected={addServiceIds}
+              onReorder={(ids)=>addSetValue("service_ids",ids,{shouldValidate:true})}
               onToggle={(id) =>
                 toggleServiceId(id, addServiceIds, (ids) =>
                   addSetValue("service_ids", ids, { shouldValidate: true }),
@@ -406,6 +416,7 @@ const Packages: React.FC = () => {
           />
           <ServicePicker
             selected={updateServiceIds}
+            onReorder={(ids)=>updateSetValue("service_ids",ids,{shouldValidate:true})}
             onToggle={(id) =>
               toggleServiceId(id, updateServiceIds, (ids) =>
                 updateSetValue("service_ids", ids),

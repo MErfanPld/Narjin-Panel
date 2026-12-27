@@ -1,4 +1,29 @@
+export type PackageServiceSlot = {
+  position:number;
+  service_id:number;
+  service_name:string;
+  slot_id:number;
+  employee_id:number|null;
+  employee_name:string;
+  start_time:string;
+  end_time:string;
+  duration_minutes:number;
+};
+export type PackageBookingOption = {
+  date:string;
+  start_time:string;
+  end_time:string;
+  duration_minutes:number;
+  slot_ids:number[];
+  services:PackageServiceSlot[];
+  total_price:string;
+  quote:string;
+};
+export type PackageBookingInfo = {id:number;name:string;services:PackageServiceSlot[]};
+
 export type BookingInfo = {
+  package_booking?: PackageBookingInfo;
+  duration_minutes?: number;
   date?: string | null;
   start_time?: string;
   end_time?: string;
@@ -40,6 +65,8 @@ export function paymentText(b: BookingInfo) {
   return labels[b.payment_status || ""] || "";
 }
 export function cancellation(b: BookingInfo) {
+  if (b.package_booking) return Number(b.paid_amount)>0 || b.payment_status==="pending_review"
+    ? "تمام خدمات پکیج لغو می‌شوند. بازگشت وجه نیازمند بررسی سالن است. ادامه می‌دهید؟" : "تمام خدمات پکیج لغو شوند؟";
   return Number(b.paid_amount)>0 || b.payment_status==="pending_review"
     ? "برای این نوبت پرداخت یا فیش ثبت شده است. بازگشت وجه نیازمند بررسی سالن است. نوبت لغو شود؟"
     : "این نوبت لغو شود؟";

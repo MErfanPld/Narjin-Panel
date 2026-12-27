@@ -1,3 +1,4 @@
+import PackageSchedule from "../../components/PackageSchedule/PackageSchedule";
 import { duration, schedule, paymentText, canPay, cancellation } from "../../utils/booking";
 import React, { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
@@ -129,9 +130,10 @@ const ViewAppointment: React.FC = () => {
       `مدت زمان: ${duration(appointmentData.service?.duration)}`,
       `قیمت: ${price.toLocaleString("fa-IR")} تومان`,
       "",
+      ...(appointmentData.package_booking ? appointmentData.package_booking.services.map(s=>`${s.position+1}. ${s.service_name}: ${s.start_time.slice(0,5)} تا ${s.end_time.slice(0,5)} · ${s.employee_name}`) : [
       `آرایشگر: ${employeeName}`,
       `مهارت: ${skill}`,
-      `موبایل آرایشگر: ${employeePhone}`,
+      `موبایل آرایشگر: ${employeePhone}`]),
       "",
       `سالن: ${business?.name ?? ""}`,
       `آدرس: ${business?.address ?? ""}`,
@@ -210,8 +212,8 @@ const ViewAppointment: React.FC = () => {
         </div>
       </div>
 
-      {/* Employee */}
-      <div className="space-y-3 rounded-2xl border border-gray-100 bg-white p-5 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+      {/* Employee or the full package itinerary */}
+      {appointmentData.package_booking ? <PackageSchedule services={appointmentData.package_booking.services}/> : <div className="space-y-3 rounded-2xl border border-gray-100 bg-white p-5 shadow-sm dark:border-gray-700 dark:bg-gray-800">
         <h2 className="text-sm font-bold text-gray-800 dark:text-white">
           آرایشگر
         </h2>
@@ -232,7 +234,7 @@ const ViewAppointment: React.FC = () => {
           label="موبایل"
           value={<span dir="ltr">{employeePhone}</span>}
         />
-      </div>
+      </div>}
 
       {/* Business */}
       <div className="space-y-3 rounded-2xl border border-gray-100 bg-white p-5 shadow-sm dark:border-gray-700 dark:bg-gray-800">

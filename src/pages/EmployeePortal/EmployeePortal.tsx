@@ -18,6 +18,8 @@ type Assignment = {
   salon_id?: number;
   salon_name: string;
   service_name: string;
+  package_name?:string;
+  package_position?:number;
   customer_name: string;
   customer_phone?: string;
   employee_name?: string;
@@ -136,7 +138,7 @@ export default function EmployeePortal() {
           const actions = (item.allowed_actions ?? []).filter(action => grants.includes(actionPermission[action]));
           return <article key={item.id} className="space-y-3 rounded-xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800">
             <div className="flex items-center justify-between gap-2">
-              <h3 className="font-bold">{item.service_name}</h3>
+              <h3 className="font-bold">{item.service_name}</h3>{item.package_name&&<p className="text-xs text-gray-500 dark:text-gray-300">پکیج: {item.package_name} · تصمیم‌گیری با مالک سالن</p>}
               <span className={`shrink-0 rounded-full px-3 py-1 text-xs ${statusStyle[item.status]}`}>{statusLabel[item.status]}</span>
             </div>
             <p className="text-sm text-gray-500 dark:text-gray-400">{item.salon_name}{effectiveScope==="all" && item.employee_name ? ` · ${item.employee_name}` : ""}</p>

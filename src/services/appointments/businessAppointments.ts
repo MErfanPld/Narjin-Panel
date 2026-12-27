@@ -25,6 +25,12 @@ function normalizeOne(raw: unknown): AppointmentBusiness | null {
     start_time: String(a.start_time ?? ""),
     end_time: String(a.end_time ?? ""),
     reminder_sent: Boolean(a.reminder_sent),
+    package_booking: a.package_booking && typeof a.package_booking==="object"
+      ? a.package_booking as AppointmentBusiness["package_booking"] : undefined,
+    payment_status: typeof a.payment_status==="string"?a.payment_status:undefined,
+    total_amount: typeof a.total_amount==="string"?a.total_amount:undefined,
+    remaining_amount: typeof a.remaining_amount==="string"?a.remaining_amount:undefined,
+    paid_amount: typeof a.paid_amount==="string"?a.paid_amount:undefined,
   };
 }
 
