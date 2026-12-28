@@ -1,5 +1,5 @@
 import Button from "../../components/Button/Button";
-import { useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
 import {
   FaStore,
   FaLink,
@@ -119,6 +119,7 @@ const CreateBusiness: React.FC = () => {
           </p>
         </div>
 
+        <div className="px-6 pt-3 text-center"><Link to="/help" state={{from:"/create-business"}} className="text-sm font-bold text-emerald-700 underline dark:text-emerald-300">آموزش ثبت و راه‌اندازی سالن</Link></div>
         <form className="space-y-6 p-6" onSubmit={handleSubmit(onSubmit)}>
           {/* Name */}
           <div>

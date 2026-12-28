@@ -25,7 +25,7 @@ import { useAcl } from "../../context/AclContext";
 import { logoMap } from "../../utils/logoMap";
 import { motion } from "framer-motion";
 import { themeText } from "../../utils/themeClasses";
-import { FiCreditCard, FiFileText, FiUsers } from "react-icons/fi";
+import { FiBookOpen, FiCreditCard, FiFileText, FiUsers } from "react-icons/fi";
 import {
   FEATURE_ROUTE_MAP,
   getFeatureKeyForPath,
@@ -195,6 +195,11 @@ const Sidebar: React.FC = () => {
         icon: <MdPerson size={20} />,
         label: "پروفایل",
         path: "/user-profile",
+      },
+      {
+        icon: <FiBookOpen size={20} />,
+        label: "آموزش",
+        path: "/help",
       },
       {
         icon: <IoSettingsOutline size={20} />,

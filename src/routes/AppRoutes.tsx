@@ -66,6 +66,8 @@ import PwaInstallPrompt from "../components/PwaInstallPrompt/PwaInstallPrompt";
 import { useBusinessMe } from "../hooks/business/useBusinessMe";
 import { useGetProfile } from "../hooks/profile/useGetProfile";
 const EmployeePortal = React.lazy(() => import("../pages/EmployeePortal/EmployeePortal"));
+const Help = React.lazy(() => import("../pages/Help/Help"));
+import { employeePathAllowed, helpPath } from "../pages/Help/guide";
 
 /* -------------------------------------------------------------------------- */
 /* Network wrapper                                                            */
@@ -270,7 +272,7 @@ const EmployeeRoleBoundary: React.FC<{ children: React.ReactNode }> = ({ childre
   }, [employee, profile?.application_role, userType, setUserType, clearUserType]);
 
   if (isLoading || (isAuthenticated && !role && profileLoading)) return <Dots />;
-  if (employee && !["/", "/employee", "/offline", "/login", "/forgot-password", "/receive-code", "/change-password"].includes(pathname)) {
+  if (employee && !employeePathAllowed(pathname)) {
     return <Navigate to="/employee" replace />;
   }
   if (pathname === "/employee" && !employee) {
@@ -305,6 +307,7 @@ const AppRoutes: React.FC = () => {
           <Route path="/acl" element={<AclManager />} />
           <Route path="/offline" element={<OfflinePage />} />
           <Route path="/employee" element={<EmployeePortal />} />
+          <Route path={helpPath} element={<Help />} />
 
           {/* ===================== ONBOARDING ===================== */}
           <Route

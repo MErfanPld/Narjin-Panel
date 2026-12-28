@@ -8,6 +8,7 @@ import {
   getSubscriptionStatus,
   selectPlan,
   createOrder,
+  cancelOrder,
   uploadReceipt,
   listOrders,
   checkFeature,
@@ -133,5 +134,18 @@ export const useUploadReceipt = () => {
       toast.success("فیش ارسال شد. منتظر بررسی ادمین باشید.");
     },
     onError: () => toast.error("خطا در ارسال فیش"),
+  });
+};
+
+export const useCancelOrder = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: cancelOrder,
+    onSuccess: async () => {
+      await qc.invalidateQueries({ queryKey: subscriptionKeys.orders });
+      qc.invalidateQueries({ queryKey: subscriptionKeys.access });
+      qc.invalidateQueries({ queryKey: subscriptionKeys.status });
+    },
+    onError: () => { qc.invalidateQueries({ queryKey: subscriptionKeys.orders }); },
   });
 };

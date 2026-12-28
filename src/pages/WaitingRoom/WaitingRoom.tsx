@@ -14,7 +14,7 @@ import {
 
   FaCheck,
 } from "react-icons/fa";
-import { useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { useBusinessMe } from "../../hooks/business/useBusinessMe";
 
@@ -151,6 +151,7 @@ export const WaitingRoom: React.FC<WaitingRoomProps> = () => {
 
             {/* Content - Scrollable */}
             <div className="p-4 sm:p-6 md:p-8 space-y-4 sm:space-y-6">
+              <Link to="/help" state={{from:"/waiting-room"}} className="block rounded-xl border border-emerald-200 p-3 text-center text-sm font-bold text-emerald-700">آموزش راه‌اندازی سالن</Link>
               {/* Status Badge */}
               <StatusBadge
                 status={currentStatus}

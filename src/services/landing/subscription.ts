@@ -1,4 +1,5 @@
 import api from "../../utils/api";
+import { readOrderResponse } from "../../pages/Subscription/discount";
 import type {
   Plan,
   Subscription,
@@ -6,6 +7,7 @@ import type {
   SubscriptionStatusResponse,
   SubscriptionOrder,
   CreateOrderPayload,
+  DiscountQuote,
   SelectPlanPayload,
   FeatureCheckResponse,
 } from "../../types/subscription";
@@ -86,11 +88,11 @@ export const selectPlan = async (
 export const createOrder = async (
   payload: CreateOrderPayload,
 ): Promise<SubscriptionOrder> => {
-  const { data } = await api.post<SubscriptionOrder>(
+  const { data } = await api.post<unknown>(
     "/landing/subscription/orders/",
     payload,
   );
-  return data;
+  return readOrderResponse(data);
 };
 
 export const listOrders = async (): Promise<SubscriptionOrder[]> => {
@@ -115,4 +117,13 @@ export const uploadReceipt = async (
     { headers: { "Content-Type": "multipart/form-data" } },
   );
   return data;
+};
+
+export const quoteReferralDiscount = async (plan_id: number, referral_code: string, signal?: AbortSignal): Promise<DiscountQuote> => {
+  const { data } = await api.post<DiscountQuote>("/landing/subscription/discount/quote/", { plan_id, referral_code }, { signal });
+  return data;
+};
+
+export const cancelOrder = async (orderId: number): Promise<void> => {
+  await api.post(`/landing/subscription/orders/${orderId}/cancel/`);
 };

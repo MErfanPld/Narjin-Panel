@@ -141,6 +141,10 @@ export interface SubscriptionOrder {
   plan: Plan;
   plan_id: number;
   amount: number;
+  base_amount?: number | string | null;
+  discount_percent?: number | string | null;
+  discount_amount?: number | string | null;
+  referral_code?: string | null;
   status: SubscriptionOrderStatus;
   tracking_code: string;
   card_number?: string | null;
@@ -156,6 +160,16 @@ export interface SubscriptionOrder {
 export interface CreateOrderPayload {
   plan_id: number;
   user_note?: string;
+  referral_code?: string;
+  resume_order_id?: number;
+}
+
+export interface DiscountQuote {
+  base_amount: number | string;
+  discount_percent: number | string;
+  discount_amount: number | string;
+  amount: number | string;
+  referral_code: string;
 }
 
 export interface SelectPlanPayload {

@@ -7,6 +7,7 @@ import {
   FaPhone,
   FaMapMarkerAlt,
 } from "react-icons/fa";
+import { LuBookOpen, LuChevronLeft } from "react-icons/lu";
 import { FaPencil } from "react-icons/fa6";
 import { IoCamera, IoCheckmarkCircle } from "react-icons/io5";
 import { useForm } from "react-hook-form";
@@ -274,6 +275,11 @@ const UserProfile: React.FC = () => {
         </button>
       </motion.div>
 
+      <Link to="/help" className="flex items-center gap-3 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm transition hover:border-gray-300 dark:border-gray-700 dark:bg-gray-800">
+        <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${themeBgSoft[themeColor]} ${themeText[themeColor]}`}><LuBookOpen aria-hidden="true" size={21}/></span>
+        <span className="min-w-0 flex-1"><span className="block font-bold text-gray-900 dark:text-white">آموزش نارژین</span><span className="mt-1 block text-xs text-gray-500 dark:text-gray-400">راهنمای قدم‌به‌قدم متناسب با نقش شما</span></span>
+        <LuChevronLeft aria-hidden="true" className="shrink-0 text-gray-400"/>
+      </Link>
       {/* Business section */}
       {showBusiness && (
         <motion.div

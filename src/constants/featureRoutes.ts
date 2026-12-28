@@ -43,6 +43,7 @@ export const FEATURE_ROUTE_MAP: Record<string, string | null> = {
 
   // بدون محدودیت فیچر
   "/dashboard": null,
+  "/help": null,
   "/user-profile": null,
   "/settings": null,
   "/plans": null,

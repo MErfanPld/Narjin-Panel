@@ -1,4 +1,4 @@
-import { useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
 import SalonCodeForm from "../../components/SalonCodeForm/SalonCodeForm";
 import { useUserType } from "../../context/UserTypeContext";
 import { useAuth } from "../../context/AuthContext";
@@ -25,6 +25,7 @@ const RandomCodeInput = () => {
       }}
       footer={
         <div className="space-y-2 pt-3 text-center">
+          {isAuthenticated&&<Link to="/help" state={{from:"/random-code-input"}} className="block text-sm font-bold text-emerald-700 underline dark:text-emerald-300">آموزش اتصال به سالن</Link>}
           <button
             type="button"
             onClick={() => navigate("/role-authentication")}

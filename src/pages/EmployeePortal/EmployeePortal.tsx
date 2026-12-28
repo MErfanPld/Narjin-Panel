@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
+import { LuBookOpen, LuChevronLeft } from "react-icons/lu";
 import toast from "react-hot-toast";
 import { useAuth } from "../../context/AuthContext";
 import { useUserType } from "../../context/UserTypeContext";
@@ -104,6 +105,7 @@ export default function EmployeePortal() {
         <h1 className="mt-2 text-2xl font-bold">سلام، {user?.first_name}</h1>
         <p className="mt-3 text-sm leading-7">برنامه کاری و نوبت‌های سالن، مطابق دسترسی‌هایی که مدیر برای شما فعال کرده است.</p>
       </header>
+      <Link to="/help" className="flex items-center gap-3 rounded-xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-300"><LuBookOpen size={21} aria-hidden="true"/></span><span className="min-w-0 flex-1"><span className="block font-bold">آموزش نارژین</span><span className="mt-1 block text-xs text-gray-500 dark:text-gray-400">راهنمای کارمند، نوبت‌ها و سطح دسترسی</span></span><LuChevronLeft aria-hidden="true" className="text-gray-400"/></Link>
       {access.isSuccess && <details className="rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-800">
         <summary className="cursor-pointer font-semibold">دسترسی‌های من</summary>
         <div className="mt-3 space-y-3">

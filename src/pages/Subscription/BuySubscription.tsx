@@ -13,7 +13,6 @@ import {
   LuCircleCheck,
   LuClock,
   LuArrowLeft,
-  LuArrowRight,
   LuShieldCheck,
   LuCreditCard,
 } from "react-icons/lu";
@@ -25,6 +24,7 @@ import {
   useUploadReceipt,
   useSubscriptionAccess,
   useOrders,
+  useCancelOrder,
 } from "../../hooks/subscription/useSubscription";
 import Loading from "../../components/Loading/Loading";
 import PageTitle from "../../components/PageTitle/PageTitle";
@@ -35,7 +35,10 @@ import {
   themeBorder,
   themeBgSoft,
 } from "../../utils/themeClasses";
-import type { Plan, SubscriptionOrder } from "../../types/subscription";
+import { quoteReferralDiscount } from "../../services/landing/subscription";
+import { parseApiError } from "../../utils/parseApiError";
+import { cleanCode, currentQuote, canCreateOrder, canCancelOrder, validQuote, priceBreakdown, resumePayload, sameOrderSnapshot, withFreshDestination, type AppliedQuote } from "./discount";
+import type { DiscountQuote, Plan, SubscriptionOrder } from "../../types/subscription";
 
 const MAX_SIZE_MB = 5;
 const ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
@@ -114,6 +117,7 @@ interface PlanCardProps {
   selected: boolean;
   onSelect: () => void;
   themeColor: ThemeColorName;
+  disabled?: boolean;
 }
 
 const PlanCard: React.FC<PlanCardProps> = ({
@@ -121,9 +125,11 @@ const PlanCard: React.FC<PlanCardProps> = ({
   selected,
   onSelect,
   themeColor,
+  disabled,
 }) => (
   <button
     type="button"
+    disabled={disabled}
     onClick={onSelect}
     aria-pressed={selected}
     className={`group flex w-full items-center justify-between gap-3 rounded-2xl border-2 p-4 text-right transition hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${
@@ -414,23 +420,47 @@ const SuccessState: React.FC<{
   </motion.section>
 );
 
+const money = (amount: number) => `${amount.toLocaleString("fa-IR")} تومان`;
+const AmountSummary = ({ value, themeColor }: {value: SubscriptionOrder | DiscountQuote; themeColor: ThemeColorName}) => {
+  const p = priceBreakdown(value);
+  return <dl className="space-y-2 text-sm" data-testid="subscription-price-summary">
+    {p.code && <div className="flex flex-wrap justify-between gap-2"><dt className="text-gray-500 dark:text-gray-400">کد معرف</dt><dd className="break-all font-semibold" dir="ltr">{p.code}</dd></div>}
+    <div className="flex flex-wrap justify-between gap-2"><dt className="text-gray-500 dark:text-gray-400">مبلغ اولیه</dt><dd>{money(p.base)}</dd></div>
+    {p.code || p.discount > 0 ? <div className="flex flex-wrap justify-between gap-2 text-emerald-700 dark:text-emerald-400"><dt>تخفیف ({p.percent.toLocaleString("fa-IR")}٪)</dt><dd>{money(p.discount)}</dd></div> : null}
+    <div className="flex flex-wrap justify-between gap-2 border-t border-gray-200 pt-2 dark:border-gray-700"><dt className="font-bold">مبلغ قابل پرداخت</dt><dd className={`font-extrabold tabular-nums ${themeText[themeColor]}`}>{money(p.amount)}</dd></div>
+  </dl>;
+};
+const OrderHistory = ({orders, themeColor}: {orders: SubscriptionOrder[]; themeColor: ThemeColorName}) => {
+ const labels: Record<string,string> = {pending:"در انتظار پرداخت",awaiting_review:"در انتظار بررسی",approved:"تأیید شده",rejected:"رد شده",cancelled:"لغو شده"};
+ return orders.length ? <section className="space-y-3" aria-label="سوابق سفارش اشتراک"><h2 className="font-bold text-gray-900 dark:text-white">سوابق سفارش اشتراک</h2>{orders.map(o=><details key={o.id} className="rounded-xl border border-gray-200 bg-white p-3 text-gray-900 dark:border-gray-700 dark:bg-gray-900 dark:text-white"><summary className="cursor-pointer"><span className="font-semibold">{o.plan?.title || 'اشتراک'}</span> · {o.receipt_image && o.status === 'pending' ? labels.awaiting_review : labels[o.status] || o.status} · {money(Number(o.amount))}</summary><div className="mt-3 space-y-3"><p className="text-xs text-gray-500 dark:text-gray-400">کد پیگیری: <bdi>{o.tracking_code}</bdi></p><AmountSummary value={o} themeColor={themeColor}/></div></details>)}</section> : null;
+};
+
 const BuySubscription: React.FC = () => {
   const navigate = useNavigate();
   const { themeColor } = useThemeColor();
   const { data: plans = [], isPending: plansLoading } = usePlans();
   const { isLoading: accessLoading } = useSubscriptionAccess();
-  const { data: orders = [], isLoading: ordersLoading } = useOrders();
+  const { data: orders = [], isLoading: ordersLoading, isError: ordersError, refetch: refetchOrders } = useOrders();
   const createOrderMutation = useCreateOrder();
   const uploadReceiptMutation = useUploadReceipt();
+  const cancelOrderMutation = useCancelOrder();
 
-  // پلنی که کاربر در صفحهٔ /plans انتخاب کرده؛ مستقیم به مرحلهٔ پرداخت می‌رود
+  // پلن انتخاب‌شده از صفحهٔ /plans فقط پیش‌انتخاب می‌شود؛ قبل از ایجاد سفارش فرصت ورود کد معرف وجود دارد.
   const [selectedPlanId, setSelectedPlanId] = useState<number | null>(() => {
     const saved = Number(sessionStorage.getItem("selected_plan_id"));
     return saved > 0 ? saved : null;
   });
-  const [autoFailed, setAutoFailed] = useState(false);
-  const autoStartedRef = useRef(false);
-  const [order, setOrder] = useState<SubscriptionOrder | null>(null);
+  const [createdOrder, setCreatedOrder] = useState<SubscriptionOrder | null>(null);
+  const [cancelledIds, setCancelledIds] = useState<number[]>([]);
+  const [code, setCode] = useState("");
+  const [applied, setApplied] = useState<AppliedQuote | null>(null);
+  const [quoteBusy, setQuoteBusy] = useState(false);
+  const [discountError, setDiscountError] = useState("");
+  const [orderError, setOrderError] = useState("");
+  const [confirmCancel,setConfirmCancel] = useState(false);
+  const quoteRequest = useRef<AbortController | null>(null);
+  const orderLock = useRef(false);
+  useEffect(() => () => quoteRequest.current?.abort(), []);
   const [receiptFile, setReceiptFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
@@ -446,55 +476,63 @@ const BuySubscription: React.FC = () => {
     [plans, selectedPlanId],
   );
 
-  const isOpenStatus = (status: string) =>
-    status === "pending" || status === "awaiting_review";
-
-  // «در انتظار بررسی» = سفارش باز که فیش دارد. سفارش باز بدون فیش هنوز باید پرداخت شود
-  // (بک‌اند هر دو را pending می‌نویسد و فقط receipt_image فرق دارد).
-  const hasPendingOrder = useMemo(
-    () => orders.some((o) => isOpenStatus(o.status) && !!o.receipt_image),
-    [orders],
-  );
-  const openOrderWithoutReceipt = useMemo(
-    () => orders.find((o) => isOpenStatus(o.status) && !o.receipt_image) ?? null,
-    [orders],
-  );
-
-  const startOrder = (planId: number, opts?: { silent?: boolean; onFail?: () => void }) => {
-    createOrderMutation.mutate(
-      { plan_id: planId },
-      {
-        onSuccess: (data) => {
-          setOrder(data);
-          sessionStorage.removeItem("selected_plan_id");
-          if (!opts?.silent) toast.success("سفارش ایجاد شد");
-        },
-        onError: () => opts?.onFail?.(),
-      },
-    );
+  const openOrders = orders.filter(o => !cancelledIds.includes(o.id) && (o.status === "pending" || o.status === "awaiting_review"));
+  const hasPendingOrder = openOrders.some(o=>o.status === "awaiting_review" || !!o.receipt_image);
+  const openOrderWithoutReceipt = openOrders.find(canCancelOrder) ?? null;
+  const freshOrder = createdOrder && !cancelledIds.includes(createdOrder.id) && !orders.some(o=>o.id===createdOrder.id&&!canCancelOrder(o)) ? createdOrder : null;
+  const order = withFreshDestination(openOrderWithoutReceipt, freshOrder);
+  const quote = currentQuote(applied,selectedPlanId,code);
+  const busy = createOrderMutation.isPending || cancelOrderMutation.isPending || uploadReceiptMutation.isPending;
+  const resetQuote = () => { quoteRequest.current?.abort(); quoteRequest.current = null; setApplied(null); setQuoteBusy(false); setDiscountError(""); };
+  const selectPlan = (id: number) => { if(orderLock.current)return; resetQuote(); setCode(""); setSelectedPlanId(id); setOrderError(""); };
+  const updateCode = (value: string) => { if(orderLock.current)return; resetQuote();setCode(value);setOrderError(""); };
+  const applyCode = async () => {
+    if (!selectedPlan || !cleanCode(code) || orderLock.current || order) return;
+    resetQuote();
+    const controller = new AbortController(); quoteRequest.current = controller;
+    const planId = selectedPlan.id, input = cleanCode(code);
+    setQuoteBusy(true);
+    try {
+      const data = await quoteReferralDiscount(planId,input,controller.signal);
+      if(controller.signal.aborted || quoteRequest.current !== controller)return;
+      if(!validQuote(data)) {setDiscountError("پاسخ تخفیف معتبر نیست. دوباره تلاش کنید.");return;}
+      setApplied({planId,input,quote:data});
+    } catch (error) {
+      if(!controller.signal.aborted && quoteRequest.current===controller)setDiscountError(parseApiError(error));
+    } finally { if(quoteRequest.current===controller){quoteRequest.current=null;setQuoteBusy(false);} }
   };
-
   const handleCreateOrder = () => {
-    if (!selectedPlanId) {
-      toast.error("لطفاً یک پلن انتخاب کنید");
-      return;
-    }
-    startOrder(selectedPlanId);
+    if(!selectedPlan || !canCreateOrder(selectedPlanId,code,applied) || quoteBusy || orderLock.current || order || hasPendingOrder)return;
+    orderLock.current=true;setOrderError("");
+    createOrderMutation.mutate({plan_id:selectedPlan.id,...(quote ? {referral_code:quote.referral_code}: {})},{
+      onSuccess:(data)=>{setCreatedOrder(data);sessionStorage.removeItem("selected_plan_id");toast.success("سفارش ایجاد شد");},
+      onError:(err)=>{const status=(err as {response?:{status?:number}})?.response?.status;setOrderError(status===409 ? "سفارش باز دیگری دارید. برای تغییر پلن یا کد معرف، ابتدا سفارش پرداخت‌نشده را بررسی کنید." : parseApiError(err));if(status===409)void refetchOrders();else if(quote)resetQuote();},
+      onSettled:()=>{orderLock.current=false;},
+    });
   };
-
-  // پلن از /plans انتخاب شده یا سفارش فیش‌نداده دارد ← مرحلهٔ «شمارهٔ کارت و آپلود فیش» را مستقیم نشان بده.
-  // ایجاد سفارش در بک‌اند تکراری نمی‌سازد (سفارش باز همان پلن را برمی‌گرداند).
-  const autoPlanId = selectedPlanId ?? openOrderWithoutReceipt?.plan?.id ?? null;
-  const shouldAutoStart =
-    !submitted && !hasPendingOrder && !order && !autoFailed && !!autoPlanId;
-
-  useEffect(() => {
-    if (plansLoading || accessLoading || ordersLoading) return;
-    if (!shouldAutoStart || autoStartedRef.current || !autoPlanId) return;
-    autoStartedRef.current = true;
-    startOrder(autoPlanId, { silent: true, onFail: () => setAutoFailed(true) });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [plansLoading, accessLoading, ordersLoading, shouldAutoStart, autoPlanId]);
+  const handleResumeOrder = () => {
+    if (!order || orderLock.current || busy) return;
+    const payload=resumePayload(order);
+    if(!payload)return;
+    orderLock.current=true;setOrderError("");
+    createOrderMutation.mutate(payload,{
+      onSuccess:(result)=>{
+        if(!sameOrderSnapshot(order,result)){setOrderError("وضعیت یا مبلغ سفارش تغییر کرده است. سفارش قبلی را بررسی کنید و پیش از واریز با پشتیبانی تماس بگیرید.");void refetchOrders();return;}
+        setCreatedOrder({...order,...result});
+        if(!result.card_number)setOrderError("مقصد واریز این سفارش در دسترس نیست. پیش از پرداخت با پشتیبانی تماس بگیرید.");
+      },
+      onError:(err)=>{setOrderError(`${parseApiError(err)} پیش از پرداخت با پشتیبانی تماس بگیرید.`);void refetchOrders();},
+      onSettled:()=>{orderLock.current=false;},
+    });
+  };
+  const handleCancelOrder = () => {
+    if(!order || !canCancelOrder(order) || !confirmCancel || receiptFile || busy || orderLock.current)return;
+    orderLock.current=true; setOrderError("");
+    cancelOrderMutation.mutate(order.id,{
+      onSuccess:()=>{setCancelledIds(ids=>[...ids,order.id]);setCreatedOrder(null);setConfirmCancel(false);resetQuote();setCode("");setSelectedPlanId(selectedPlanId||order.plan_id||order.plan?.id);toast.success("سفارش قبلی لغو شد؛ اکنون می‌توانید سفارش جدید بسازید.");},
+      onError:(err)=>setOrderError(parseApiError(err)),onSettled:()=>{orderLock.current=false;},
+    });
+  };
 
   const handleFile = (file: File) => {
     if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 5 * 1024 * 1024) {
@@ -513,10 +551,11 @@ const BuySubscription: React.FC = () => {
   };
 
   const handleUpload = () => {
-    if (!order || !order.card_number || !receiptFile) {
+    if (orderLock.current || !order || !order.card_number || !receiptFile || !canCancelOrder(order)) {
       toast.error("فیش را انتخاب کنید");
       return;
     }
+    orderLock.current=true;
     uploadReceiptMutation.mutate(
       { orderId: order.id, file: receiptFile },
       {
@@ -524,6 +563,7 @@ const BuySubscription: React.FC = () => {
           setSubmitted(true);
           setTimeout(() => navigate("/dashboard"), 3000);
         },
+        onSettled:()=>{orderLock.current=false;},
       },
     );
   };
@@ -531,6 +571,8 @@ const BuySubscription: React.FC = () => {
   if (plansLoading || accessLoading || ordersLoading) {
     return <Loading />;
   }
+
+  if(ordersError) return <div role="alert" className="p-6 text-center dark:text-white">بررسی سفارش‌های قبلی ناموفق بود. <button className="underline" onClick={()=>refetchOrders()}>تلاش مجدد</button></div>;
 
   if (!submitted && hasPendingOrder) {
     return (
@@ -540,6 +582,7 @@ const BuySubscription: React.FC = () => {
           onBack={() => navigate("/dashboard")}
           themeColor={themeColor}
         />
+        <OrderHistory orders={orders} themeColor={themeColor}/>
       </div>
     );
   }
@@ -556,12 +599,10 @@ const BuySubscription: React.FC = () => {
     );
   }
 
-  if (shouldAutoStart) return <Loading />;
-
   const step: 1 | 2 = order ? 2 : 1;
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6 px-4 py-8">
+    <div dir="rtl" className="mx-auto max-w-2xl space-y-6 px-4 py-8">
       <PageTitle title="خرید / تمدید اشتراک" />
       <Steps current={step} themeColor={themeColor} />
 
@@ -579,7 +620,7 @@ const BuySubscription: React.FC = () => {
                 پلن مورد نظر را انتخاب کنید
               </h2>
               <p className="text-xs text-gray-500 dark:text-gray-400">
-                با انتخاب پلن، اطلاعات واریز نمایش داده می‌شود.
+                پلن را انتخاب کنید و در صورت داشتن کد معرف، پیش از ایجاد سفارش آن را اعمال کنید.
               </p>
             </div>
 
@@ -594,17 +635,25 @@ const BuySubscription: React.FC = () => {
                     key={plan.id}
                     plan={plan}
                     selected={selectedPlanId === plan.id}
-                    onSelect={() => setSelectedPlanId(plan.id)}
+                    onSelect={() => selectPlan(plan.id)}
+                    disabled={busy}
                     themeColor={themeColor}
                   />
                 ))}
               </div>
             )}
 
+            {selectedPlan && <section className="space-y-3 rounded-2xl border border-gray-200 bg-white p-4 text-gray-900 dark:border-gray-700 dark:bg-gray-900 dark:text-white">
+              <label htmlFor="subscription-referral" className="block text-sm font-bold">کد معرف (اختیاری)</label>
+              <div className="flex flex-col gap-2 sm:flex-row"><input id="subscription-referral" className="min-w-0 flex-1 rounded-xl border border-gray-300 bg-transparent px-3 py-2 text-sm dark:border-gray-600" dir="ltr" value={code} onChange={e=>updateCode(e.target.value)} maxLength={100} disabled={busy} autoComplete="off" placeholder="Referral code" aria-invalid={!!discountError} aria-describedby="referral-message" onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();void applyCode();}}}/><button type="button" disabled={!cleanCode(code)||quoteBusy||busy} onClick={()=>void applyCode()} className={`rounded-xl px-4 py-2 text-sm font-semibold text-white disabled:opacity-50 ${themeBgSolid[themeColor]}`}>{quoteBusy?"در حال بررسی…":"اعمال کد"}</button>{!!code&&<button type="button" disabled={busy} onClick={()=>updateCode("")} className="rounded-xl border border-gray-300 px-4 py-2 text-sm dark:border-gray-600">حذف کد</button>}</div>
+              <p id="referral-message" role={discountError?"alert":"status"} className={discountError?"text-sm text-rose-700 dark:text-rose-400":"text-xs text-gray-600 dark:text-gray-400"}>{discountError || (quote ? "کد معرف معتبر است. مبلغ نهایی در زمان ثبت سفارش تأیید می‌شود." : "برای استفاده از تخفیف ابتدا کد را اعمال کنید.")}</p>
+              {quote ? <AmountSummary value={quote} themeColor={themeColor}/> : <div className="flex justify-between gap-2 border-t border-gray-200 pt-2 text-sm font-semibold dark:border-gray-700"><span>قیمت پلن</span><span>{money(Number(selectedPlan.price))}</span></div>}
+            </section>}
+            {orderError&&<p role="alert" className="rounded-xl bg-rose-50 p-3 text-sm text-rose-700 dark:bg-rose-900/20 dark:text-rose-300">{orderError}</p>}
             <button
               type="button"
               onClick={handleCreateOrder}
-              disabled={!selectedPlanId || createOrderMutation.isPending}
+              disabled={!selectedPlan || !canCreateOrder(selectedPlanId,code,applied) || quoteBusy || busy}
               className={`flex w-full items-center justify-center gap-1.5 rounded-xl px-4 py-3 text-sm font-semibold text-white shadow-sm transition disabled:cursor-not-allowed disabled:opacity-60 ${themeBgSolid[themeColor]}`}
             >
               {createOrderMutation.isPending ? (
@@ -628,25 +677,11 @@ const BuySubscription: React.FC = () => {
             exit={{ opacity: 0, x: 12 }}
             className="space-y-4"
           >
-            <div className="flex items-center justify-between rounded-2xl border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-900">
-              <div>
-                <p className="text-xs font-medium text-gray-500">پلن انتخابی</p>
-                <p className="mt-0.5 truncate text-sm font-bold text-gray-900 dark:text-white">
-                  {order.plan?.title ?? selectedPlan?.title}
-                </p>
-              </div>
-              <div className="text-left">
-                <p className="text-xs font-medium text-gray-500">
-                  مبلغ قابل پرداخت
-                </p>
-                <p
-                  className={`mt-0.5 text-lg font-extrabold tabular-nums ${themeText[themeColor]}`}
-                >
-                  {order.amount.toLocaleString("fa-IR")} تومان
-                </p>
-              </div>
+            <div className="space-y-3 rounded-2xl border border-gray-200 bg-white p-4 text-gray-900 dark:border-gray-700 dark:bg-gray-900 dark:text-white">
+              <div><p className="text-xs font-medium text-gray-500 dark:text-gray-400">پلن انتخابی</p><p className="text-sm font-bold">{order.plan?.title ?? selectedPlan?.title}</p></div>
+              <AmountSummary value={order} themeColor={themeColor}/>
             </div>
-
+            {orderError&&<p role="alert" className="rounded-xl bg-rose-50 p-3 text-sm text-rose-700 dark:bg-rose-900/20 dark:text-rose-300">{orderError}</p>}
             <div className="rounded-2xl border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-900">
               <div className="mb-3 flex items-center gap-2">
                 <LuCreditCard size={16} className={themeText[themeColor]} />
@@ -671,6 +706,7 @@ const BuySubscription: React.FC = () => {
                     شمارهٔ کارت واریز هنوز در سیستم تنظیم نشده است. لطفاً قبل از
                     پرداخت با پشتیبانی نارژین تماس بگیرید و کد پیگیری زیر را اعلام
                     کنید.
+                    {resumePayload(order)&&<button type="button" disabled={busy} onClick={handleResumeOrder} className="mt-2 block rounded-lg border border-amber-300 px-3 py-2 font-semibold disabled:opacity-50 dark:border-amber-700">{createOrderMutation.isPending?"در حال بررسی…":"دریافت اطلاعات واریز سفارش قبلی"}</button>}
                   </p>
                 )}
                 {order.card_number && (order.card_bank_name || order.card_holder_name) && (
@@ -718,7 +754,7 @@ const BuySubscription: React.FC = () => {
             <button
               type="button"
               onClick={handleUpload}
-              disabled={!receiptFile || !order.card_number || uploadReceiptMutation.isPending}
+              disabled={!receiptFile || !order.card_number || !canCancelOrder(order) || busy}
               className={`flex w-full items-center justify-center gap-1.5 rounded-xl px-4 py-3 text-sm font-semibold text-white shadow-sm transition disabled:cursor-not-allowed disabled:opacity-60 ${themeBgSolid[themeColor]}`}
             >
               {uploadReceiptMutation.isPending ? (
@@ -734,20 +770,15 @@ const BuySubscription: React.FC = () => {
               )}
             </button>
 
-            <button
-              type="button"
-              onClick={() => {
-                setOrder(null);
-                handleClearFile();
-              }}
-              className="mx-auto flex items-center gap-1 text-xs font-medium text-gray-500 transition hover:text-gray-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 dark:hover:text-gray-300"
-            >
-              بازگشت به انتخاب پلن
-              <LuArrowRight size={12} />
-            </button>
+            {canCancelOrder(order) && <div className="space-y-2 rounded-xl border border-gray-200 p-3 text-sm dark:border-gray-700 dark:text-white">
+              <p>برای تغییر پلن یا کد معرف، سفارش قبلی را فقط در صورتی لغو کنید که هنوز واریزی انجام نداده‌اید.</p>
+              {!confirmCancel ? <button type="button" disabled={busy || !!receiptFile} onClick={()=>setConfirmCancel(true)} className="font-semibold text-rose-700 underline disabled:opacity-50 dark:text-rose-400">لغو سفارش و انتخاب دوباره</button> : <div className="flex flex-wrap gap-3"><button type="button" disabled={busy || !!receiptFile} onClick={handleCancelOrder} className="rounded-xl bg-rose-700 px-4 py-2 font-semibold text-white disabled:opacity-50">{cancelOrderMutation.isPending?"در حال لغو…":"تأیید لغو (واریز نکرده‌ام)"}</button><button type="button" disabled={busy} onClick={()=>setConfirmCancel(false)} className="rounded-xl border border-gray-300 px-4 py-2 dark:border-gray-600">انصراف</button></div>}
+              {receiptFile && <p className="text-xs">ابتدا فایل انتخاب‌شده را پاک کنید تا گزینه لغو قابل استفاده باشد.</p>}
+            </div>}
           </motion.div>
         )}
       </AnimatePresence>
+      <OrderHistory orders={orders.filter(o=>!cancelledIds.includes(o.id)||o.status==="cancelled")} themeColor={themeColor}/>
     </div>
   );
 };

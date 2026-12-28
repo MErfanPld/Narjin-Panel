@@ -1,4 +1,4 @@
-import { useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
 import SalonCodeForm from "../../components/SalonCodeForm/SalonCodeForm";
 
 /**
@@ -19,6 +19,7 @@ const JoinSalon = () => {
       onSuccess={() => navigate("/home", { replace: true })}
       footer={
         <div className="space-y-2 pt-2 text-center">
+          <Link to="/help" state={{from:"/join-salon"}} className="block text-sm font-bold text-emerald-700 underline dark:text-emerald-300">آموزش اتصال به سالن</Link>
           <button
             type="button"
             onClick={() => navigate("/home")}
