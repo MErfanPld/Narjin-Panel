@@ -21,7 +21,7 @@ const SearchBar: React.FC<SearchBarProps> = ({
 }) => {
   return (
     <div className={`space-y-1.5 ${className}`}>
-      <div className="relative">
+      <div className="relative min-w-0">
         <IoSearchOutline
           className="pointer-events-none absolute right-3 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400"
           aria-hidden
@@ -39,7 +39,7 @@ const SearchBar: React.FC<SearchBarProps> = ({
           <button
             type="button"
             onClick={() => onChange("")}
-            className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full p-0.5 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"
+            className="absolute left-3 top-1/2 -translate-y-1/2 rounded-xl p-1.5 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"
             aria-label="پاک کردن جستجو"
           >
             <IoCloseCircle className="h-5 w-5" />

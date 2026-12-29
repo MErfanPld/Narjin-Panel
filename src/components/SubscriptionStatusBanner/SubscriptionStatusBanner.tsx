@@ -135,7 +135,7 @@ const buildView = (sub: BannerSubscription, tc: ThemeColorName): View => {
   const dateLine = (iso: string | null | undefined, tone: string) =>
     iso ? (
       <span
-        className={`mt-2 inline-flex items-center gap-1 rounded-full px-2 py-0.5 textarea-xs ${tone}`}
+        className={`mt-1 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] ${tone}`}
       >
         <LuClock size={11} aria-hidden="true" />
         پایان دوره:{" "}
@@ -150,7 +150,7 @@ const buildView = (sub: BannerSubscription, tc: ThemeColorName): View => {
       return {
         Icon: LuClock,
         wrapper:
-          "border-amber-200/80 bg-gradient-to-br from-amber-50 to-white dark:border-amber-800/70 dark:from-amber-900/30 dark:to-gray-800",
+          "border-amber-200/80 bg-gradient-to-br from-amber-50 to-white dark:border-gray-700 dark:from-[#181818] dark:to-[#181818]",
         iconWrap:
           "bg-amber-100 text-amber-700 dark:bg-amber-900/60 dark:text-amber-300",
         progress: null,
@@ -174,7 +174,7 @@ const buildView = (sub: BannerSubscription, tc: ThemeColorName): View => {
       return {
         Icon: LuTriangleAlert,
         wrapper:
-          "border-amber-200/80 bg-gradient-to-br from-amber-50 to-white dark:border-amber-800/70 dark:from-amber-900/30 dark:to-gray-800",
+          "border-amber-200/80 bg-gradient-to-br from-amber-50 to-white dark:border-gray-700 dark:from-[#181818] dark:to-[#181818]",
         iconWrap:
           "bg-amber-100 text-amber-700 dark:bg-amber-900/60 dark:text-amber-300",
         progress: "bg-amber-500",
@@ -240,7 +240,7 @@ const buildView = (sub: BannerSubscription, tc: ThemeColorName): View => {
       return {
         Icon: LuCircleAlert,
         wrapper:
-          "border-rose-200/80 bg-gradient-to-br from-rose-50 to-white dark:border-rose-800/70 dark:from-rose-900/30 dark:to-gray-800",
+          "border-rose-200/80 bg-gradient-to-br from-rose-50 to-white dark:border-gray-700 dark:from-[#181818] dark:to-[#181818]",
         iconWrap:
           "bg-rose-100 text-rose-700 dark:bg-rose-900/60 dark:text-rose-300",
         progress: null,
@@ -267,9 +267,9 @@ const buildView = (sub: BannerSubscription, tc: ThemeColorName): View => {
       return {
         Icon: LuCircleCheck,
         wrapper:
-          "border-emerald-200/80 bg-gradient-to-br from-emerald-50 to-white dark:border-emerald-800/70 dark:from-emerald-900/30 dark:to-gray-800",
+          "border-emerald-200/80 bg-gradient-to-br from-emerald-50 to-white dark:border-gray-700 dark:from-[#181818] dark:to-[#181818]",
         iconWrap:
-          "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/60 dark:text-emerald-300",
+          "bg-emerald-100 text-emerald-700 dark:bg-gray-800 dark:text-emerald-300",
         progress: "bg-emerald-500",
         progressPct: paidPct,
         kicker: planName ? `پلن ${planName}` : "اشتراک فعال",
@@ -288,7 +288,7 @@ const buildView = (sub: BannerSubscription, tc: ThemeColorName): View => {
             )}
             {dateLine(
               sub.end_date ?? sub.expires_at,
-              "bg-emerald-100/70 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-200",
+              "bg-emerald-100/70 text-emerald-800 dark:bg-gray-800 dark:text-emerald-200",
             )}
           </>
         ),
@@ -385,7 +385,7 @@ export const SubscriptionStatusBanner: React.FC<Props> = ({
         aria-busy="true"
         aria-label="در حال بارگذاری وضعیت اشتراک"
       >
-        <div className="flex items-start gap-3">
+        <div className="flex items-start gap-2">
           <div className="h-11 w-11 shrink-0 rounded-2xl bg-gray-200 dark:bg-gray-700" />
           <div className="flex-1 space-y-2">
             <div className="h-2.5 w-24 rounded-full bg-gray-100 dark:bg-gray-700/60" />
@@ -406,7 +406,7 @@ export const SubscriptionStatusBanner: React.FC<Props> = ({
 
   return (
     <AnimatePresence initial={false}>
-      {canDismiss && (
+      {(!sessionDismissed || !dismissible) && (
         <motion.div
           key="banner"
           initial={{ opacity: 0, y: 8 }}
@@ -418,7 +418,7 @@ export const SubscriptionStatusBanner: React.FC<Props> = ({
           aria-live={v.urgent ? "polite" : undefined}
         >
           <div
-            className={`group relative overflow-hidden rounded-2xl border p-4 pl-5 pr-10 shadow-sm transition-all duration-200 hover:-translate-y-px hover:shadow-md ${
+            className={`group relative overflow-hidden rounded-2xl border py-2.5 pe-8 ps-3 shadow-sm transition-all duration-200 hover:-translate-y-px hover:shadow-md ${
               canDismiss ? "cursor-pointer hover:brightness-[1.01]" : ""
             } ${v.wrapper}`}
             onClick={canDismiss ? handleDismiss : undefined}
@@ -451,7 +451,7 @@ export const SubscriptionStatusBanner: React.FC<Props> = ({
                   handleDismiss();
                 }}
                 aria-label="بستن اعلان"
-                className="absolute left-2 top-2 z-10 flex h-7 w-7 items-center justify-center rounded-lg text-gray-400 opacity-0 transition-all duration-150 hover:bg-black/5 hover:text-gray-600 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current group-hover:opacity-100 dark:hover:bg-white/10 dark:hover:text-gray-200 sm:opacity-0"
+                className="absolute left-2 top-2 z-10 flex h-7 w-7 items-center justify-center rounded-lg text-gray-500 opacity-100 transition-all duration-150 hover:bg-black/5 hover:text-gray-600 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current group-hover:opacity-100 dark:hover:bg-white/10 dark:hover:text-gray-200"
                 // always visible on mobile, fade-in on desktop
                 style={{ opacity: undefined }}
               >
@@ -459,10 +459,10 @@ export const SubscriptionStatusBanner: React.FC<Props> = ({
               </button>
             )}
 
-            <div className="flex items-start gap-3">
+            <div className="flex items-start gap-2">
               {/* Icon halo */}
               <div
-                className={`relative flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl shadow-inner ring-1 ring-black/5 dark:ring-white/10 ${v.iconWrap}`}
+                className={`relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl shadow-inner ring-1 ring-black/5 dark:ring-white/10 ${v.iconWrap}`}
                 aria-hidden="true"
               >
                 <Icon size={20} />
@@ -485,25 +485,25 @@ export const SubscriptionStatusBanner: React.FC<Props> = ({
                   </span>
                 </div>
 
-                <h4 className="mt-0.5 truncate text-[15px] font-bold tracking-tight text-gray-900 dark:text-gray-50">
+                <h4 className="mt-0.5 truncate text-sm font-bold tracking-tight text-gray-900 dark:text-gray-50">
                   {v.title}
                 </h4>
 
-                <div className="mt-1 text-[13px] leading-relaxed text-gray-600 dark:text-gray-300">
+                <div className="mt-0.5 text-xs leading-relaxed text-gray-600 dark:text-gray-300">
                   {v.body}
                 </div>
 
                 {/* Progress bar */}
                 {v.progressPct !== null && v.progress && (
                   <div
-                    className="mt-2.5"
+                    className="mt-1.5"
                     role="progressbar"
                     aria-valuemin={0}
                     aria-valuemax={100}
                     aria-valuenow={Math.round(v.progressPct)}
                     aria-label="میزان سپری‌شده از دوره"
                   >
-                    <div className="h-2 w-full overflow-hidden rounded-full bg-black/[0.07] shadow-inner dark:bg-white/10">
+                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-black/[0.07] shadow-inner dark:bg-white/10">
                       <div
                         className={`h-full rounded-full shadow-sm transition-[width] duration-700 ${v.progress}`}
                         style={{

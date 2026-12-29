@@ -100,17 +100,17 @@ const CreateBusiness: React.FC = () => {
   };
 
   return (
-    <div className="bg-gray-50 dark:bg-gray-900 flex flex-col items-center justify-center p-4 min-h-full">
-      <div className="bg-white dark:bg-gray-800 rounded-full p-2 flex justify-center items-center my-6">
+    <div className="nr-auth-page flex min-h-full flex-col items-center justify-center px-4 py-5">
+      <div className="nr-auth-card flex justify-center items-center p-2 my-3">
         <img
           src="/images/logo-main.png"
           alt="Logo"
-          className="w-40 h-40 object-contain rounded-full shadow-xl border border-primary-green-500"
+          className="size-20 object-contain rounded-2xl border border-primary-green-200"
         />
       </div>
 
-      <div className="w-full max-w-2xl rounded-2xl bg-white dark:bg-gray-800 shadow-lg border border-gray-100 dark:border-gray-700">
-        <div className="border-b border-gray-100 dark:border-gray-700 p-6">
+      <div className="nr-auth-card w-full max-w-lg">
+        <div className="border-b border-gray-100 dark:border-gray-700 p-5">
           <h1 className="text-2xl font-bold text-gray-900 dark:text-white text-center">
             ثبت کسب‌وکار
           </h1>
@@ -120,7 +120,7 @@ const CreateBusiness: React.FC = () => {
         </div>
 
         <div className="px-6 pt-3 text-center"><Link to="/help" state={{from:"/create-business"}} className="text-sm font-bold text-emerald-700 underline dark:text-emerald-300">آموزش ثبت و راه‌اندازی سالن</Link></div>
-        <form className="space-y-6 p-6" onSubmit={handleSubmit(onSubmit)}>
+        <form className="space-y-6 p-5" onSubmit={handleSubmit(onSubmit)}>
           {/* Name */}
           <div>
             <label className="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-200">

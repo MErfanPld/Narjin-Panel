@@ -42,7 +42,7 @@ export default function VerifyRegistration({
   }
 
   return (
-    <main dir="rtl" className="min-h-dvh bg-gray-50 px-4 py-6 dark:bg-gray-900 sm:px-6">
+    <main dir="rtl" className="h-dvh overflow-y-auto nr-auth-page px-4 py-6 sm:px-6">
       <div className="mx-auto flex min-h-[calc(100dvh-3rem)] w-full max-w-md flex-col justify-center">
         <button type="button" onClick={onEditPhone} disabled={isLoading}
           className="mb-6 flex w-fit items-center gap-2 rounded-xl px-2 py-2 text-sm font-medium text-gray-600 transition hover:text-emerald-700 focus-visible:outline-2 focus-visible:outline-emerald-600 dark:text-gray-300 dark:hover:text-emerald-400">
@@ -61,7 +61,7 @@ export default function VerifyRegistration({
           </p>
         </div>
 
-        <section className="rounded-3xl border border-gray-100 bg-white p-5 shadow-sm dark:border-gray-700 dark:bg-gray-800 sm:p-7">
+        <section className="nr-auth-card p-5 sm:p-7">
           <div className="mb-7 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-gray-50 px-3 py-3 dark:bg-gray-900/40">
             <div className="flex items-center gap-2">
               <LuSmartphone size={19} className="shrink-0 text-emerald-600" aria-hidden="true" />

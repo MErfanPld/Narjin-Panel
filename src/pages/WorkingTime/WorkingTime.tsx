@@ -6,11 +6,12 @@ import { FaRegTrashAlt, FaPlus } from "react-icons/fa";
 import { FiCalendar, FiAlertCircle } from "react-icons/fi";
 
 import Loading from "../../components/Loading/Loading";
-import PageTitle from "../../components/PageTitle/PageTitle";
+
 import Button from "../../components/Button/Button";
 import CustomModal from "../../components/CustomModal/CustomModal";
 import PersianDayPicker from "../../components/PersianDayPicker/PersianDayPicker";
 import PersianTimePicker from "../../components/PersianTimePicker/PersianTimePicker";
+import { themeText, themeBgSoft, themeBgSolid } from "../../utils/themeClasses";
 import { useThemeColor } from "../../context/ThemeColor";
 import { useAcl } from "../../context/AclContext";
 import { parseApiError } from "../../utils/parseApiError";
@@ -63,12 +64,12 @@ const WorkingTime: React.FC = () => {
   const [activeTab, setActiveTab] = useState<Tab>("weekly");
 
   // Weekly
-  const { data: weekly = [], isPending: weeklyLoading } = useWeeklySchedule();
+  const { data: weekly = [], isPending: weeklyLoading,isError:weeklyError,refetch:refetchWeekly } = useWeeklySchedule();
   const upsertMutation = useUpsertWeekly();
   const deleteWeeklyMutation = useDeleteWeeklyDay();
 
   // Holidays
-  const { data: holidays = [], isPending: holidaysLoading } = useHolidays();
+  const { data: holidays = [], isPending: holidaysLoading,isError:holidaysError,refetch:refetchHolidays } = useHolidays();
   const createHolidayMutation = useCreateHoliday();
   const deleteHolidayMutation = useDeleteHoliday();
 
@@ -169,18 +170,18 @@ const WorkingTime: React.FC = () => {
   };
 
   if (weeklyLoading || holidaysLoading) return <Loading />;
+  if(weeklyError||holidaysError)return <div role="alert" className="space-y-3 rounded-2xl border border-neutral-200 bg-white p-5 text-center dark:border-neutral-700 dark:bg-[#181818]"><p>بارگذاری برنامه کاری ناموفق بود.</p><Button onClick={()=>{void refetchWeekly();void refetchHolidays();}}>تلاش مجدد</Button></div>;
 
   return (
-    <div className="space-y-6 pb-20">
-      <div className="flex items-center justify-between">
-        <PageTitle title="ساعات کاری و تعطیلات" />
-      </div>
+    <div dir="rtl" className="space-y-4 pb-20">
+      <header className="px-1"><p className="text-xs font-medium text-neutral-500 dark:text-neutral-400">برنامه فعالیت سالن</p><h1 className="mt-1 text-[1.35rem] font-extrabold text-[#173c34] dark:text-white">ساعات کاری و تعطیلات</h1></header>
+      <div className="grid grid-cols-3 gap-2">{[{label:"روز کاری",value:weekly.filter(day=>day.is_open).length,tone:"text-emerald-800 dark:text-emerald-300"},{label:"روز بسته",value:weekly.filter(day=>!day.is_open).length,tone:"text-amber-800 dark:text-amber-300"},{label:"تعطیلی ثبت‌شده",value:holidays.length,tone:"text-violet-800 dark:text-violet-300"}].map(item=><div key={item.label} className="min-w-0 rounded-2xl border border-[#dce4df] bg-white p-3 dark:border-neutral-700 dark:bg-[#181818]"><strong className={item.tone+" text-xl font-extrabold"}>{toPersianDigits(String(item.value))}</strong><p className="mt-1 text-[10px] leading-5 text-neutral-500 dark:text-neutral-400">{item.label}</p></div>)}</div>
 
       {/* Tabs */}
       <div
         role="tablist"
         aria-label="بخش‌های ساعات کاری"
-        className="flex gap-2 p-1 bg-slate-100 dark:bg-gray-800 rounded-xl"
+        className="flex gap-2 rounded-2xl border border-neutral-200 bg-white p-1.5 dark:border-neutral-700 dark:bg-[#151515]"
       >
         <button
           role="tab"
@@ -189,7 +190,7 @@ const WorkingTime: React.FC = () => {
           onClick={() => setActiveTab("weekly")}
           className={`flex-1 py-2.5 rounded-lg text-sm font-medium transition-colors ${
             activeTab === "weekly"
-              ? `bg-white dark:bg-gray-700 text-${themeColor}-300 shadow`
+              ? `rounded-xl ${themeBgSoft[themeColor]} ${themeText[themeColor]} dark:!bg-neutral-800`
               : "text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white"
           }`}
         >
@@ -202,7 +203,7 @@ const WorkingTime: React.FC = () => {
           onClick={() => setActiveTab("holidays")}
           className={`flex-1 py-2.5 rounded-lg text-sm font-medium transition-colors ${
             activeTab === "holidays"
-              ? `bg-white dark:bg-gray-700 text-${themeColor}-300 shadow`
+              ? `rounded-xl ${themeBgSoft[themeColor]} ${themeText[themeColor]} dark:!bg-neutral-800`
               : "text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white"
           }`}
         >
@@ -228,12 +229,12 @@ const WorkingTime: React.FC = () => {
               <motion.div
                 key={day.value}
                 variants={childrenVariants}
-                className={`p-4 rounded-xl bg-white dark:bg-gray-700 border-s-4 border-${themeColor}-500 shadow-sm`}
+                className={`rounded-2xl border border-neutral-200 border-s-4 bg-white p-4 dark:border-neutral-700 dark:bg-[#181818] ${item?.is_open?"border-s-emerald-600":item?"border-s-amber-500":"border-s-neutral-300"}`}
               >
                 <div className="flex items-center justify-between gap-3">
                   <div className="flex-1 min-w-0">
                     <h3
-                      className={`font-semibold text-${themeColor}-600 dark:text-${themeColor}-400`}
+                      className={`font-bold ${themeText[themeColor]}`}
                     >
                       {day.label}
                     </h3>
@@ -241,14 +242,14 @@ const WorkingTime: React.FC = () => {
                     {isConfigured ? (
                       item!.is_open ? (
                         <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-gray-600 dark:text-gray-300">
-                          <span className="inline-flex items-center gap-1.5 rounded-md bg-green-50 dark:bg-green-900/20 px-2 py-1">
+                          <span className="inline-flex items-center gap-1.5 rounded-md bg-green-50 dark:bg-neutral-800 px-2 py-1">
                             <BiSolidCalendarCheck className="text-green-500" />
                             باز:{" "}
                             {toPersianDigits(
                               item!.opening_time?.slice(0, 5) ?? "",
                             )}
                           </span>
-                          <span className="inline-flex items-center gap-1.5 rounded-md bg-red-50 dark:bg-red-900/20 px-2 py-1">
+                          <span className="inline-flex items-center gap-1.5 rounded-md bg-red-50 dark:bg-neutral-800 px-2 py-1">
                             <BiSolidCalendarX className="text-red-500" />
                             بسته:{" "}
                             {toPersianDigits(
@@ -272,16 +273,16 @@ const WorkingTime: React.FC = () => {
                     <div className="flex items-center gap-1.5 shrink-0">
                       <button
                         onClick={() => openEditModal(day.value)}
-                        className={`px-3 py-1.5 rounded-lg text-sm font-medium bg-${themeColor}-50 text-${themeColor}-600 hover:bg-${themeColor}-100 dark:bg-${themeColor}-900/30 dark:text-${themeColor}-400 transition-colors`}
+                        className={`min-h-11 rounded-xl px-3 py-2 text-sm font-semibold ${themeBgSoft[themeColor]} ${themeText[themeColor]} dark:!bg-neutral-800 transition-colors`}
                       >
                         {isConfigured ? "ویرایش" : "تنظیم"}
                       </button>
 
                       {isConfigured && (
                         <button
-                          onClick={() => handleDeleteWeekly(item!.id)}
+                          onClick={() => {if(window.confirm("تنظیم این روز حذف شود؟"))handleDeleteWeekly(item!.id);}}
                           aria-label={`حذف تنظیم ${day.label}`}
-                          className="p-2 text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors"
+                          className="grid size-11 place-items-center text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors"
                         >
                           <FaRegTrashAlt size={14} />
                         </button>
@@ -309,7 +310,7 @@ const WorkingTime: React.FC = () => {
           )}
 
           {sortedHolidays.length === 0 ? (
-            <div className="text-center py-12">
+            <div className="rounded-2xl border border-dashed border-neutral-300 bg-white py-10 text-center dark:border-neutral-700 dark:bg-[#181818]">
               <FiCalendar
                 className="mx-auto text-gray-300 dark:text-gray-600 mb-3"
                 size={40}
@@ -331,7 +332,7 @@ const WorkingTime: React.FC = () => {
                     key={h.id}
                     variants={childrenVariants}
                     exit={{ opacity: 0, x: 20 }}
-                    className="flex items-center justify-between p-4 rounded-xl bg-white dark:bg-gray-700 border-s-4 border-red-500 shadow-sm"
+                    className="flex items-center justify-between rounded-2xl border border-neutral-200 border-s-4 border-s-rose-500 bg-white p-4 dark:border-neutral-700 dark:bg-[#181818]"
                   >
                     <div className="min-w-0">
                       <p className="font-medium text-gray-800 dark:text-white">
@@ -346,9 +347,9 @@ const WorkingTime: React.FC = () => {
 
                     {canManage && (
                       <button
-                        onClick={() => handleDeleteHoliday(h.id)}
+                        onClick={() => {if(window.confirm("تعطیلی حذف شود؟"))handleDeleteHoliday(h.id);}}
                         aria-label={`حذف تعطیلی ${formatJalali(h.date)}`}
-                        className="p-2 text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors shrink-0"
+                        className="grid size-11 place-items-center text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors shrink-0"
                       >
                         <FaRegTrashAlt size={14} />
                       </button>
@@ -380,7 +381,7 @@ const WorkingTime: React.FC = () => {
               aria-label="باز یا بسته بودن روز"
               onClick={() => setIsOpen((v) => !v)}
               className={`relative w-14 h-8 rounded-full transition-colors ${
-                isOpen ? `bg-${themeColor}-500` : "bg-gray-300 dark:bg-gray-600"
+                isOpen ? themeBgSolid[themeColor] : "bg-gray-300 dark:bg-neutral-700"
               }`}
             >
               <span
@@ -437,7 +438,7 @@ const WorkingTime: React.FC = () => {
             </Button>
             <button
               onClick={() => setEditDay(null)}
-              className="px-5 py-2.5 rounded-xl text-sm font-medium bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
+              className="px-5 py-2.5 rounded-xl text-sm font-medium bg-gray-100 dark:bg-neutral-800 text-gray-700 dark:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
             >
               انصراف
             </button>
@@ -473,7 +474,7 @@ const WorkingTime: React.FC = () => {
               value={holidayTitle}
               onChange={(e) => setHolidayTitle(e.target.value)}
               placeholder="مثلاً: تعطیلات نوروز"
-              className="w-full rounded-xl border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 px-3 py-2.5 text-sm text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-gray-400 dark:focus:ring-gray-500 focus:ring-offset-1 dark:focus:ring-offset-gray-800"
+              className="w-full rounded-xl border border-gray-200 dark:border-neutral-700 bg-white dark:bg-[#181818] px-3 py-2.5 text-sm text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-gray-400 dark:focus:ring-gray-500 focus:ring-offset-1 dark:focus:ring-offset-gray-800"
             />
           </div>
 
@@ -487,7 +488,7 @@ const WorkingTime: React.FC = () => {
             </Button>
             <button
               onClick={() => setIsHolidayModalOpen(false)}
-              className="px-5 py-2.5 rounded-xl text-sm font-medium bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
+              className="px-5 py-2.5 rounded-xl text-sm font-medium bg-gray-100 dark:bg-neutral-800 text-gray-700 dark:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
             >
               انصراف
             </button>

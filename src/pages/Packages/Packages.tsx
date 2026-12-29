@@ -314,9 +314,10 @@ const Packages: React.FC = () => {
   );
 
   return (
-    <div className="space-y-6 pb-10">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <PageTitle title="پکیج‌ها" />
+    <div className="mx-auto max-w-3xl space-y-4 pb-24">
+      <div className="rounded-3xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-900 sm:p-5 flex flex-wrap items-start justify-between gap-3">
+        <div><p className="mb-1 text-[11px] font-medium tracking-wide text-gray-500 dark:text-gray-400">مدیریت مجموعه خدمات</p><PageTitle title="پکیج‌ها" /><p className="mt-1 text-xs leading-6 text-gray-500 dark:text-gray-400">خدمات پشت‌سرهم در یک رزرو و یک مبلغ کل</p></div>
+        <Button type="button" onClick={() => setIsAddOpen(true)}>ساخت پکیج</Button>
         <Dropdown
           isAddOpen={isAddOpen}
           setIsAddOpen={setIsAddOpen}
@@ -341,7 +342,9 @@ const Packages: React.FC = () => {
           onSubmit={addHandleSubmit(handleAddPackage)}
           className="flex flex-col gap-4"
         >
+          <p className="font-bold text-sm text-gray-900 dark:text-white">تصویر و اطلاعات اصلی</p>
           <ImagePicker />
+          <label className="text-xs font-medium text-gray-600 dark:text-gray-300">نام پکیج</label>
           <input
             type="text"
             className="primary-input"
@@ -351,11 +354,13 @@ const Packages: React.FC = () => {
           {addErrors.name && (
             <p className="text-sm text-red-500">{addErrors.name.message}</p>
           )}
+          <label className="text-xs font-medium text-gray-600 dark:text-gray-300">توضیحات پکیج</label>
           <textarea
             className="primary-input min-h-20 h-auto"
             placeholder="توضیحات"
             {...addRegister("desc", { required: "توضیحات الزامی است" })}
           />
+          <label className="text-xs font-medium text-gray-600 dark:text-gray-300">قیمت کل پکیج</label>
           <input
             type="text"
             className="primary-input"
@@ -396,18 +401,22 @@ const Packages: React.FC = () => {
           onSubmit={updateHandleSubmit(handleUpdateSubmit)}
           className="flex flex-col gap-4"
         >
+          <p className="font-bold text-sm text-gray-900 dark:text-white">تصویر و اطلاعات اصلی</p>
           <ImagePicker />
+          <label className="text-xs font-medium text-gray-600 dark:text-gray-300">نام پکیج</label>
           <input
             type="text"
             className="primary-input"
             placeholder="نام پکیج"
             {...updateRegister("name", { required: true })}
           />
+          <label className="text-xs font-medium text-gray-600 dark:text-gray-300">توضیحات پکیج</label>
           <textarea
             className="primary-input min-h-20 h-auto"
             placeholder="توضیحات"
             {...updateRegister("desc", { required: true })}
           />
+          <label className="text-xs font-medium text-gray-600 dark:text-gray-300">قیمت کل پکیج</label>
           <input
             type="text"
             className="primary-input"
@@ -453,6 +462,10 @@ const Packages: React.FC = () => {
         </div>
       </CustomModal>
 
+      <div className="grid grid-cols-1 gap-2 w-full">
+        <div className="min-w-0 rounded-2xl border border-gray-200 bg-white p-3 shadow-sm dark:border-gray-700 dark:bg-gray-900"><p className="text-xs font-medium text-gray-500 dark:text-gray-400">پکیج‌های ثبت‌شده</p><p className="mt-2 text-xl font-extrabold tabular-nums text-gray-900 dark:text-white">{packages.length.toLocaleString("fa-IR")}</p></div>
+      </div>
+      <h2 className="text-sm font-bold text-gray-900 dark:text-white">پکیج‌های سالن</h2>
       {packages.length === 0 ? (
         <EmptyState
           icon={<BiPackage className="h-10 w-10" />}
@@ -474,7 +487,7 @@ const Packages: React.FC = () => {
             <motion.article
               key={pkg.id}
               variants={childrenVariants}
-              className={`group overflow-hidden rounded-2xl border border-gray-100 border-s-4 bg-white shadow-sm transition hover:shadow-md dark:border-gray-700 dark:bg-gray-800 ${themeBorder[themeColor]}`}
+              className={`group overflow-hidden rounded-2xl border border-gray-200 border-s-4 bg-white shadow-sm transition hover:shadow-md dark:border-gray-700 dark:bg-gray-900 ${themeBorder[themeColor]}`}
             >
               <button
                 type="button"
@@ -496,7 +509,7 @@ const Packages: React.FC = () => {
                     {pkg.desc}
                   </p>
                   <p
-                    className={`text-sm font-semibold ${themeText[themeColor]}`}
+                    className={`text-lg font-extrabold tabular-nums ${themeText[themeColor]}`}
                   >
                     {Number(pkg.total_price || 0).toLocaleString("fa-IR")} تومان
                   </p>

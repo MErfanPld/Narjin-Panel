@@ -28,10 +28,10 @@ const Button: React.FC<ButtonProps> = ({
   const { themeColor } = useThemeColor();
 
   const baseClasses =
-    "w-full h-12 px-4 py-2 text-base font-medium rounded-full " +
+    "inline-flex w-full min-h-12 items-center justify-center gap-2 px-4 py-2 text-sm font-bold rounded-xl " +
     "transition-colors duration-300 " +
     "disabled:opacity-50 disabled:cursor-not-allowed " +
-    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 " +
+    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 " +
     "dark:focus-visible:ring-offset-gray-800";
 
   const variantClasses: Record<ButtonVariant, string> = {
@@ -40,7 +40,7 @@ const Button: React.FC<ButtonProps> = ({
     primary: `${themeBgSolid[themeColor]} text-white`,
 
     secondary:
-      "bg-gray-200 text-gray-800 hover:bg-gray-300 border-2 border-gray-300 " +
+      "bg-gray-200 text-gray-800 hover:bg-gray-300 border border-gray-300 " +
       "dark:bg-gray-700 dark:text-gray-100 dark:hover:bg-gray-600 dark:border-gray-600",
 
     add:
@@ -56,7 +56,7 @@ const Button: React.FC<ButtonProps> = ({
       "dark:bg-red-900/30 dark:text-red-300 dark:hover:bg-red-900/50 dark:border-red-800",
 
     select:
-      "bg-white text-gray-500 hover:bg-slate-100 border-2 border-gray-300 border-dashed " +
+      "bg-white text-gray-500 hover:bg-slate-100 border border-gray-300 border-dashed " +
       "dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700 dark:border-gray-600",
 
     green:

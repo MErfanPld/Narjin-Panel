@@ -45,28 +45,28 @@ export default function PackagesInfo(){
   if(isError||!pkg)return <div className="space-y-4 p-6 text-center"><p>پکیج یافت نشد.</p><Button type="button" onClick={()=>navigate(-1)}>بازگشت</Button></div>;
   const price=Number(pkg.total_price);
   return <section className="mx-auto max-w-lg space-y-4 pb-10" dir="rtl">
-    <button type="button" onClick={()=>navigate(-1)} className="text-sm text-gray-500">بازگشت</button>
-    <div className="overflow-hidden rounded-3xl border border-gray-100 bg-white shadow-sm dark:border-gray-700 dark:bg-gray-800">
-      <img className="h-48 w-full object-cover" alt={pkg.name} src={pkg.image?mediaUrl(pkg.image):"/images/no-image.jpg"}/>
+    <button type="button" onClick={()=>navigate(-1)} className="rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm font-semibold text-gray-700 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200">بازگشت</button>
+    <div className="overflow-hidden rounded-3xl border border-gray-200 bg-white shadow-sm dark:border-gray-700 dark:bg-gray-900">
+      <img className="aspect-video w-full object-cover" alt={pkg.name} src={pkg.image?mediaUrl(pkg.image):"/images/no-image.jpg"}/>
       <div className="space-y-3 p-5"><p className="text-xs text-gray-500">پکیج خدمات سالن · {pkg.business?.name}</p>
       <h1 className="text-xl font-bold text-gray-900 dark:text-white">{pkg.name}</h1>
       {pkg.desc&&<p className="whitespace-pre-line text-sm text-gray-600 dark:text-gray-300">{pkg.desc}</p>}
-      <p className={`text-lg font-bold ${themeText[themeColor]}`}>{Number.isFinite(price)?price.toLocaleString("fa-IR"):"—"} تومان</p></div>
+      <p className={`text-2xl font-extrabold ${themeText[themeColor]}`}>{Number.isFinite(price)?price.toLocaleString("fa-IR"):"—"} تومان</p></div>
     </div>
-    <section className="space-y-3 rounded-2xl border border-gray-100 bg-white p-4 dark:border-gray-700 dark:bg-gray-800"><h2 className="font-bold">خدمات پکیج، به ترتیب اجرا</h2>
-      <ol className="space-y-2">{pkg.services.map((s,i)=><li key={s.id} className="flex items-center justify-between gap-2 rounded-xl bg-gray-50 p-3 text-sm dark:bg-gray-700"><span className="min-w-0 break-words">{persian(String(i+1))}. {s.name}</span><span className="shrink-0 text-xs text-gray-500 dark:text-gray-300">{duration(s.duration)}</span></li>)}</ol>
+    <section className="space-y-3 rounded-2xl border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-900"><h2 className="font-bold">خدمات پکیج، به ترتیب اجرا</h2>
+      <ol className="space-y-2">{pkg.services.map((s,i)=><li key={s.id} className="flex items-center justify-between gap-2 rounded-xl border border-gray-100 bg-gray-50 p-3 text-sm dark:border-gray-700 dark:bg-gray-800"><span className="min-w-0 break-words">{persian(String(i+1))}. {s.name}</span><span className="shrink-0 text-xs text-gray-500 dark:text-gray-300">{duration(s.duration)}</span></li>)}</ol>
     </section>
     {userType==="customer" && !joined ? <div className="rounded-2xl border p-4 text-center"><LuStore className="mx-auto"/><p className="my-3 text-sm">برای رزرو این پکیج، ابتدا به سالن ارائه‌دهنده متصل شوید.</p><Button type="button" onClick={()=>navigate("/join-salon")}>انتخاب سالن</Button></div> : null}
     {canBook&&<>
-      <section className="space-y-3 rounded-2xl border border-gray-100 bg-white p-4 dark:border-gray-700 dark:bg-gray-800">
+      <section className="space-y-3 rounded-2xl border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-900">
         <h2 className="flex items-center gap-2 font-bold"><LuCalendarClock/> انتخاب تاریخ و ساعت شروع</h2>
         <p className="text-xs leading-6 text-gray-500 dark:text-gray-400">همه خدمات پکیج باید در همان روز، پشت‌سرهم و بدون تداخل زمانی قابل انجام باشند.</p>
         <PersianDayPicker variant="inline" label="تاریخ رزرو پکیج" value={day} min={todayIso()} clearable={false} onChange={(v)=>{if(v){setDay(v);setSelectedId(null);}}}/>
         {options.isFetching ? <p role="status" className="py-4 text-center text-sm">در حال بررسی ساعت‌های آزاد…</p> : options.isError ? <div className="space-y-2"><p role="alert" className="text-sm text-red-600">{parseApiError(options.error)}</p><Button type="button" onClick={()=>options.refetch()}>تلاش مجدد</Button></div> :
           !options.data?.length ? <p className="rounded-xl bg-gray-50 p-4 text-sm dark:bg-gray-700">در این تاریخ زمان پیوسته برای همه خدمات وجود ندارد. روز دیگری انتخاب کنید.</p> :
-          <div className="grid grid-cols-2 gap-2">{options.data.map(o=><button type="button" key={o.slot_ids[0]} aria-pressed={selectedId===o.slot_ids[0]} onClick={()=>setSelectedId(o.slot_ids[0])} className={`rounded-xl border p-3 text-sm font-semibold ${selectedId===o.slot_ids[0]?`${themeBgSoft[themeColor]} ${themeText[themeColor]} border-current`:"border-gray-200 dark:border-gray-600"}`}>{persian(o.start_time.slice(0,5))} تا {persian(o.end_time.slice(0,5))}</button>)}</div>}
+          <div className="grid grid-cols-1 gap-2 min-[350px]:grid-cols-2">{options.data.map(o=><button type="button" key={o.slot_ids[0]} aria-pressed={selectedId===o.slot_ids[0]} onClick={()=>setSelectedId(o.slot_ids[0])} className={`rounded-xl border p-3 text-sm font-semibold ${selectedId===o.slot_ids[0]?`${themeBgSoft[themeColor]} ${themeText[themeColor]} border-current`:"border-gray-200 dark:border-gray-600"}`}>{persian(o.start_time.slice(0,5))} تا {persian(o.end_time.slice(0,5))}</button>)}</div>}
       </section>
-      {selected&&<><PackageSchedule services={selected.services}/><section className="rounded-2xl border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-800"><div className="mb-3 flex justify-between gap-4"><span>مبلغ کل پکیج</span><strong className={themeText[themeColor]}>{Number(selected.total_price).toLocaleString("fa-IR")} تومان</strong></div><p className="mb-3 text-xs leading-6 text-gray-500">یک رزرو واحد ثبت می‌شود. در صورت نیاز به پرداخت، فیش کارت‌به‌کارت را از صفحه جزئیات همان رزرو ثبت کنید.</p><Button type="button" disabled={mutation.isPending||options.isFetching} onClick={()=>mutation.mutate(selected)}>{mutation.isPending?"در حال ثبت…":"رزرو کامل پکیج"}</Button></section></>}
+      {selected&&<><PackageSchedule services={selected.services}/><section className="rounded-2xl border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-900"><div className="mb-3 flex justify-between gap-4"><span>مبلغ کل پکیج</span><strong className={themeText[themeColor]}>{Number(selected.total_price).toLocaleString("fa-IR")} تومان</strong></div><p className="mb-3 text-xs leading-6 text-gray-500">یک رزرو واحد ثبت می‌شود. در صورت نیاز به پرداخت، فیش کارت‌به‌کارت را از صفحه جزئیات همان رزرو ثبت کنید.</p><Button type="button" disabled={mutation.isPending||options.isFetching} onClick={()=>mutation.mutate(selected)}>{mutation.isPending?"در حال ثبت…":"رزرو کامل پکیج"}</Button></section></>}
     </>}
   </section>;
 }

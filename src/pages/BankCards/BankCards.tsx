@@ -204,8 +204,9 @@ const BankCards: React.FC = () => {
 
   return (
     <div className="mx-auto max-w-3xl space-y-5 pb-24">
-      <div className="flex items-center justify-between gap-3">
+      <div className="rounded-3xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-900 sm:p-5 flex items-start justify-between gap-3">
         <div>
+          <p className="mb-1 text-[11px] font-medium tracking-wide text-gray-500 dark:text-gray-400">مدیریت مالی</p>
           <PageTitle title="کارت‌های بانکی" />
           <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
             کارت‌به‌کارت سالن شما
@@ -216,13 +217,17 @@ const BankCards: React.FC = () => {
           onClick={openCreate}
           // ⬅️ CHANGED: use themeBgSolid instead of dynamic `bg-${themeColor}-500`
           //    (dynamic class names get purged by Tailwind in production)
-          className={`flex h-11 w-11 items-center justify-center rounded-full text-white shadow-md transition hover:brightness-110 ${themeBgSolid[themeColor]}`}
+          className={`flex h-11 w-11 items-center justify-center rounded-xl text-white shadow-sm transition hover:brightness-110 ${themeBgSolid[themeColor]}`}
           aria-label="افزودن کارت"
         >
           <FaPlus size={16} />
         </button>
       </div>
 
+      <div className="grid grid-cols-1 gap-2 w-full">
+        <div className="min-w-0 rounded-2xl border border-gray-200 bg-white p-3 shadow-sm dark:border-gray-700 dark:bg-gray-900"><p className="text-xs font-medium text-gray-500 dark:text-gray-400">کارت‌های ثبت‌شده</p><p className="mt-2 text-xl font-extrabold tabular-nums text-gray-900 dark:text-white">{cards.length.toLocaleString("fa-IR")}</p></div>
+      </div>
+      <h2 className="text-sm font-bold text-gray-900 dark:text-white">مقاصد واریز سالن</h2>
       {cards.length === 0 ? (
         <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-gray-300 py-16 text-gray-500 dark:border-gray-600">
           <FaRegCreditCard className="mb-3 opacity-40" size={40} />
@@ -234,11 +239,12 @@ const BankCards: React.FC = () => {
           </div>
         </div>
       ) : (
-        <div className="grid gap-8 pt-4 sm:grid-cols-1 md:grid-cols-2">
+        <div className="grid min-w-0 grid-cols-1 gap-4 pt-1 md:grid-cols-2">
           <AnimatePresence>
             {cards.map((card) => (
               <motion.div
                 key={card.id}
+                className="min-w-0 rounded-2xl border border-gray-200 bg-white p-3 dark:border-gray-700 dark:bg-gray-900"
                 layout // ⬅️ ADDED: smoother reflow animations
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}

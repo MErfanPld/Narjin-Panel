@@ -21,10 +21,10 @@ import { FEATURE } from "../../constants/featureRoutes";
 type Status = "all" | "available" | "unavailable";
 type FormValues = { date: string; time: string; service: number; available: boolean };
 const blank = (date = todayIso(), service = 0): FormValues => ({ date, service, time: "09:00", available: true });
-const surface = "rounded-2xl border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800";
-const control = "min-h-11 w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm text-gray-800 outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100";
+const surface = "rounded-2xl border border-[#dce4df] bg-white dark:border-neutral-700 dark:bg-[#181818]";
+const control = "min-h-11 w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm text-gray-800 outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 dark:border-neutral-700 dark:bg-[#181818] dark:text-gray-100";
 const primary = "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-emerald-800 px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-emerald-900 focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 disabled:opacity-50 dark:bg-emerald-700 dark:hover:bg-emerald-600";
-const secondary = "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-gray-200 px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 focus-visible:ring-2 focus-visible:ring-emerald-500 disabled:opacity-50 dark:border-gray-600 dark:text-gray-200 dark:hover:bg-gray-700";
+const secondary = "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-gray-200 px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 focus-visible:ring-2 focus-visible:ring-emerald-500 disabled:opacity-50 dark:border-neutral-700 dark:text-neutral-200 dark:hover:bg-neutral-800";
 const digit = (n: number | string) => toPersianDigits(String(n));
 const statusText = (available: boolean) => available ? "آزاد" : "رزرو شده";
 
@@ -109,15 +109,15 @@ export default function AvailableTimes() {
     <section dir="rtl" className="mx-auto w-full max-w-6xl min-w-0 space-y-5 px-1 pb-12 pt-5 text-gray-900 sm:px-2 dark:text-gray-100">
       <header>
         <h1 className="sr-only">زمان‌های در دسترس</h1>
-        <button type="button" className={primary + " w-full"} onClick={() => openAdd()} disabled={servicesPending || servicesError || !services?.length || busy}><FiPlus size={19} /> افزودن ساعت آزاد</button>
+        <button type="button" className={primary + " w-full min-h-12 shadow-sm"} onClick={() => openAdd()} disabled={servicesPending || servicesError || !services?.length || busy}><FiPlus size={19} /> افزودن ساعت آزاد</button>
       </header>
 
       {servicesError && <div role="alert" className={surface + " flex flex-wrap items-center justify-between gap-2 p-4 text-sm text-rose-700 dark:text-rose-300"}>بارگذاری خدمات ناموفق بود. <button className={secondary} onClick={() => refetchServices()}>تلاش مجدد</button></div>}
-      {!servicesPending && !servicesError && !services?.length && <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-900 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-200">برای ثبت ساعت آزاد ابتدا در بخش <a href="/manage-services" className="font-bold underline">مدیریت خدمات</a> یک خدمت تعریف کنید.</div>}
+      {!servicesPending && !servicesError && !services?.length && <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-900 dark:border-amber-900 dark:bg-neutral-900 dark:text-amber-200">برای ثبت ساعت آزاد ابتدا در بخش <a href="/manage-services" className="font-bold underline">مدیریت خدمات</a> یک خدمت تعریف کنید.</div>}
       {!isPending && !isError && <div className="grid grid-cols-3 gap-2 sm:gap-3" aria-label="خلاصه زمان‌ها">
         {([{ key: "all", label: "همه زمان‌ها", icon: FiCalendar, color: "text-gray-500 dark:text-gray-300" }, { key: "available", label: "آزاد", icon: FiCheckCircle, color: "text-emerald-700 dark:text-emerald-300" }, { key: "unavailable", label: "رزرو شده", icon: FiClock, color: "text-amber-700 dark:text-amber-300" }] as const).map(item => (
           <button type="button" key={item.key} aria-pressed={status === item.key} onClick={() => setStatus(item.key)} className={surface + " min-w-0 p-3 text-start transition hover:border-emerald-500 focus-visible:ring-2 focus-visible:ring-emerald-500 sm:p-4 " + (status === item.key ? "ring-2 ring-emerald-600 dark:ring-emerald-400" : "")}>
-            <item.icon className={item.color + " mb-2 size-4 sm:size-5"} /><span className="block text-lg font-extrabold tabular-nums sm:text-2xl">{digit(counts[item.key])}</span><span className="mt-1 block text-[11px] leading-5 text-gray-600 sm:text-sm dark:text-gray-300">{item.label}</span>
+            <span className={"mb-2 grid size-9 place-items-center rounded-xl "+(item.key==="available"?"bg-emerald-100 dark:bg-neutral-800":item.key==="unavailable"?"bg-amber-100 dark:bg-neutral-800":"bg-sky-100 dark:bg-neutral-800")}><item.icon className={item.color+" size-5"}/></span><span className="block text-lg font-extrabold tabular-nums sm:text-2xl">{digit(counts[item.key])}</span><span className="mt-1 block text-[11px] leading-5 text-gray-600 sm:text-sm dark:text-gray-300">{item.label}</span>
           </button>
         ))}
       </div>}
@@ -127,7 +127,7 @@ export default function AvailableTimes() {
           <h2 className="flex items-center gap-2 text-sm font-bold"><FiFilter /> فیلتر زمان‌ها</h2>
           <button type="button" className="inline-flex min-h-10 items-center gap-1 px-2 text-xs font-medium text-emerald-800 hover:underline dark:text-emerald-300" onClick={resetFilters}><FiX /> پاک کردن فیلترها</button>
         </div>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-2 gap-2">
           <label className="block min-w-0 text-xs font-medium text-gray-600 dark:text-gray-300">خدمت<select className={control + " mt-1.5"} aria-label="فیلتر خدمت" value={serviceFilter} onChange={event => setServiceFilter(Number(event.target.value))}><option value={0}>همه خدمات</option>{services?.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}</select></label>
           <div className="min-w-0"><span className="block text-xs font-medium text-gray-600 dark:text-gray-300">تاریخ</span><button type="button" aria-label="فیلتر تاریخ" aria-expanded={showFilterCalendar} className={control + " mt-1.5 flex items-center justify-between"} onClick={() => setShowFilterCalendar(v => !v)}><span>{dateFilter ? toPersianLabel(dateFilter) : "همه تاریخ‌ها"}</span><FiCalendar /></button></div>
         </div>
@@ -139,25 +139,25 @@ export default function AvailableTimes() {
         {!isPending && !isError && <p className="text-xs text-gray-500 dark:text-gray-400">{digit(groups.count)} زمان در {digit(groups.days.length)} روز</p>}
       </div>
       {isError ? <div role="alert" className={surface + " space-y-3 p-6 text-center"}><p className="text-sm text-rose-700 dark:text-rose-300">{parseApiError(error)}</p><button className={secondary} onClick={() => refetch()}>تلاش مجدد</button></div>
-        : isPending ? <div className="space-y-3" aria-label="در حال بارگذاری" role="status">{[1, 2, 3].map(n => <div key={n} className={surface + " h-24 animate-pulse bg-gray-100 dark:bg-gray-700"} />)}</div>
+        : isPending ? <div className="space-y-3" aria-label="در حال بارگذاری" role="status">{[1, 2, 3].map(n => <div key={n} className={surface + " h-24 animate-pulse bg-gray-100 dark:bg-neutral-800"} />)}</div>
         : groups.days.length ? <div className="space-y-4">{groups.days.map(([date, rows]) => (
           <div key={date} className={surface + " overflow-hidden"}>
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-200 bg-gray-50 px-3 py-3 dark:border-gray-700 dark:bg-gray-900/30 sm:px-5">
-              <h3 className="flex items-center gap-2 text-sm font-bold"><FiCalendar className="text-emerald-700 dark:text-emerald-300" /> <span>{toPersianLabel(date)}</span>{date === todayIso() && <span className="rounded-md bg-emerald-100 px-2 py-1 text-[10px] text-emerald-800 dark:bg-emerald-900 dark:text-emerald-200">امروز</span>}</h3>
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-200 bg-gray-50 px-3 py-3 dark:border-neutral-700 dark:bg-[#101010] sm:px-5">
+              <h3 className="flex items-center gap-2 text-sm font-bold"><FiCalendar className="text-emerald-700 dark:text-emerald-300" /> <span>{toPersianLabel(date)}</span>{date === todayIso() && <span className="rounded-md bg-emerald-100 px-2 py-1 text-[10px] text-emerald-800 dark:bg-neutral-800 dark:text-emerald-300">امروز</span>}</h3>
               <span className="text-xs text-gray-500 dark:text-gray-400">{digit(rows.length)} زمان</span>
             </div>
             <ul className="divide-y divide-gray-100 dark:divide-gray-700">{rows.map(slot => (
-              <li key={slot.id} className="flex flex-col gap-3 px-3 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+              <li key={slot.id} className={"flex flex-col gap-3 px-3 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5 "+(slot.is_available?"bg-[#f4fbf7] dark:bg-[#181818]":"bg-[#fffaf0] dark:bg-[#181818]")}>
                 <div className="flex min-w-0 items-center gap-3">
-                  <div className="min-w-[78px] shrink-0 rounded-xl bg-gray-100 p-2 text-center dark:bg-gray-700"><span className="block text-base font-extrabold tabular-nums" dir="ltr">{digit(formatTime(slot.start_time))}</span>{slot.end_time && <span className="block text-xs text-gray-500 dark:text-gray-300" dir="ltr">{digit(formatTime(slot.end_time))}</span>}</div>
-                  <div className="min-w-0"><p className="break-words text-sm font-semibold">{serviceName(slot.service)}</p><span className={"mt-1 inline-flex items-center gap-1 rounded-full px-2 py-1 text-[11px] font-medium " + (slot.is_available ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-200" : "bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-200")}><span className="size-1.5 rounded-full bg-current" />{statusText(slot.is_available)}</span></div>
+                  <div className="min-w-[78px] shrink-0 rounded-xl border border-neutral-200 bg-white p-2 text-center dark:border-neutral-700 dark:bg-neutral-800"><span className="block text-base font-extrabold tabular-nums" dir="ltr">{digit(formatTime(slot.start_time))}</span>{slot.end_time && <span className="block text-xs text-gray-500 dark:text-gray-300" dir="ltr">{digit(formatTime(slot.end_time))}</span>}</div>
+                  <div className="min-w-0"><p className="break-words text-sm font-semibold">{serviceName(slot.service)}</p><span className={"mt-1 inline-flex items-center gap-1 rounded-full px-2 py-1 text-[11px] font-medium " + (slot.is_available ? "bg-emerald-100 text-emerald-800 dark:bg-neutral-800 dark:text-emerald-200" : "bg-amber-100 text-amber-800 dark:bg-neutral-800 dark:text-amber-200")}><span className="size-1.5 rounded-full bg-current" />{statusText(slot.is_available)}</span></div>
                 </div>
                 {slot.is_available && <div className="grid grid-cols-2 gap-2 sm:flex sm:shrink-0"><button className={secondary + " text-xs"} type="button" disabled={busy || servicesPending || servicesError} onClick={() => openEdit(slot)}><FiEdit2 /> ویرایش ساعت</button><button type="button" className={secondary + " text-rose-700 dark:text-rose-300"} disabled={busy} onClick={() => setDeleteTarget(slot)}><FiTrash2 /> حذف</button></div>}
               </li>
             ))}</ul>
           </div>
         ))}</div> : <div className={surface + " flex flex-col items-center gap-3 px-5 py-10 text-center"}>
-          <div className="grid size-14 place-items-center rounded-full bg-gray-100 text-gray-500 dark:bg-gray-700 dark:text-gray-300"><FiCalendar size={25} /></div>
+          <div className="grid size-14 place-items-center rounded-full bg-gray-100 text-gray-500 dark:bg-neutral-800 dark:text-gray-300"><FiCalendar size={25} /></div>
           <h3 className="font-bold">{counts.all ? "زمانی مطابق فیلترها یافت نشد" : "هنوز زمانی ثبت نشده است"}</h3>
           <p className="text-sm leading-6 text-gray-500 dark:text-gray-400">{counts.all ? "فیلترها را تغییر دهید تا زمان‌های دیگر را ببینید." : "اولین ساعت قابل رزرو سالن را ثبت کنید."}</p>
           {counts.all ? <button className={secondary} onClick={resetFilters}>نمایش همه زمان‌ها</button> : <button className={primary} onClick={() => openAdd()} disabled={servicesPending || servicesError || !services?.length}>ثبت اولین ساعت</button>}
@@ -175,9 +175,9 @@ export default function AvailableTimes() {
             <label className="text-xs text-gray-500 dark:text-gray-400"><select className={control + " text-center"} aria-label="ساعت" value={form.time.split(":")[0]} onChange={e => setForm(v => ({...v, time: e.target.value + ":" + v.time.split(":")[1]}))}>{Array.from({length:24},(_,n)=>String(n).padStart(2,"0")).map(n=><option key={n} value={n}>{digit(n)}</option>)}</select><span className="mt-1 block text-center">ساعت</span></label>
             <label className="text-xs text-gray-500 dark:text-gray-400"><select className={control + " text-center"} aria-label="دقیقه" value={form.time.split(":")[1]} onChange={e => setForm(v => ({...v, time: v.time.split(":")[0] + ":" + e.target.value}))}>{Array.from({length:60},(_,n)=>String(n).padStart(2,"0")).map(n=><option key={n} value={n}>{digit(n)}</option>)}</select><span className="mt-1 block text-center">دقیقه</span></label>
           </div></fieldset>
-          <label className="flex min-h-14 cursor-pointer items-center justify-between gap-3 rounded-xl border border-gray-200 p-3 dark:border-gray-600"><div><span className="block text-sm font-semibold">قابل رزرو (آزاد)</span><span className="mt-1 block text-xs text-gray-500 dark:text-gray-400">این ساعت برای رزرو مشتری فعال باشد.</span></div><input type="checkbox" className="size-5 shrink-0 accent-emerald-700" checked={form.available} disabled={busy} onChange={e=>setForm(v=>({...v,available:e.target.checked}))}/></label>
-          {formError && <p role="alert" className="rounded-xl bg-rose-50 p-3 text-sm text-rose-800 dark:bg-rose-950/40 dark:text-rose-200">{formError}</p>}
-          <div className="grid grid-cols-3 gap-2 border-t border-gray-200 pt-4 dark:border-gray-700"><button type="button" className={secondary} onClick={closeForm} disabled={busy}>انصراف</button><button className={primary + " col-span-2"} type="submit" disabled={busy}>{busy ? "در حال ذخیره..." : formMode === "edit" ? "ذخیره تغییرات" : "ثبت ساعت"}</button></div>
+          <label className="flex min-h-14 cursor-pointer items-center justify-between gap-3 rounded-xl border border-gray-200 p-3 dark:border-neutral-700"><div><span className="block text-sm font-semibold">قابل رزرو (آزاد)</span><span className="mt-1 block text-xs text-gray-500 dark:text-gray-400">این ساعت برای رزرو مشتری فعال باشد.</span></div><input type="checkbox" className="size-5 shrink-0 accent-emerald-700" checked={form.available} disabled={busy} onChange={e=>setForm(v=>({...v,available:e.target.checked}))}/></label>
+          {formError && <p role="alert" className="rounded-xl bg-rose-50 p-3 text-sm text-rose-800 dark:bg-neutral-900 dark:text-rose-200">{formError}</p>}
+          <div className="grid grid-cols-3 gap-2 border-t border-gray-200 pt-4 dark:border-neutral-700"><button type="button" className={secondary} onClick={closeForm} disabled={busy}>انصراف</button><button className={primary + " col-span-2"} type="submit" disabled={busy}>{busy ? "در حال ذخیره..." : formMode === "edit" ? "ذخیره تغییرات" : "ثبت ساعت"}</button></div>
         </form>
       </CustomModal>
       <CustomModal isOpen={!!deleteTarget} onClose={() => { if (!busy) setDeleteTarget(null); }} title="حذف ساعت آزاد">

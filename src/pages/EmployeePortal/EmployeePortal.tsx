@@ -1,3 +1,4 @@
+import DarkModeToggle from "../../components/DarkModeToggle/DarkModeToggle";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "react-router";
@@ -98,18 +99,18 @@ export default function EmployeePortal() {
     navigate("/auth", { replace: true });
   };
 
-  return <main dir="rtl" className="min-h-screen bg-gray-50 px-4 py-6 text-gray-900 dark:bg-gray-900 dark:text-gray-100">
-    <div className="mx-auto max-w-lg space-y-5">
-      <header className="rounded-2xl bg-primary-green-700 p-5 text-white">
-        <p className="text-sm opacity-90">پنل کارمند نارژین</p>
+  return <main dir="rtl" className="h-dvh overflow-y-auto overflow-x-hidden overscroll-contain bg-[#f5f4f0] px-4 py-6 text-gray-900 dark:bg-neutral-950 dark:text-gray-100">
+    <div className="mx-auto max-w-3xl space-y-5">
+      <header className="rounded-[1.5rem] bg-gradient-to-br from-emerald-950 to-emerald-700 p-6 text-white shadow-lg dark:from-neutral-900 dark:to-neutral-800 dark:ring-1 dark:ring-neutral-700">
+        <div className="flex items-center justify-between gap-3"><p className="text-sm opacity-90">پنل کارمند نارژین</p><DarkModeToggle variant="default" /></div>
         <h1 className="mt-2 text-2xl font-bold">سلام، {user?.first_name}</h1>
         <p className="mt-3 text-sm leading-7">برنامه کاری و نوبت‌های سالن، مطابق دسترسی‌هایی که مدیر برای شما فعال کرده است.</p>
       </header>
-      <Link to="/help" className="flex items-center gap-3 rounded-xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-300"><LuBookOpen size={21} aria-hidden="true"/></span><span className="min-w-0 flex-1"><span className="block font-bold">آموزش نارژین</span><span className="mt-1 block text-xs text-gray-500 dark:text-gray-400">راهنمای کارمند، نوبت‌ها و سطح دسترسی</span></span><LuChevronLeft aria-hidden="true" className="text-gray-400"/></Link>
-      {access.isSuccess && <details className="rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-800">
+      <Link to="/help" className="flex items-center gap-3 rounded-xl border border-neutral-200 bg-white p-4 shadow-sm dark:border-neutral-800 dark:bg-neutral-900"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-300"><LuBookOpen size={21} aria-hidden="true"/></span><span className="min-w-0 flex-1"><span className="block font-bold">آموزش نارژین</span><span className="mt-1 block text-xs text-gray-500 dark:text-gray-400">راهنمای کارمند، نوبت‌ها و سطح دسترسی</span></span><LuChevronLeft aria-hidden="true" className="text-gray-400"/></Link>
+      {access.isSuccess && <details className="rounded-xl border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900">
         <summary className="cursor-pointer font-semibold">دسترسی‌های من</summary>
         <div className="mt-3 space-y-3">
-          {access.data.salons.map(salon => <div key={salon.id} className="border-t border-gray-100 pt-3 dark:border-gray-700">
+          {access.data.salons.map(salon => <div key={salon.id} className="border-t border-neutral-200/80 pt-3 dark:border-neutral-800">
             <h3 className="font-bold text-sm">{salon.name}</h3>
             <div className="mt-2 flex flex-wrap gap-2 text-xs">
               <span className="rounded-full bg-emerald-100 px-2 py-1 text-emerald-800">مشاهده نوبت‌های خودم</span>
@@ -122,32 +123,32 @@ export default function EmployeePortal() {
       <section aria-label="برنامه نوبت‌ها" className="space-y-4">
         <div className="flex items-center justify-between gap-3">
           <h2 className="text-lg font-bold">نوبت‌های پیش رو</h2>
-          <button type="button" className="rounded-lg border border-gray-300 p-2 text-sm" disabled={query.isFetching || access.isFetching} onClick={refresh}>به‌روزرسانی</button>
+          <button type="button" className="rounded-lg border border-neutral-200 bg-white px-3 py-2 text-sm dark:border-neutral-700 dark:bg-neutral-900" disabled={query.isFetching || access.isFetching} onClick={refresh}>به‌روزرسانی</button>
         </div>
-        {hasAll && <div className="grid grid-cols-2 gap-2 rounded-xl bg-gray-200 p-1 dark:bg-gray-700">
+        {hasAll && <div className="grid grid-cols-2 gap-2 rounded-xl bg-gray-200 p-1 dark:bg-neutral-800">
           {([{ key:"mine", label:"نوبت‌های من" },{ key:"all", label:"همه نوبت‌های سالن" }] as const).map(tab =>
-            <button type="button" key={tab.key} aria-pressed={effectiveScope === tab.key} className={`rounded-lg px-2 py-3 text-xs font-semibold ${effectiveScope===tab.key ? "bg-white text-emerald-800 shadow-sm dark:bg-gray-800 dark:text-emerald-300" : "text-gray-600 dark:text-gray-200"}`} onClick={()=>{setScope(tab.key);setPage(1);}}>{tab.label}</button>)}
+            <button type="button" key={tab.key} aria-pressed={effectiveScope === tab.key} className={`rounded-lg px-2 py-3 text-xs font-semibold ${effectiveScope===tab.key ? "bg-white text-emerald-800 shadow-sm dark:bg-neutral-900 dark:text-emerald-300" : "text-gray-600 dark:text-gray-200"}`} onClick={()=>{setScope(tab.key);setPage(1);}}>{tab.label}</button>)}
         </div>}
         <div className="flex flex-wrap gap-2">
           {([{key:"",label:"همه وضعیت‌ها"},{key:"pending",label:"در انتظار"},{key:"confirmed",label:"تأیید شده"},{key:"canceled",label:"لغو شده"}] as const).map(tab =>
-            <button type="button" key={tab.key} aria-pressed={status===tab.key} className={`rounded-full border px-3 py-2 text-xs ${status===tab.key?"border-emerald-800 bg-emerald-100 text-emerald-800":"border-gray-300 bg-white dark:bg-gray-800"}`} onClick={()=>{setStatus(tab.key);setPage(1);}}>{tab.label}</button>)}
+            <button type="button" key={tab.key} aria-pressed={status===tab.key} className={`rounded-full border px-3 py-2 text-xs ${status===tab.key?"border-emerald-800 bg-emerald-100 text-emerald-800":"border-gray-300 bg-white dark:bg-neutral-900"}`} onClick={()=>{setStatus(tab.key);setPage(1);}}>{tab.label}</button>)}
         </div>
         {query.isLoading && <p role="status" className="py-8 text-center text-sm">در حال دریافت برنامه…</p>}
         {query.isError && <p role="alert" className="rounded-xl bg-red-50 p-4 text-red-800">{parseApiError(query.error)}</p>}
-        {query.isSuccess && visibleItems.length === 0 && <p className="rounded-xl bg-white p-6 text-center dark:bg-gray-800">در این بخش نوبتی پیدا نشد.</p>}
+        {query.isSuccess && visibleItems.length === 0 && <p className="rounded-xl bg-white p-6 text-center dark:bg-neutral-900">در این بخش نوبتی پیدا نشد.</p>}
         {query.isSuccess && visibleItems.map(item => {
           const grants = grantsFor(item);
           const actions = (item.allowed_actions ?? []).filter(action => grants.includes(actionPermission[action]));
-          return <article key={item.id} className="space-y-3 rounded-xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800">
-            <div className="flex items-center justify-between gap-2">
-              <h3 className="font-bold">{item.service_name}</h3>{item.package_name&&<p className="text-xs text-gray-500 dark:text-gray-300">پکیج: {item.package_name} · تصمیم‌گیری با مالک سالن</p>}
+          return <article key={item.id} className="space-y-4 rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm dark:border-neutral-800 dark:bg-neutral-900">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="min-w-0 break-words font-bold">{item.service_name}</h3>{item.package_name&&<p className="text-xs text-gray-500 dark:text-gray-300">پکیج: {item.package_name} · تصمیم‌گیری با مالک سالن</p>}
               <span className={`shrink-0 rounded-full px-3 py-1 text-xs ${statusStyle[item.status]}`}>{statusLabel[item.status]}</span>
             </div>
             <p className="text-sm text-gray-500 dark:text-gray-400">{item.salon_name}{effectiveScope==="all" && item.employee_name ? ` · ${item.employee_name}` : ""}</p>
             <p className="text-sm">مشتری: {item.customer_name}</p>
             {item.customer_phone && grants.includes("view_customer_phone") && <p className="text-sm">تماس: <a className="font-semibold text-emerald-700 underline dark:text-emerald-300" href={`tel:${item.customer_phone}`} dir="ltr">{item.customer_phone}</a></p>}
-            <p className="text-sm">{readableDate(item.date)}، {readableTime(item.start_time)} تا {readableTime(item.end_time)}</p>
-            {!!actions.length && <div className="flex flex-wrap gap-2 border-t border-gray-100 pt-3 dark:border-gray-700">
+            <p className="rounded-xl bg-neutral-50 p-3 text-sm font-semibold text-emerald-800 dark:bg-neutral-950 dark:text-emerald-200">{readableDate(item.date)}، {readableTime(item.start_time)} تا {readableTime(item.end_time)}</p>
+            {!!actions.length && <div className="flex flex-wrap gap-2 border-t border-neutral-200/80 pt-3 dark:border-neutral-800">
               {actions.map(action => <button key={action} type="button" disabled={mutation.isPending || query.isFetching} onClick={()=>setSelected({item,action})} className={`flex-1 rounded-xl px-3 py-3 text-sm font-semibold disabled:opacity-50 ${action==="confirm"?"bg-emerald-700 text-white":"border border-red-300 bg-red-50 text-red-700"}`}>{actionLabel[action]}</button>)}
             </div>}
           </article>;
@@ -157,7 +158,7 @@ export default function EmployeePortal() {
           <button type="button" disabled={!query.data.next || query.isFetching} onClick={() => setPage(p => p + 1)} className="rounded-lg border px-4 py-2 disabled:opacity-40">بعد</button>
         </nav>}
       </section>
-      <button type="button" onClick={signOut} className="w-full rounded-xl border border-red-300 bg-white p-3 font-semibold text-red-700 dark:bg-gray-800 dark:text-red-400">خروج از حساب</button>
+      <button type="button" onClick={signOut} className="w-full rounded-xl border border-red-300 bg-white p-3 font-semibold text-red-700 dark:bg-neutral-900 dark:text-red-400">خروج از حساب</button>
       <CustomModal isOpen={selected !== null} onClose={()=>{if(!mutation.isPending)setSelected(null)}} title={selected ? actionLabel[selected.action] : "تغییر وضعیت نوبت"}>
         {selected && <div className="space-y-4">
           <p className="font-bold">{selected.item.customer_name} · {selected.item.service_name}</p>

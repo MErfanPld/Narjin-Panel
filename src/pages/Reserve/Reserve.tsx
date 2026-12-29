@@ -271,12 +271,12 @@ const Reserve: React.FC = () => {
     : "تاریخ را انتخاب کنید؛ زمان‌های آزاد همان روز از سرور بارگذاری می‌شود.";
 
   return (
-    <div className="mx-auto max-w-lg space-y-6 pb-10">
-      <PageTitle title="رزرو نوبت" />
+    <div className="mx-auto max-w-2xl space-y-5 pb-10 pt-2">
+      <header className="space-y-2"><p className="text-xs font-semibold text-emerald-700 dark:text-emerald-300">خدمات زیبایی · انتخاب زمان</p><PageTitle title="رزرو نوبت" /><p className="text-sm leading-6 text-gray-500 dark:text-gray-400">خدمت، تاریخ و زمان مناسب خود را انتخاب کنید.</p></header>
 
       {joinedBusiness && (
         <div
-          className={`flex items-center justify-between gap-3 rounded-2xl bg-${themeColor}-50 px-4 py-3 dark:bg-gray-800`}
+          className={`flex items-center justify-between gap-3 rounded-2xl bg-${themeColor}-50 px-4 py-3 dark:bg-neutral-900`}
         >
           <div className="min-w-0">
             <p className="text-xs text-gray-500">سالن انتخاب‌شده</p>
@@ -294,7 +294,8 @@ const Reserve: React.FC = () => {
         </div>
       )}
 
-      <div className="space-y-4 rounded-2xl bg-white p-4 shadow-sm dark:bg-gray-800">
+      <div className="space-y-5 rounded-[1.4rem] border border-neutral-200 bg-white p-5 shadow-sm dark:border-neutral-800 dark:bg-neutral-900">
+        <p className="flex items-center gap-2 font-bold"><span className="grid h-8 w-8 place-items-center rounded-xl bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">۱</span> اطلاعات نوبت</p>
         <div>
           <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-200">
             سرویس
@@ -382,10 +383,10 @@ const Reserve: React.FC = () => {
         </div>
       </div>
 
-      <div className="space-y-3">
-        <div className="flex items-center justify-between">
+      <div className="space-y-3 rounded-[1.4rem] border border-neutral-200 bg-white p-5 shadow-sm dark:border-neutral-800 dark:bg-neutral-900">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="flex items-center gap-2 text-base font-semibold text-gray-700 dark:text-gray-200">
-            <LuCalendarClock size={22} className="text-emerald-500" />
+            <span className="grid h-8 w-8 place-items-center rounded-xl bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300"><LuCalendarClock size={19} /></span>
             زمان‌های آزاد
           </span>
           {selectedDate && (
@@ -396,7 +397,7 @@ const Reserve: React.FC = () => {
         </div>
 
         {!serviceId && (
-          <p className="rounded-xl bg-gray-50 py-6 text-center text-sm text-gray-500 dark:bg-gray-800/60">
+          <p className="rounded-xl bg-gray-50 py-6 text-center text-sm text-gray-500 dark:bg-neutral-900/80">
             ابتدا یک سرویس انتخاب کنید
           </p>
         )}
@@ -417,7 +418,7 @@ const Reserve: React.FC = () => {
           !slotsLoading &&
           !slotsError &&
           freeSlots.length === 0 && (
-            <div className="rounded-xl bg-gray-50 py-6 text-center text-sm text-gray-500 dark:bg-gray-800/60">
+            <div className="rounded-xl bg-gray-50 py-6 text-center text-sm text-gray-500 dark:bg-neutral-900/80">
               <p>برای «{selectedDatePersian}» زمان آزادی یافت نشد.</p>
               <p className="mt-2 text-xs text-gray-400">
                 تاریخ دیگری را امتحان کنید یا بعداً دوباره بررسی کنید.
@@ -433,7 +434,8 @@ const Reserve: React.FC = () => {
                 key={slot.id}
                 type="button"
                 onClick={() => setSelectedSlotId(slot.id)}
-                className={`rounded-2xl border-2 p-3 text-center transition ${
+                aria-pressed={selected}
+                className={`rounded-2xl border p-4 text-center transition focus-visible:ring-2 focus-visible:ring-emerald-500 ${
                   selected
                     ? "border-emerald-600 bg-emerald-200 ring-2 ring-emerald-400 dark:bg-emerald-800/50"
                     : "border-emerald-300 bg-emerald-50 hover:border-emerald-500 hover:bg-emerald-100 dark:border-emerald-700 dark:bg-emerald-900/25"
@@ -457,6 +459,7 @@ const Reserve: React.FC = () => {
       <Button
         type="button"
         variant="primary"
+        className="w-full"
         onClick={handleBooking}
         disabled={!canSubmit}
       >

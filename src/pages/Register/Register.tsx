@@ -154,8 +154,9 @@ const Register: React.FC = () => {
 
   useEffect(() => {
     return () => {
+      // The ref is discarded on unmount; do not erase it during StrictMode's
+      // development cleanup/replay of an already restored challenge.
       stopWebOtp();
-      draft.current = null;
     };
   }, [stopWebOtp]);
 
@@ -335,22 +336,22 @@ const Register: React.FC = () => {
   return (
     <section
       dir="rtl"
-      className="min-h-dvh w-full bg-gray-50 dark:bg-gray-900 h-screen overflow-y-auto
+      className="min-h-dvh w-full nr-auth-page h-dvh overflow-y-auto
     [-webkit-overflow-scrolling:touch]
     scrollbar-none
     [&::-webkit-scrollbar]:hidden"
     >
       <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center px-4 py-8 sm:px-6">
         {/* Brand */}
-        <div className="mb-8 flex flex-col items-center text-center">
-          <div className="mb-4 rounded-full bg-white p-2 shadow-md dark:bg-gray-800">
+        <div className="mb-6 flex flex-col items-center text-center">
+          <div className="mb-4 rounded-2xl bg-white p-2 shadow-md dark:bg-gray-800">
             <img
               src="/images/logo-main.png"
               alt="لوگو"
-              className="h-20 w-20 rounded-full border border-primary-green-500 object-contain"
+              className="h-20 w-20 rounded-xl border border-primary-green-200 object-contain"
             />
           </div>
-          <h1 className={`text-2xl font-bold sm:text-3xl ${accent.text}`}>
+          <h1 className={`text-2xl font-bold leading-relaxed sm:text-3xl ${accent.text}`}>
             ایجاد حساب کاربری
           </h1>
           <p className="mt-2 max-w-sm text-sm leading-6 text-gray-500 dark:text-gray-300">
@@ -360,7 +361,7 @@ const Register: React.FC = () => {
         </div>
 
         {/* Card */}
-        <div className="rounded-2xl border border-gray-100 bg-white p-6 shadow-lg dark:border-gray-700 dark:bg-gray-800 sm:p-8">
+        <div className="nr-auth-card p-5 sm:p-8">
           <form
             onSubmit={handleSubmit(handleRegister)}
             className="flex flex-col gap-5"

@@ -176,13 +176,13 @@ const ForgotPasswordCode: React.FC = () => {
   return (
     <section
       dir="rtl"
-      className="mx-auto flex min-h-dvh w-full max-w-md flex-col bg-gray-50 p-4 dark:bg-gray-900"
+      className="mx-auto flex min-h-dvh w-full max-w-md flex-col nr-auth-page p-4"
     >
       <PageBar title="کد بازیابی" handleClick={getBackToPreviousPage} />
 
       <div className="mt-6 flex flex-1 flex-col">
-        <div className="rounded-2xl border border-gray-100 bg-white p-6 shadow-lg dark:border-gray-700 dark:bg-gray-800">
-          <div className="flex flex-col gap-6">
+        <div className="nr-auth-card p-5">
+          <div className="flex flex-col gap-5">
             {/* Header */}
             <div className="flex flex-col items-center gap-2 text-center">
               <p className="text-sm leading-6 text-gray-500 dark:text-gray-400">

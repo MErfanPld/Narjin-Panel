@@ -76,10 +76,10 @@ export const WaitingRoom: React.FC<WaitingRoomProps> = () => {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-primary-green-50 via-emerald-50 to-teal-50 flex items-center justify-center p-4">
+      <div className="min-h-dvh nr-auth-page flex items-center justify-center p-4">
         <div className="text-center">
           <FaSpinner className="w-16 h-16 text-primary-green-500 animate-spin mx-auto mb-4" />
-          <p className="text-gray-600 text-lg">در حال بارگذاری اطلاعات...</p>
+          <p className="text-gray-600 dark:text-gray-300 text-lg">در حال بارگذاری اطلاعات...</p>
         </div>
       </div>
     );
@@ -87,13 +87,13 @@ export const WaitingRoom: React.FC<WaitingRoomProps> = () => {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-primary-green-50 via-emerald-50 to-teal-50 flex items-center justify-center p-4">
-        <div className="bg-white rounded-3xl shadow-2xl p-8 max-w-md w-full text-center">
+      <div className="min-h-dvh nr-auth-page flex items-center justify-center p-4">
+        <div className="nr-auth-card p-8 max-w-md w-full text-center">
           <FaTimesCircle className="w-16 h-16 text-red-500 mx-auto mb-4" />
-          <h3 className="text-xl font-bold text-gray-800 mb-2">
+          <h3 className="text-xl font-bold text-gray-800 dark:text-gray-100 mb-2">
             خطا در دریافت اطلاعات
           </h3>
-          <p className="text-gray-600 mb-6">
+          <p className="text-gray-600 dark:text-gray-300 mb-6">
             مشکلی در دریافت اطلاعات کسب‌وکار شما وجود دارد
           </p>
           <button
@@ -110,23 +110,23 @@ export const WaitingRoom: React.FC<WaitingRoomProps> = () => {
   return (
     <AnimatePresence>
       <motion.div
-        className="bg-gradient-to-br from-primary-green-50 via-emerald-50 to-teal-50 flex items-center justify-center min-h-screen"
+        className="nr-auth-page flex items-center justify-center min-h-dvh"
         initial={{ opacity: 0, scale: 0.9 }}
         animate={{ opacity: 1, scale: 1 }}
         exit={{ opacity: 0, scale: 0.9 }}
         transition={{ duration: 0.5 }}
       >
         <div
-          className="w-full max-w-2xl max-h-screen overflow-y-auto
+          className="w-full max-w-lg max-h-dvh px-3 py-3 overflow-y-auto
     [-webkit-overflow-scrolling:touch]
     [scrollbar-width:none]
     [&::-webkit-scrollbar]:hidden"
         >
-          <div className="bg-white shadow-2xl overflow-hidden">
+          <div className="nr-auth-card overflow-hidden">
             {/* Header - Fixed height, no scroll */}
-            <div className="bg-gradient-to-r from-primary-green-600 via-primary-green-500 to-emerald-600 p-6 sm:p-8 text-white text-center">
+            <div className="bg-gradient-to-r from-primary-green-600 to-primary-green-700 dark:from-gray-800 dark:to-gray-900 p-6 sm:p-8 text-white text-center">
               <div className="flex justify-center mb-4">
-                <div className="w-20 h-20 sm:w-24 sm:h-24 bg-white/20 rounded-full flex items-center justify-center backdrop-blur-sm animate-pulse">
+                <div className="w-20 h-20 sm:w-24 sm:h-24 bg-white/20 rounded-full flex items-center justify-center backdrop-blur-sm ">
                   {currentStatus === "approved" ? (
                     <FaCheck className="w-10 h-10 sm:w-12 sm:h-12 text-white" />
                   ) : (
@@ -151,7 +151,7 @@ export const WaitingRoom: React.FC<WaitingRoomProps> = () => {
 
             {/* Content - Scrollable */}
             <div className="p-4 sm:p-6 md:p-8 space-y-4 sm:space-y-6">
-              <Link to="/help" state={{from:"/waiting-room"}} className="block rounded-xl border border-emerald-200 p-3 text-center text-sm font-bold text-emerald-700">آموزش راه‌اندازی سالن</Link>
+              <Link to="/help" state={{from:"/waiting-room"}} className="block rounded-xl border border-emerald-200 p-3 text-center text-sm font-bold text-emerald-700 dark:text-emerald-300 dark:border-emerald-700">آموزش راه‌اندازی سالن</Link>
               {/* Status Badge */}
               <StatusBadge
                 status={currentStatus}
@@ -160,8 +160,8 @@ export const WaitingRoom: React.FC<WaitingRoomProps> = () => {
 
               {/* Business Info - Collapsible/Compact */}
               {businessData && (
-                <div className="bg-gray-50 rounded-xl p-4 border border-gray-200">
-                  <h3 className="text-sm font-semibold text-gray-700 mb-3 flex items-center gap-2">
+                <div className="bg-gray-50 dark:bg-gray-800 rounded-xl p-4 border border-gray-200 dark:border-gray-700">
+                  <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-200 mb-3 flex items-center gap-2">
                     <FaStore className="text-primary-green-500" />
                     اطلاعات کسب‌وکار
                   </h3>
@@ -237,8 +237,8 @@ const BusinessDetailItem: React.FC<{
   <div className="flex items-center gap-2 p-1.5">
     <Icon className="text-primary-green-500 text-base sm:text-lg flex-shrink-0" />
     <div className="min-w-0 flex-1">
-      <p className="text-xs text-gray-500">{title}</p>
-      <p className="text-sm font-semibold text-gray-800 truncate">
+      <p className="text-xs text-gray-500 dark:text-gray-400">{title}</p>
+      <p className="text-sm font-semibold text-gray-800 dark:text-gray-100 truncate">
         {value || "-"}
       </p>
     </div>
@@ -308,7 +308,7 @@ const StatusBadge: React.FC<{ status: StatusType; businessId?: number }> = ({
           <span className={`font-semibold block ${current.textColor}`}>
             {current.title}
           </span>
-          <span className="text-xs sm:text-sm text-gray-600">
+          <span className="text-xs sm:text-sm text-gray-600 dark:text-gray-300">
             {current.desc}
           </span>
         </div>

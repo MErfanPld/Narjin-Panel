@@ -46,11 +46,11 @@ const OfflinePage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-[80vh] flex items-center justify-center px-4">
+    <div className="nr-auth-page flex min-h-dvh items-center justify-center px-4">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        className="max-w-sm w-full text-center"
+        className="nr-auth-card max-w-sm w-full p-6 text-center"
       >
         {/* Icon */}
         <motion.div

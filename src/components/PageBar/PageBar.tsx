@@ -11,13 +11,13 @@ const PageBar: React.FC<PageBarProps> = ({ title, handleClick }) => {
   const { themeColor } = useThemeColor();
 
   return (
-    <div className="flex items-center justify-between">
-      <span className={`text-${themeColor}-500 font-medium text-2xl`}>
+    <div className="mb-4 flex items-center justify-between gap-3">
+      <span className={`text-${themeColor}-500 font-bold text-xl leading-relaxed dark:text-gray-100`}>
         {title}
       </span>
       {handleClick && (
         <button
-          className={`cursor-pointer text-${themeColor}-500`}
+          type="button" aria-label="بازگشت" className={`grid size-10 shrink-0 place-items-center rounded-xl border border-gray-200 bg-white text-${themeColor}-500 dark:border-gray-700 dark:bg-gray-800`}
           onClick={handleClick}
         >
           <BsArrowLeft size={25} />

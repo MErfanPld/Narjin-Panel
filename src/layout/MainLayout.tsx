@@ -64,10 +64,10 @@ const MainLayout: React.FC = () => {
   }, [access]);
 
   return (
-    <div className="flex h-screen w-screen flex-col overflow-hidden">
+    <div className="nr-shell flex h-dvh w-full flex-col overflow-hidden">
       <div
         id="mainPageForScroll"
-        className="flex-1 overflow-y-auto p-4 -webkit-overflow-scrolling-touch
+        className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-3 pt-3 sm:px-4 -webkit-overflow-scrolling-touch
           [&::-webkit-scrollbar]:w-1
           [&::-webkit-scrollbar-track]:rounded-full
           [&::-webkit-scrollbar-track]:bg-slate-300
@@ -90,7 +90,7 @@ const MainLayout: React.FC = () => {
           </div>
         )}
 
-        <main className="min-h-screen flex-1 pb-24">
+        <main className="mx-auto w-full max-w-xl min-w-0 pb-[calc(6rem+env(safe-area-inset-bottom))]">
           <Outlet />
         </main>
         <Navigation />

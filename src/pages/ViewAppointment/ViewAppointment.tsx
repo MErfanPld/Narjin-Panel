@@ -17,7 +17,7 @@ import {
   getEmployeeDisplayName,
   getEmployeePhone,
 } from "../../types/employees";
-import { themeGradientBar, themeText } from "../../utils/themeClasses";
+import { themeText } from "../../utils/themeClasses";
 import { useCancelAppointment } from "../../hooks/appointments/useCancelAppointment";
 import { useQueryClient } from "@tanstack/react-query";
 
@@ -46,7 +46,7 @@ const statusStyles = (status?: string) => {
       return {
         dot: "bg-gray-400",
         text: "text-gray-500",
-        chip: "bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-300",
+        chip: "bg-gray-100 text-gray-600 dark:bg-neutral-800 dark:text-gray-300",
       };
   }
 };
@@ -56,7 +56,7 @@ const Row: React.FC<{
   label: string;
   value?: React.ReactNode;
 }> = ({ icon, label, value }) => (
-  <div className="flex items-center justify-between gap-3 text-sm">
+  <div className="flex items-start justify-between gap-3 border-b border-neutral-100 pb-3 text-sm last:border-0 last:pb-0 dark:border-neutral-800">
     <span className="flex items-center gap-2 font-medium text-gray-700 dark:text-gray-200">
       {icon}
       {label}
@@ -156,7 +156,7 @@ const ViewAppointment: React.FC = () => {
   };
 
   return (
-    <div className="mx-auto max-w-lg space-y-4 pb-10">
+    <div className="mx-auto max-w-2xl space-y-5 pb-10 pt-2">
       <button
         type="button"
         onClick={() => navigate(-1)}
@@ -167,9 +167,9 @@ const ViewAppointment: React.FC = () => {
       </button>
 
       {/* Hero card */}
-      <div className="overflow-hidden rounded-3xl border border-gray-100 bg-white shadow-md dark:border-gray-700 dark:bg-gray-800">
+      <div className="overflow-hidden rounded-3xl border border-neutral-200/80 bg-white shadow-sm dark:border-neutral-800 dark:bg-neutral-900">
         <div
-          className={`bg-linear-to-l ${themeGradientBar[themeColor]} to-${themeColor}-500 px-5 py-5 text-white`}
+          className={`bg-gradient-to-l from-emerald-950 to-emerald-700 px-5 py-6 text-white dark:from-neutral-950 dark:to-neutral-800`}
         >
           <div className="flex items-start justify-between gap-3">
             <div>
@@ -192,7 +192,7 @@ const ViewAppointment: React.FC = () => {
           )}
         </div>
 
-        <div className="space-y-4 p-5">
+        <div className="space-y-4 p-5 sm:p-6">
           <Row
             icon={<LuAlarmClock className={`text-lg text-${themeColor}-500`} />}
             label="مدت زمان"
@@ -213,8 +213,8 @@ const ViewAppointment: React.FC = () => {
       </div>
 
       {/* Employee or the full package itinerary */}
-      {appointmentData.package_booking ? <PackageSchedule services={appointmentData.package_booking.services}/> : <div className="space-y-3 rounded-2xl border border-gray-100 bg-white p-5 shadow-sm dark:border-gray-700 dark:bg-gray-800">
-        <h2 className="text-sm font-bold text-gray-800 dark:text-white">
+      {appointmentData.package_booking ? <PackageSchedule services={appointmentData.package_booking.services}/> : <div className="space-y-3 rounded-2xl border border-neutral-200/80 bg-white p-5 shadow-sm dark:border-neutral-800 dark:bg-neutral-900">
+        <h2 className="text-base font-bold text-gray-800 dark:text-white">
           آرایشگر
         </h2>
         <Row
@@ -237,8 +237,8 @@ const ViewAppointment: React.FC = () => {
       </div>}
 
       {/* Business */}
-      <div className="space-y-3 rounded-2xl border border-gray-100 bg-white p-5 shadow-sm dark:border-gray-700 dark:bg-gray-800">
-        <h2 className="text-sm font-bold text-gray-800 dark:text-white">
+      <div className="space-y-3 rounded-2xl border border-neutral-200/80 bg-white p-5 shadow-sm dark:border-neutral-800 dark:bg-neutral-900">
+        <h2 className="text-base font-bold text-gray-800 dark:text-white">
           {business?.name || "سالن"}
         </h2>
         {business?.address && (
@@ -279,7 +279,7 @@ const ViewAppointment: React.FC = () => {
         <button
           type="button"
           onClick={downloadReceipt}
-          className="inline-flex items-center gap-2 rounded-xl bg-gray-100 px-4 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-200"
+          className="inline-flex items-center gap-2 rounded-xl bg-gray-100 px-4 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-200 dark:bg-neutral-800 dark:text-gray-200"
         >
           <LuDownload size={18} />
           دانلود رسید
@@ -314,7 +314,7 @@ const ViewAppointment: React.FC = () => {
             </div>
           ) : (
             <>
-              <div className="rounded-xl bg-gray-50 p-4 dark:bg-gray-700/50">
+              <div className="rounded-xl bg-gray-50 p-4 dark:bg-neutral-800/60">
                 <p className="text-sm text-gray-600 dark:text-gray-300">
                   مبلغ نوبت:{" "}
                   <span className="font-bold">

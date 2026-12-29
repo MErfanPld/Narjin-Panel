@@ -31,7 +31,7 @@ import {
   getEmployeeImage,
 } from "../../types/employees";
 import { useAuth } from "../../context/AuthContext";
-import { themeText } from "../../utils/themeClasses";
+import { themeText, themeBgSolid, themeBgSoft } from "../../utils/themeClasses";
 import EmptyState from "../../components/EmptyState/EmptyState";
 import SearchBar from "../../components/SearchBar/SearchBar";
 import { useDebouncedValue } from "../../hooks/useDebouncedValue";
@@ -297,7 +297,7 @@ const ManageEmployees: React.FC = () => {
   }
 
   return (
-    <section className="space-y-6 pb-10">
+    <section className="mx-auto max-w-3xl space-y-4 pb-24">
       {/* حذف */}
       <CustomModal
         isOpen={isDeleteOpen}
@@ -441,9 +441,9 @@ const ManageEmployees: React.FC = () => {
       </CustomModal>
 
       {/* Header */}
-      <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
+      <div className="rounded-3xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-900 sm:p-5 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <PageTitle title="آرایشگران" />
+          <p className="mb-1 text-[11px] font-medium tracking-wide text-gray-500 dark:text-gray-400">مدیریت تیم</p><PageTitle title="آرایشگران" /><p className="mt-1 text-xs leading-6 text-gray-500 dark:text-gray-400">همکاران، مهارت‌ها و مجوزهای نوبت‌دهی</p>
           <LimitBadge limitKey="max_employees" unit="آرایشگر" />
         </div>
         <div className="flex items-center gap-2">
@@ -462,8 +462,13 @@ const ManageEmployees: React.FC = () => {
         </div>
       </div>
 
+      <div className="grid grid-cols-3 gap-2 w-full">
+        <div className="min-w-0 rounded-2xl border border-gray-200 bg-white p-3 shadow-sm dark:border-gray-700 dark:bg-gray-900"><p className="text-xs font-medium text-gray-500 dark:text-gray-400">کل آرایشگران</p><p className="mt-2 text-xl font-extrabold tabular-nums text-gray-900 dark:text-white">{employees.length.toLocaleString("fa-IR")}</p></div>
+        <div className="min-w-0 rounded-2xl border border-gray-200 bg-white p-3 shadow-sm dark:border-gray-700 dark:bg-gray-900"><p className="text-xs font-medium text-gray-500 dark:text-gray-400">فعال</p><p className="mt-2 text-xl font-extrabold tabular-nums text-emerald-700 dark:text-emerald-300">{employees.filter(e=>getEmployeeIsActive(e.user)).length.toLocaleString("fa-IR")}</p></div>
+        <div className="min-w-0 rounded-2xl border border-gray-200 bg-white p-3 shadow-sm dark:border-gray-700 dark:bg-gray-900"><p className="text-xs font-medium text-gray-500 dark:text-gray-400">غیرفعال</p><p className="mt-2 text-xl font-extrabold tabular-nums text-amber-700 dark:text-amber-300">{employees.filter(e=>!getEmployeeIsActive(e.user)).length.toLocaleString("fa-IR")}</p></div>
+      </div>
       {/* Search + Filter */}
-      <div className="space-y-3">
+      <div className="rounded-2xl border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-900 space-y-3">
         <SearchBar
           value={searchQuery}
           onChange={setSearchQuery}
@@ -486,7 +491,7 @@ const ManageEmployees: React.FC = () => {
               onClick={() => setStatusFilter(f.key)}
               className={`shrink-0 rounded-full px-3.5 py-1.5 text-sm font-medium transition ${
                 statusFilter === f.key
-                  ? `bg-${themeColor}-500 text-white shadow`
+                  ? `${themeBgSolid[themeColor]} text-white shadow-sm`
                   : "border border-gray-200 bg-white text-gray-600 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-300"
               }`}
             >
@@ -496,6 +501,7 @@ const ManageEmployees: React.FC = () => {
         </div>
       </div>
 
+      <h2 className="text-sm font-bold text-gray-900 dark:text-white">فهرست اعضای تیم</h2>
       {/* List */}
       {!employees.length ? (
         <EmptyState
@@ -543,15 +549,15 @@ const ManageEmployees: React.FC = () => {
                 key={employee.id}
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="relative overflow-hidden rounded-2xl border border-gray-100 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800"
+                className="relative overflow-hidden rounded-2xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-900"
               >
                 <div
-                  className={`absolute inset-x-0 top-0 h-1 bg-linear-to-l from-${themeColor}-400 to-${themeColor}-600`}
+                  className={`absolute inset-y-4 right-0 w-1 rounded-l-full bg-linear-to-b from-${themeColor}-400 to-${themeColor}-600`}
                 />
 
                 <div className="flex items-start gap-3">
                   <div
-                    className={`flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-${themeColor}-50 ${themeText[themeColor as ThemeColorName]}`}
+                    className={`flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl ${themeBgSoft[themeColor]} ${themeText[themeColor as ThemeColorName]}`}
                   >
                     {imageSrc ? (
                       <img
@@ -580,7 +586,7 @@ const ManageEmployees: React.FC = () => {
                         </p>
                       </div>
                       <span
-                        className={`shrink-0 rounded-full px-2.5 py-0.5 textarea-xs font-semibold ${
+                        className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold ${
                           active
                             ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300"
                             : "bg-rose-50 text-rose-600 dark:bg-rose-900/30 dark:text-rose-300"
@@ -592,15 +598,15 @@ const ManageEmployees: React.FC = () => {
 
                     <div className="mt-3 flex flex-wrap items-center gap-2">
                       <span
-                        className={`rounded-full bg-${themeColor}-50 px-2.5 py-0.5 textarea-xs font-semibold text-${themeColor}-700`}
+                        className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${themeBgSoft[themeColor]} ${themeText[themeColor]}`}
                       >
                         {roleLabel}
                       </span>
-                      <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200">
+                      <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-800 dark:bg-emerald-900/20 dark:text-emerald-300">
                         {(employee.appointment_permissions?.length ?? 0) > 0 ? `${employee.appointment_permissions!.length.toLocaleString("fa-IR")} دسترسی اضافه` : "فقط نوبت‌های خودش"}
                       </span>
                       <span
-                        className="rounded-full bg-gray-50 px-2.5 py-0.5 textarea-xs text-gray-600 dark:bg-gray-700 dark:text-gray-300"
+                        className="rounded-full bg-gray-50 px-2.5 py-0.5 text-xs text-gray-600 dark:bg-gray-700 dark:text-gray-300"
                         dir="ltr"
                       >
                         {phoneLabel}
@@ -611,7 +617,7 @@ const ManageEmployees: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => openEdit(employee)}
-                        className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-${themeColor}-50 py-2 text-xs font-semibold text-${themeColor}-700`}
+                        className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-gray-200 bg-white py-2.5 text-xs dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 font-semibold text-${themeColor}-700`}
                       >
                         <FaPencil size={12} />
                         ویرایش
@@ -620,7 +626,7 @@ const ManageEmployees: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => handleRemoveEmployee(employee)}
-                          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-rose-50 py-2 text-xs font-semibold text-rose-600 dark:bg-rose-900/30"
+                          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-rose-50 py-2.5 text-xs font-semibold text-rose-600 dark:bg-rose-900/30"
                           disabled={removeEmployeeMutation.isPending}
                         >
                           <FaRegTrashAlt size={12} />

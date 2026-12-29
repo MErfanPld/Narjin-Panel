@@ -105,7 +105,7 @@ const SectionCard: React.FC<{
   const { themeColor } = useThemeColor();
 
   return (
-    <section className="relative overflow-hidden rounded-2xl border border-gray-100 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+    <section className="relative overflow-hidden rounded-2xl border border-neutral-200/80 bg-white p-4 shadow-sm dark:border-neutral-800 dark:bg-neutral-900">
       <span
         aria-hidden
         className={`absolute inset-y-0 right-0 w-1 ${themeBarFill[themeColor]}`}
@@ -142,7 +142,7 @@ const IconButton: React.FC<
     type="button"
     aria-label={label}
     {...rest}
-    className={`flex h-8 items-center gap-1.5 rounded-lg px-2 text-xs font-medium text-gray-600 outline-none transition hover:bg-gray-100 disabled:opacity-50 dark:text-gray-300 dark:hover:bg-gray-700 ${className}`}
+    className={`flex h-8 items-center gap-1.5 rounded-lg px-2 text-xs font-medium text-gray-600 outline-none transition hover:bg-gray-100 disabled:opacity-50 dark:text-gray-300 dark:hover:bg-neutral-800 ${className}`}
   >
     {children}
   </button>
@@ -168,7 +168,7 @@ const SalonCardItem: React.FC<{
   };
 
   return (
-    <div className="flex items-center justify-between gap-3 rounded-xl border border-gray-100 bg-gray-50/60 px-3 py-2.5 dark:border-gray-700 dark:bg-gray-900/40">
+    <div className="flex items-center justify-between gap-3 rounded-xl border border-neutral-200/80 bg-gray-50/60 px-3 py-2.5 dark:border-neutral-800 dark:bg-neutral-950/60">
       <div className="min-w-0">
         <p
           dir="ltr"
@@ -189,7 +189,7 @@ const SalonCardItem: React.FC<{
         className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg outline-none transition ${
           copied
             ? themeBgSoft[themeColor]
-            : "text-gray-400 hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-gray-700"
+            : "text-gray-400 hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-neutral-800"
         }`}
       >
         {copied ? (
@@ -211,10 +211,10 @@ const ThemedInput = React.forwardRef<HTMLInputElement, ThemedInputProps>(
   ({ error, suffix, className = "", ...rest }, ref) => {
     const { themeColor } = useThemeColor();
     const base =
-      "w-full rounded-xl border bg-white px-3 py-2.5 text-sm text-gray-900 outline-none transition placeholder:text-gray-400 dark:bg-gray-900 dark:text-white dark:placeholder:text-gray-500";
+      "w-full rounded-xl border bg-white px-3 py-2.5 text-sm text-gray-900 outline-none transition placeholder:text-gray-400 dark:bg-neutral-950 dark:text-white dark:placeholder:text-gray-500";
     const state = error
       ? "border-red-400 ring-2 ring-red-200 dark:ring-red-900/40"
-      : `border-gray-200 dark:border-gray-600 focus:border-2 focus:ring-2 ${themeBorder[themeColor]} ${themeRing[themeColor]}`;
+      : `border-neutral-200 dark:border-neutral-700 focus:border-2 focus:ring-2 ${themeBorder[themeColor]} ${themeRing[themeColor]}`;
 
     return (
       <div className="relative">
@@ -423,9 +423,9 @@ const SubmitManualPayment: React.FC = () => {
   const isBusy = createMut.isPending || isSubmitting;
 
   return (
-    <div className="mx-auto max-w-lg space-y-5 pb-32 pt-4">
-      <header>
-        <PageTitle title="پرداخت کارت‌به‌کارت" />
+    <div className="mx-auto max-w-2xl space-y-5 pb-32 pt-2">
+      <header className="rounded-[1.4rem] border border-neutral-200 bg-white p-5 shadow-sm dark:border-neutral-800 dark:bg-neutral-900">
+        <p className="mb-1 text-xs font-semibold text-emerald-700 dark:text-emerald-300">مدیریت پرداخت · ثبت رسید</p><PageTitle title="پرداخت کارت‌به‌کارت" />
         <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
           مبلغ را به یکی از کارت‌های زیر واریز کنید، سپس فیش را بارگذاری کنید.
         </p>
@@ -485,7 +485,7 @@ const SubmitManualPayment: React.FC = () => {
             </button>
           </div>
         ) : visibleCards.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-gray-300 py-8 text-center text-sm text-gray-500 dark:border-gray-600">
+          <div className="rounded-xl border border-dashed border-gray-300 py-8 text-center text-sm text-gray-500 dark:border-neutral-700">
             <p>کارتی برای این سالن یافت نشد.</p>
             <p className="mt-1 text-xs text-gray-400">
               با پشتیبانی سالن تماس بگیرید.
@@ -495,7 +495,7 @@ const SubmitManualPayment: React.FC = () => {
           <div className="space-y-4">
             {visibleCards.map((card) => (
               <div key={card.id} className="space-y-2">
-                <label className="flex items-center justify-between rounded-xl border p-3 text-sm">
+                <label className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-neutral-200 p-3 text-sm dark:border-neutral-700">
                   <span>انتخاب این شماره برای واریز</span>
                   <input type="radio" name="destination" checked={selectedCard?.id === card.id}
                     onChange={() => setSelectedCardId(card.id)} />
@@ -518,7 +518,7 @@ const SubmitManualPayment: React.FC = () => {
         )}
       </SectionCard>
 
-      {booking && <section className="space-y-2 rounded-xl border p-4">
+      {booking && <section className="space-y-2 rounded-2xl border border-neutral-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900">
         <p>{booking.service.name} · {booking.employee_name}</p><p>{schedule(booking)}</p>
         <p>مبلغ کل {Number(booking.total_amount).toLocaleString("fa-IR")} تومان</p>
         <p>پرداخت شده {Number(booking.paid_amount).toLocaleString("fa-IR")} تومان</p>
@@ -595,11 +595,11 @@ const SubmitManualPayment: React.FC = () => {
           />
 
           {preview ? (
-            <div className="relative overflow-hidden rounded-xl border border-gray-200 dark:border-gray-700">
+            <div className="relative overflow-hidden rounded-xl border border-neutral-200 dark:border-neutral-800">
               <img
                 src={preview}
                 alt="پیش‌نمایش فیش"
-                className="max-h-64 w-full bg-gray-50 object-contain dark:bg-gray-900"
+                className="max-h-64 w-full bg-gray-50 object-contain dark:bg-neutral-950"
               />
               <button
                 type="button"
@@ -610,7 +610,7 @@ const SubmitManualPayment: React.FC = () => {
                 <FaTimes size={12} />
               </button>
               {file && (
-                <div className="flex items-center gap-2 border-t border-gray-100 bg-white px-3 py-2 text-xs text-gray-500 dark:border-gray-700 dark:bg-gray-800">
+                <div className="flex items-center gap-2 border-t border-neutral-200/80 bg-white px-3 py-2 text-xs text-gray-500 dark:border-neutral-800 dark:bg-neutral-900">
                   <FaImage size={12} />
                   <span className="truncate">{file.name}</span>
                   <span className="ml-auto shrink-0 text-gray-400">
@@ -636,10 +636,10 @@ const SubmitManualPayment: React.FC = () => {
                   fileRef.current?.click();
                 }
               }}
-              className={`flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed py-8 text-sm outline-none transition ${
+              className={`flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed py-10 text-sm outline-none transition ${
                 isDragging
                   ? `${themeBorder[themeColor]} ${themeBgSoft[themeColor]} ${themeText[themeColor]}`
-                  : "border-gray-300 text-gray-500 hover:border-gray-400 hover:bg-gray-50 dark:border-gray-600 dark:hover:bg-gray-900/40"
+                  : "border-gray-300 text-gray-500 hover:border-gray-400 hover:bg-gray-50 dark:border-neutral-700 dark:hover:bg-gray-900/40"
               }`}
             >
               <FaUpload size={22} className={isDragging ? "" : "opacity-60"} />
@@ -652,7 +652,7 @@ const SubmitManualPayment: React.FC = () => {
         </SectionCard>
 
         <div className="sticky bottom-4 z-10">
-          <div className="rounded-2xl border border-gray-100 bg-white/90 p-3 shadow-lg backdrop-blur dark:border-gray-700 dark:bg-gray-800/90">
+          <div className="rounded-2xl border border-neutral-200/80 bg-white/90 p-3 shadow-lg backdrop-blur dark:border-neutral-800 dark:bg-neutral-900/95">
             <ThemedButton type="submit" disabled={submitted || !selectedCard} loading={isBusy}>
               {createMut.isPending ? (
                 "در حال ارسال..."

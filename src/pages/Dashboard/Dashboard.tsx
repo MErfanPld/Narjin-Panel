@@ -5,18 +5,18 @@ import { motion } from "framer-motion";
 import {
   LuNotebookText,
   LuUsers,
-  LuCalendarDays,
-  LuWallet,
   LuCircleAlert,
 } from "react-icons/lu";
 import {
-  MdOutlineBookmarkAdded,
-  MdOutlineBookmarkRemove,
   MdOutlineEventAvailable,
   MdPeopleOutline,
   MdWarningAmber,
 } from "react-icons/md";
 import { GrLineChart } from "react-icons/gr";
+import { FiArrowUpRight, FiCalendar, FiClock, FiLock, FiScissors, FiUsers, FiCreditCard } from "react-icons/fi";
+import { useFeatures } from "../../hooks/subscription/useFeature";
+import { getFeatureKeyForPath } from "../../constants/featureRoutes";
+import { toPersianDigits } from "../../utils/jalali";
 import { HiArrowLeft } from "react-icons/hi";
 
 import { useGetDashboardToday } from "../../hooks/dashboard/useGetDashboardToday";
@@ -39,7 +39,6 @@ import {
   themeBgSoft,
   themeBgSolid,
   themeBarFill,
-  themeBorder,
 } from "../../utils/themeClasses";
 import { SalonQrCard } from "../../components/SalonQrCard/SalonQrCard";
 
@@ -48,7 +47,7 @@ import { SalonQrCard } from "../../components/SalonQrCard/SalonQrCard";
 /* -------------------------------------------------------------------------- */
 
 const cardBase =
-  "rounded-2xl border border-gray-100 bg-white shadow-sm transition-shadow hover:shadow-md dark:border-gray-700 dark:bg-gray-800";
+  "rounded-2xl border border-gray-100 bg-white shadow-sm transition-shadow hover:shadow-md dark:border-neutral-700 dark:bg-[#181818]";
 
 const interactive =
   "transition hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 active:scale-[0.99] motion-reduce:transform-none";
@@ -152,7 +151,7 @@ const EmptyState: React.FC<{
   title: string;
   action?: React.ReactNode;
 }> = ({ icon, title, action }) => (
-  <div className="col-span-full rounded-2xl border border-dashed border-gray-200 bg-white py-8 text-center dark:border-gray-600 dark:bg-gray-800">
+  <div className="col-span-full rounded-2xl border border-dashed border-gray-200 bg-white py-8 text-center dark:border-neutral-700 dark:bg-[#181818]">
     {icon}
     <p className="mt-2 text-sm text-gray-500">{title}</p>
     {action}
@@ -167,331 +166,83 @@ const AdminDashboardView: React.FC<{
   data: AdminDashboardResponse;
   themeColor: ThemeColorName;
 }> = ({ data, themeColor }) => {
-  const { data: employees, isPending: employeesLoading } = useGetEmployees();
+  const { data: employees, isPending: employeesLoading, isError: employeesError } = useGetEmployees();
   const { data: business } = useBusinessMe();
+  const { hasFeature, isLocked, panelOk } = useFeatures();
   const employeeList = employees ?? [];
   const tc = themeColor;
-
-  const income = useMemo(
-    () => data.income ?? { today: 0, week: 0, month: 0 },
-    [data.income],
-  );
-
-  const incomeBars = useMemo(() => {
-    const { today = 0, week = 0, month = 0 } = income;
-    const max = Math.max(today, week, month, 1);
-    return [
-      { label: "امروز", value: today, height: (today / max) * 100 },
-      { label: "هفته", value: week, height: (week / max) * 100 },
-      { label: "ماه", value: month, height: (month / max) * 100 },
-    ];
+  // API exposes overlapping 1-, 7- and 30-day totals, not a daily history.
+  // Show those real values as a comparison; do not invent a daily trend.
+  const income = data.income;
+  const bars = useMemo(() => {
+    if (!income) return [];
+    const amounts = [
+      { label: "امروز", value: Number(income.today) },
+      { label: "۷ روز اخیر", value: Number(income.week) },
+      { label: "۳۰ روز اخیر", value: Number(income.month) },
+    ].filter(item => Number.isFinite(item.value));
+    const max = Math.max(1, ...amounts.map(item => item.value));
+    return amounts.map(item => ({ ...item, percent: Math.max(0, item.value / max * 100) }));
   }, [income]);
-
-  const hasAnyIncome =
-    (income.today ?? 0) > 0 ||
-    (income.week ?? 0) > 0 ||
-    (income.month ?? 0) > 0;
-
-  const pendingCount =
-    data.appointments?.filter((a) => a.status === "pending").length ?? 0;
-
-  return (
-    <>
-      <SalonQrCard
-        code={business?.random_code}
-        name={business?.name}
-        themeColor={tc}
-      />
-      <div className="col-span-full">
-        <Card className="flex h-64 flex-col justify-end p-4 sm:h-72">
-          <div className="mb-2 flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <GrLineChart className={themeText[tc]} size={18} />
-              <span className="text-sm font-semibold text-gray-800 dark:text-gray-100">
-                نمودار درآمد
-              </span>
-            </div>
-            {!hasAnyIncome && (
-              <span className="textarea-xs text-gray-400">
-                هنوز درآمدی ثبت نشده
-              </span>
-            )}
-          </div>
-
-          <div
-            className={`flex h-full w-full flex-row items-end justify-evenly border-b-2 pb-3 ${themeBorder[tc]}`}
-            role="img"
-            aria-label="نمودار درآمد امروز، هفته و ماه"
-          >
-            {incomeBars.map((bar, i) => (
-              <div
-                key={bar.label}
-                className="flex h-full w-1/5 flex-col items-center justify-end"
-                aria-label={`${bar.label}: ${formatMoney(bar.value)}`}
-              >
-                <motion.div
-                  initial={{ height: 0 }}
-                  animate={{ height: `${Math.max(bar.height, 2)}%` }}
-                  transition={{
-                    duration: 0.7,
-                    delay: i * 0.12,
-                    ease: "easeOut",
-                  }}
-                  className={`min-h-1 w-7 rounded-t-2xl ${themeBarFill[tc]}`}
-                />
-                <span className="mt-2 text-xs font-medium text-gray-700 dark:text-gray-200">
-                  {bar.label}
-                </span>
-                <span className="truncate text-[10px] tabular-nums text-gray-400">
-                  {formatMoney(bar.value)}
-                </span>
-              </div>
-            ))}
-          </div>
-        </Card>
+  const pendingCount = data.appointments?.filter(a => a.status === "pending").length ?? 0;
+  const todayLabel = new Intl.DateTimeFormat("fa-IR", {timeZone:"Asia/Tehran", weekday:"long", day:"numeric", month:"long"}).format(new Date());
+  const digits = (value: number | string) => toPersianDigits(String(value));
+  const links = [
+    {to:"/manage-appointments", label:"نوبت‌ها", icon:FiCalendar, tone:"bg-emerald-100 text-emerald-800 dark:bg-neutral-800 dark:text-emerald-300"},
+    {to:"/available-times", label:"زمان آزاد", icon:FiClock, tone:"bg-sky-100 text-sky-800 dark:bg-neutral-800 dark:text-sky-300"},
+    {to:"/manage-services", label:"خدمات", icon:FiScissors, tone:"bg-violet-100 text-violet-800 dark:bg-neutral-800 dark:text-violet-300"},
+    {to:"/manual-payments", label:"مالی", icon:FiCreditCard, tone:"bg-amber-100 text-amber-800 dark:bg-neutral-800 dark:text-amber-300"},
+    {to:"/manage-employees", label:"آرایشگران", icon:FiUsers, tone:"bg-emerald-100 text-emerald-800 dark:bg-neutral-800 dark:text-emerald-300"},
+  ];
+  return <>
+    <header className="col-span-full flex min-w-0 items-center justify-between gap-3 px-1 pt-1">
+      <div className="min-w-0"><p className="text-xs font-medium text-neutral-500 dark:text-neutral-400">{todayLabel}</p><h1 className="mt-1 text-[1.35rem] font-extrabold leading-9 text-[#173c34] dark:text-white">روز بخیر، مدیر سالن</h1>{business?.name&&<p className="truncate text-xs text-neutral-500 dark:text-neutral-400">{business.name}</p>}</div>
+      {business?.is_active===true&&<span className="shrink-0 rounded-full border border-emerald-200 bg-white px-2.5 py-1.5 text-[10px] font-semibold text-emerald-800 dark:border-neutral-700 dark:bg-neutral-900 dark:text-emerald-300">● سالن فعال</span>}
+    </header>
+    <section aria-label="درآمد کلی سالن" className="col-span-full space-y-2.5 overflow-hidden rounded-[1.4rem] border border-[#175746] bg-gradient-to-br from-[#082d27] via-[#114b3e] to-[#176151] p-4 text-white shadow-[0_8px_24px_rgba(16,79,64,.13)] dark:border-neutral-700 dark:from-[#171717] dark:via-[#161616] dark:to-[#101010] dark:shadow-none">
+      <div className="flex items-start justify-between gap-2"><p className="text-sm font-medium text-emerald-100 dark:text-neutral-300">درآمد ۷ روز اخیر</p><span className="rounded-full border border-white/20 bg-white/10 px-2.5 py-1 text-[10px] text-white">۷ روز اخیر</span></div>
+      {income && Number.isFinite(Number(income.week))?<h2 className="nr-income-number break-words font-extrabold tabular-nums">{Number(income.week).toLocaleString("fa-IR")} <span className="text-xs font-normal text-emerald-100 dark:text-neutral-300">تومان</span></h2>:<p className="text-sm text-white/80">اطلاعات درآمد در دسترس نیست.</p>}
+      <div className="grid grid-cols-2 gap-2">
+        {([{label:"امروز",value:income?.today},{label:"۳۰ روز اخیر",value:income?.month}]).map(item=><div key={item.label} className="min-w-0 rounded-xl border border-white/15 bg-white/[.07] px-3 py-2"><p className="text-[11px] text-emerald-100 dark:text-neutral-300">{item.label}</p><strong className="mt-1 block break-words text-sm tabular-nums">{item.value!==undefined ? formatMoney(item.value) : "—"}</strong></div>)}
       </div>
-
-      <Card className="relative col-span-full grid grid-cols-12 gap-2 overflow-hidden p-4">
-        <div className="absolute left-3 top-3 opacity-40">
-          <LuCircleAlert size={22} className={themeText[tc]} />
-        </div>
-        <span className="col-span-full text-base font-bold text-gray-800 dark:text-gray-100">
-          درآمد
-        </span>
-        {(
-          [
-            ["ماه", income.month],
-            ["هفته", income.week],
-            ["امروز", income.today],
-          ] as const
-        ).map(([label, value]) => (
-          <div key={label} className="col-span-4 min-w-0">
-            <p className="text-xs text-gray-400">{label}</p>
-            <p className="truncate text-sm font-semibold tabular-nums text-gray-700 dark:text-gray-200">
-              {formatMoney(value ?? 0)}
-            </p>
-          </div>
-        ))}
-        <p className="col-span-full mt-1 textarea-xs leading-5 text-gray-400">
-          مبالغ بر اساس داده‌های داشبورد سالن شماست. پرداخت آنلاین و کیف پول
-          فعال نیست.
-        </p>
-      </Card>
-
-      <StatCard
-        className="col-span-4 sm:col-span-3"
-        icon={<LuNotebookText size={22} className={themeText[tc]} />}
-        label={
-          <>
-            {data.total_appointments}{" "}
-            <span className="text-sm font-normal text-gray-500">رزرو</span>
-          </>
-        }
-      />
-      <StatCard
-        className="col-span-4 sm:col-span-5"
-        icon={
-          data.today_appointments > 0 ? (
-            <MdOutlineBookmarkAdded size={22} className={themeText[tc]} />
-          ) : (
-            <MdOutlineBookmarkRemove size={22} className={themeText[tc]} />
-          )
-        }
-        label={
-          <>
-            امروز{" "}
-            <span className="text-sm font-normal text-gray-500">
-              {data.today_appointments} رزرو
-            </span>
-          </>
-        }
-      />
-      <StatCard
-        className="col-span-4"
-        icon={<MdPeopleOutline size={22} className={themeText[tc]} />}
-        label={
-          <>
-            {employeeList.length}{" "}
-            <span className="text-sm font-normal text-gray-500">آرایشگر</span>
-          </>
-        }
-      />
-
-      {pendingCount > 0 && (
-        <Link
-          to="/manage-appointments"
-          className={`col-span-full flex items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-800 hover:opacity-95 dark:border-amber-800 dark:bg-amber-900/30 dark:text-amber-200 ${interactive} ${focusRing}`}
-        >
-          <span className="truncate">
-            {pendingCount} نوبت در انتظار تأیید شماست
-          </span>
-          <HiArrowLeft size={16} className="shrink-0" />
-        </Link>
-      )}
-
-      <Card className="relative col-span-full grid grid-cols-12 gap-2 overflow-hidden p-4">
-        <div className="absolute left-3 top-3 opacity-40">
-          <LuWallet size={22} className={themeText[tc]} />
-        </div>
-        <span className="col-span-full text-base font-bold text-gray-800 dark:text-gray-100">
-          درآمد
-        </span>
-        {(
-          [
-            ["ماه", data.income?.month],
-            ["هفته", data.income?.week],
-            ["امروز", data.income?.today],
-          ] as const
-        ).map(([label, value]) => (
-          <div key={label} className="col-span-4 min-w-0">
-            <p className="text-xs text-gray-400">{label}</p>
-            <p className="truncate text-sm font-semibold tabular-nums text-gray-700 dark:text-gray-200">
-              {formatMoney(value ?? 0)}
-            </p>
-          </div>
-        ))}
-      </Card>
-
-      <SectionTitle
-        action={
-          <Link
-            to="/manage-appointments"
-            className={`shrink-0 text-sm font-semibold hover:opacity-70 ${themeText[tc]} ${focusRing}`}
-          >
-            همه رزروها
-          </Link>
-        }
-      >
-        رزروهای اخیر
-      </SectionTitle>
-
-      {!data.total_appointments && (
-        <EmptyState title="هنوز رزروی ثبت نشده است." />
-      )}
-
-      {data.appointments?.slice(0, 8).map((a) => (
-        <Link
-          key={a.id}
-          to="/manage-appointments"
-          className={`col-span-full p-4 ${cardBase} ${interactive} ${focusRing}`}
-        >
-          <div className="flex items-center justify-between gap-2">
-            <h4 className="truncate text-sm font-semibold text-gray-800 dark:text-gray-100">
-              {a.service?.name ?? "سرویس"}
-            </h4>
-            <StatusChip status={a.status} label={a.get_status || a.status} />
-          </div>
-          {a.employee_name && (
-            <p className="mt-1 truncate text-xs text-gray-500 dark:text-gray-400">
-              {a.employee_name}
-            </p>
-          )}
-        </Link>
-      ))}
-
-      <SectionTitle
-        action={
-          <Link
-            to="/manage-employees"
-            className={`inline-flex shrink-0 items-center gap-1 text-sm font-semibold hover:opacity-70 ${themeText[tc]} ${focusRing}`}
-          >
-            مدیریت <HiArrowLeft size={14} />
-          </Link>
-        }
-      >
-        آرایشگران سالن
-      </SectionTitle>
-
-      {employeesLoading && (
-        <div className="col-span-full space-y-2">
-          {[0, 1].map((i) => (
-            <div
-              key={i}
-              className={`animate-pulse p-4 sm:col-span-6 ${cardBase}`}
-              aria-busy="true"
-            >
-              <div className="h-4 w-32 rounded bg-gray-200 dark:bg-gray-700" />
-              <div className="mt-2 h-3 w-24 rounded bg-gray-100 dark:bg-gray-700/60" />
-            </div>
-          ))}
-        </div>
-      )}
-
-      {!employeesLoading && employeeList.length === 0 && (
-        <EmptyState
-          icon={<LuUsers className="mx-auto text-gray-300" size={36} />}
-          title="هنوز آرایشگری اضافه نشده"
-          action={
-            <Link
-              to="/manage-employees"
-              className={`mt-3 inline-block text-sm font-semibold hover:opacity-70 ${themeText[tc]} ${focusRing}`}
-            >
-              افزودن آرایشگر
-            </Link>
-          }
-        />
-      )}
-
-      {employeeList.slice(0, 6).map((emp) => (
-        <div
-          key={emp.id}
-          className={`col-span-full flex items-center justify-between gap-3 p-4 sm:col-span-6 ${cardBase}`}
-        >
-          <div className="min-w-0">
-            <h4 className="truncate text-sm font-semibold text-gray-800 dark:text-gray-100">
-              {getEmployeeDisplayName(emp.user)}
-            </h4>
-            <p className="mt-0.5 truncate text-xs text-gray-500">
-              {emp.skill?.trim() || "بدون مهارت"}
-            </p>
-            <p className="mt-0.5 truncate text-xs text-gray-400" dir="ltr">
-              {getEmployeePhone(emp.user)}
-            </p>
-          </div>
-          <Link
-            to="/manage-employees"
-            className={`shrink-0 text-xs font-semibold hover:opacity-70 ${themeText[tc]} ${focusRing}`}
-          >
-            جزئیات
-          </Link>
-        </div>
-      ))}
-
-      <div className="col-span-full mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
-        {[
-          {
-            to: "/manage-services",
-            label: "خدمات",
-            icon: <LuNotebookText size={16} />,
-          },
-          {
-            to: "/manage-employees",
-            label: "آرایشگران",
-            icon: <LuUsers size={16} />,
-          },
-          {
-            to: "/available-times",
-            label: "زمان‌ها",
-            icon: <LuCalendarDays size={16} />,
-          },
-          {
-            to: "/manage-appointments",
-            label: "رزروها",
-            icon: <MdOutlineEventAvailable size={16} />,
-          },
-        ].map((item) => (
-          <Link
-            key={item.to}
-            to={item.to}
-            className={`flex items-center justify-center gap-1.5 rounded-xl py-3 text-center text-sm font-semibold text-white hover:opacity-90 ${themeBgSolid[tc]} ${interactive} ${focusRing}`}
-          >
-            {item.icon}
-            {item.label}
-          </Link>
-        ))}
+      <Link to="/manual-payments" className="inline-flex min-h-7 items-center gap-1 text-xs font-medium text-emerald-100 dark:text-emerald-300">مدیریت پرداخت‌ها <FiArrowUpRight/></Link>
+      <p className="text-[10px] leading-4 text-white/75">بر اساس مبالغ تأییدشدهٔ داشبورد. کیف پول و پرداخت آنلاین فعال نیست.</p>
+    </section>
+    <SectionTitle>عملیات سریع</SectionTitle>
+    <div className="col-span-full grid grid-cols-4 gap-2">
+      {links.slice(0,4).map(({to,label,icon:Icon,tone})=>{const key=getFeatureKeyForPath(to);const locked=!!key&&(!panelOk||!hasFeature(key)||isLocked(key));return <Link key={to} to={locked?"/plans":to} state={locked?{from:to,reason:"feature_locked"}:undefined} aria-label={label+(locked?"، نیاز به ارتقای پلن":"")} className={cardBase+" relative flex min-h-20 min-w-0 flex-col items-center justify-center gap-2 p-2 text-center text-[11px] font-semibold "+focusRing}><span className={"grid size-9 place-items-center rounded-xl "+tone}><Icon size={19}/></span><span>{label}</span>{locked&&<FiLock className="absolute left-1.5 top-1.5 text-amber-700 dark:text-amber-300" size={11}/>}</Link>;})}
+    </div>
+    <div className="col-span-full grid grid-cols-3 gap-2">
+      {[
+        {label:"نوبت امروز", value:digits(data.today_appointments), Icon:FiCalendar, tone:"text-emerald-800 bg-emerald-100 dark:text-emerald-300 dark:bg-neutral-800"},
+        {label:"منتظر (اخیر)", value:digits(pendingCount), Icon:FiClock, tone:"text-amber-800 bg-amber-100 dark:text-amber-300 dark:bg-neutral-800"},
+        {label:"آرایشگر", value:employeesLoading?"…":employeesError?"—":digits(employeeList.length), Icon:FiUsers, tone:"text-violet-800 bg-violet-100 dark:text-violet-300 dark:bg-neutral-800"},
+      ].map(({label,value,Icon,tone})=><div key={label} className={cardBase+" min-w-0 p-3"}><span className={"grid size-9 place-items-center rounded-xl "+tone}><Icon size={18}/></span><strong className="mt-2 block break-words text-xl font-extrabold text-[#173c34] dark:text-white">{value}</strong><p className="mt-1 text-[10px] leading-5 text-neutral-500 dark:text-neutral-400">{label}</p></div>)}
+    </div>
+    {pendingCount>0&&<Link to="/manage-appointments" className="col-span-full flex min-h-14 items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-3 text-xs font-semibold text-amber-900 dark:border-neutral-700 dark:bg-neutral-900 dark:text-amber-300"><span>{digits(pendingCount)} نوبت در فهرست اخیر نیاز به بررسی دارد.</span><HiArrowLeft className="shrink-0" size={16}/></Link>}
+    <SectionTitle action={<Link to="/manage-appointments" className={themeText[tc]+" text-xs font-semibold"}>همه رزروها</Link>}>رزروهای اخیر</SectionTitle>
+    {!data.appointments?.length&&<EmptyState title="هنوز رزروی ثبت نشده است."/>}
+    {data.appointments?.slice(0,8).map(a=><Link key={a.id} to="/manage-appointments" className={cardBase+" col-span-full flex min-w-0 items-center gap-3 p-3 "+focusRing}>
+      <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-emerald-100 text-emerald-800 dark:bg-neutral-800 dark:text-emerald-300"><FiCalendar size={20}/></span>
+      <div className="min-w-0 flex-1"><h4 className="break-words text-sm font-bold">{a.service?.name||"سرویس"}</h4>{a.employee_name&&<p className="mt-1 truncate text-xs text-neutral-500 dark:text-neutral-400">{a.employee_name}</p>}<p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">{schedule(a)}</p></div>
+      <StatusChip status={a.status} label={a.get_status||a.status}/>
+    </Link>)}
+    <SectionTitle>نمودار درآمد</SectionTitle>
+    <Card className="col-span-full p-4">
+      <div className="flex items-center justify-between gap-2"><div className="flex items-center gap-2 font-semibold"><GrLineChart className={themeText[tc]}/> مقایسهٔ بازه‌ها</div>{bars.every(bar=>bar.value===0)&&<span className="text-[11px] text-neutral-500 dark:text-neutral-400">هنوز درآمدی ثبت نشده</span>}</div>
+      <div className="mt-4 space-y-4" role="img" aria-label="مقایسه درآمد واقعی امروز، هفت روز و سی روز اخیر">
+        {bars.map(bar=><div key={bar.label}><div className="mb-1.5 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-xs"><span className="font-medium text-neutral-600 dark:text-neutral-300">{bar.label}</span><strong className="tabular-nums">{formatMoney(bar.value)}</strong></div><div className="h-2.5 w-full overflow-hidden rounded-full bg-neutral-100 dark:bg-neutral-800"><div className="h-full rounded-full bg-gradient-to-l from-[#0a5946] to-[#76bf9c] dark:from-emerald-700 dark:to-emerald-300" style={{width:bar.percent+"%"}}/></div></div>)}
       </div>
-    </>
-  );
+      <p className="mt-3 text-[10px] leading-5 text-neutral-500 dark:text-neutral-400">این بازه‌ها همپوشانی دارند؛ نمودار روند روزانه نیست.</p>
+    </Card>
+    <div className="col-span-full grid grid-cols-2 gap-2"><Card className="p-3"><p className="text-xs text-neutral-500 dark:text-neutral-400">همه رزروها</p><strong className="mt-1 block text-xl font-extrabold">{digits(data.total_appointments)}</strong></Card><Card className="p-3"><p className="text-xs text-neutral-500 dark:text-neutral-400">مشتریان فعال</p><strong className="mt-1 block text-xl font-extrabold">{digits(data.active_users)}</strong></Card></div>
+    <SalonQrCard code={business?.random_code} name={business?.name} themeColor={tc}/>
+    <SectionTitle action={<Link to="/manage-employees" className={themeText[tc]+" flex items-center gap-1 text-xs font-semibold"}>مدیریت <HiArrowLeft/></Link>}>آرایشگران سالن</SectionTitle>
+    {employeesLoading&&<p role="status" className="col-span-full p-4 text-center text-sm text-neutral-500">در حال دریافت فهرست آرایشگران…</p>}
+    {employeesError&&<p role="alert" className="col-span-full p-4 text-center text-sm text-rose-700 dark:text-rose-300">بارگذاری آرایشگران ناموفق بود.</p>}
+    {!employeesLoading&&!employeesError&&!employeeList.length&&<EmptyState icon={<LuUsers size={30} className="mx-auto text-neutral-400"/>} title="هنوز آرایشگری اضافه نشده" action={<Link to="/manage-employees" className={themeText[tc]+" mt-3 inline-block text-sm font-semibold"}>افزودن آرایشگر</Link>}/>}
+    {employeeList.slice(0,6).map(emp=><Card key={emp.id} className="col-span-full flex min-w-0 items-center gap-3 p-3"><span className="grid size-10 shrink-0 place-items-center rounded-xl bg-violet-100 text-violet-800 dark:bg-neutral-800 dark:text-violet-300"><MdPeopleOutline size={22}/></span><div className="min-w-0 flex-1"><h4 className="truncate text-sm font-bold">{getEmployeeDisplayName(emp.user)}</h4><p className="mt-1 truncate text-xs text-neutral-500 dark:text-neutral-400">{emp.skill?.trim()||"بدون مهارت"}</p><p className="mt-1 truncate text-xs text-neutral-500 dark:text-neutral-400" dir="ltr">{getEmployeePhone(emp.user)}</p></div><Link to="/manage-employees" className={themeText[tc]+" shrink-0 text-xs font-semibold"}>جزئیات</Link></Card>)}
+  </>;
 };
 
 /* -------------------------------------------------------------------------- */
@@ -521,7 +272,7 @@ const UserDashboardView: React.FC<{
               یک یا چند رزرو هنوز پرداخت نشده است.
             </p>
             <Link
-              to="/manual-payments"
+              to="/submit-manual-payment"
               className={`mt-2 inline-flex items-center gap-1 text-sm font-medium text-amber-800 underline hover:opacity-80 dark:text-amber-200 ${focusRing}`}
             >
               مدیریت فیش‌ها <HiArrowLeft size={14} />
@@ -757,9 +508,7 @@ const Dashboard: React.FC = () => {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.35 }}
       >
-        <h3 className="col-span-full mt-2 truncate text-xl font-bold text-gray-900 dark:text-white">
-          {isOwnerClient ? "گزارشات کسب‌وکار" : "داشبورد من"}
-        </h3>
+        {!showAdminFull&&<h3 className="col-span-full mt-2 truncate text-xl font-bold text-gray-900 dark:text-white">{isOwnerClient ? "گزارشات کسب‌وکار" : "داشبورد من"}</h3>}
 
         {showAdminFull && (
           <AdminDashboardView

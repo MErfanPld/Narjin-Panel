@@ -7,6 +7,31 @@
 /*  THEME — all custom tokens go here (v4 CSS-first)             */
 /* ============================================================ */
 @theme {
+
+  /* Neutral surfaces in both palettes. Dark is graphite/black, not navy or green. */
+  --color-gray-50: #f7f7f5;
+  --color-gray-100: #f0f0ee;
+  --color-gray-200: #e3e3df;
+  --color-gray-300: #d3d4d0;
+  --color-gray-400: #9c9e9a;
+  --color-gray-500: #676a66;
+  --color-gray-600: #535652;
+  --color-gray-700: #373937;
+  --color-gray-800: #222222;
+  --color-gray-900: #161616;
+  --color-gray-950: #090909;
+  --color-slate-50: #f7f7f5;
+  --color-slate-100: #f0f0ee;
+  --color-slate-200: #e3e3df;
+  --color-slate-300: #d3d4d0;
+  --color-slate-400: #9c9e9a;
+  --color-slate-500: #676a66;
+  --color-slate-600: #535652;
+  --color-slate-700: #373937;
+  --color-slate-800: #222222;
+  --color-slate-900: #161616;
+  --color-slate-950: #090909;
+
   /* -------- primary-green palette -------- */
   --color-primary-green-50: #e6f4f0;
   --color-primary-green-100: #d1f0e8;
@@ -73,6 +98,23 @@
 /* ============================================================ */
 :root {
   --theme-color: #19705d;
+  --app-canvas: #f5f4f0;
+  --app-card: #ffffff;
+  --app-border: #e5e6e1;
+  --app-ink: #1c2723;
+  --app-muted: #65756e;
+  --app-shadow: 0 4px 18px rgba(28, 50, 37, .055);
+  color-scheme: light;
+}
+
+.dark {
+  --app-canvas: #0c0c0c;
+  --app-card: #181818;
+  --app-border: #333333;
+  --app-ink: #f4f4f4;
+  --app-muted: #adadad;
+  --app-shadow: 0 4px 20px rgba(0,0,0,.24);
+  color-scheme: dark;
 }
 
 /* ============================================================ */
@@ -102,11 +144,11 @@
   }
 
   .primary-input {
-    outline: 2px solid #d1d5db;
-    background-color: #ffffff;
-    padding: 0.5rem 1rem;
+    outline: 1px solid var(--app-border);
+    background-color: var(--app-card);
+    padding: 0.75rem 1rem;
     border-radius: 0.75rem;
-    color: #1f2937;
+    color: var(--app-ink);
     font-weight: 500;
     height: 3rem;
     width: 100%;
@@ -116,11 +158,11 @@
   }
 
   .primary-input-green {
-    outline: 2px solid #d1d5db;
-    background-color: #ffffff;
-    padding: 0.5rem 1rem;
+    outline: 1px solid var(--app-border);
+    background-color: var(--app-card);
+    padding: 0.75rem 1rem;
     border-radius: 0.75rem;
-    color: #1f2937;
+    color: var(--app-ink);
     font-weight: 500;
     height: 3rem;
     width: 100%;
@@ -131,9 +173,9 @@
 
   :where(.dark) .primary-input,
   :where(.dark) .primary-input-green {
-    background-color: #374151;
-    color: #f3f4f6;
-    outline-color: #6b7280;
+    background-color: #202020;
+    color: #f3f3f3;
+    outline-color: #3a3a3a;
   }
   :where(.dark) .primary-input:focus {
     outline-color: var(--theme-color);
@@ -149,22 +191,24 @@
 @font-face {
   font-family: "mainFont";
   src: url("/fonts/IranSansX(Pro)/Farsi numerals/IRANSansXFaNum-Regular.ttf");
+  font-weight: 400;
+  font-display: swap;
 }
 
 body,
 html {
   font-family: var(--font-main) !important;
-  background-color: #f1f5f9; /* slate-100 */
+  background-color: var(--app-canvas);
+  color: var(--app-ink);
   height: 100%;
   margin: 0;
   padding: 0;
   overflow: hidden;
 }
 
-.dark body,
-.dark html {
-  background-color: #111827; /* gray-900 */
-}
+.dark body { background-color: var(--app-canvas); color: var(--app-ink); }
+html { min-width: 0; }
+#root { min-height: 100%; }
 
 .Toastify__toast {
   font-family: var(--font-main) !important;
@@ -262,8 +306,8 @@ html {
 }
 
 .dark .driver-popover.salon-driver-theme {
-  background: #1f2937;
-  color: #f3f4f6;
+  background: #181818;
+  color: #f3f3f3;
   box-shadow:
     0 20px 40px -12px rgba(0, 0, 0, 0.5),
     0 0 0 1px rgba(255, 255, 255, 0.06);
@@ -323,7 +367,7 @@ html {
   color: #4b5563 !important;
 }
 .dark .driver-popover.salon-driver-theme .driver-popover-prev-btn {
-  background: #374151 !important;
+  background: #242424 !important;
   color: #e5e7eb !important;
 }
 
@@ -384,3 +428,28 @@ html {
 .dark .plans-bullet-active {
   background: rgb(156 163 175);
 }
+
+/* Narjin Pro shared surfaces: scoped opt-in styling, no changes to route or form state. */
+@layer components {
+  .nr-card { background:var(--app-card);border:1px solid var(--app-border);border-radius:1.25rem;box-shadow:var(--app-shadow); }
+  .nr-auth-page { background: radial-gradient(ellipse at 10% 0%,color-mix(in srgb,var(--theme-color) 12%,transparent),transparent 40%),var(--app-canvas);color:var(--app-ink); }
+  .nr-auth-card { background:var(--app-card);border:1px solid var(--app-border);border-radius:1.5rem;box-shadow:var(--app-shadow); }
+  .nr-shell { background:var(--app-canvas);color:var(--app-ink); }
+  .nr-topbar { background:var(--app-card);border:1px solid var(--app-border);box-shadow:var(--app-shadow); }
+  .nr-nav { border:1px solid var(--app-border);background:var(--app-card);box-shadow:0 -4px 24px rgba(0,0,0,.08); }
+}
+@font-face {
+ font-family:"mainFont";
+ src:url("/fonts/IranSansX(Pro)/Farsi numerals/Webfonts/Woff/IRANSansXFaNum-Bold.woff") format("woff");
+ font-weight:700 900;
+ font-display:swap;
+}
+:where(button, a, input, select, textarea):focus-visible { outline:2px solid var(--theme-color);outline-offset:3px; }
+:where(input,textarea,select)::placeholder { color:var(--app-muted); }
+:where(input,textarea,select) { font-family:inherit; }
+:where(main, #mainPageForScroll, [role=dialog]) { scrollbar-color:var(--app-border) transparent; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior:auto !important; }
+}
+
+.nr-income-number {font-size:clamp(1.45rem,6vw,2rem);line-height:1.55;font-weight:800;}

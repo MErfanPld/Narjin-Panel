@@ -10,7 +10,7 @@ import { useGetComments } from "../../hooks/comments/useGetComments";
 import { ThemeColorName, useThemeColor } from "../../context/ThemeColor";
 import { motion } from "framer-motion";
 import { FaStar, FaMapMarkerAlt, FaPhone, FaStore } from "react-icons/fa";
-import { LuCalendarClock } from "react-icons/lu";
+import { LuCalendarClock, LuCalendarDays, LuScissors, LuGift } from "react-icons/lu";
 import Dots from "../../components/Dots/Dots";
 import { useJoinedBusiness } from "../../context/JoinedBusinessContext";
 import { useUserType } from "../../context/UserTypeContext";
@@ -91,9 +91,10 @@ const HomePage: React.FC = () => {
   }
 
   return (
-    <section className="space-y-8 pb-12">
+    <section className="mx-auto max-w-5xl space-y-6 pb-12 pt-2">
+      <p className="text-xs font-semibold tracking-wide text-emerald-700 dark:text-emerald-300">فضای شخصی شما</p>
       <motion.h3
-        className="mt-4 text-2xl font-bold text-gray-800 dark:text-white"
+        className="!mt-1 text-[1.65rem] font-extrabold tracking-tight text-gray-800 dark:text-white"
         initial={{ x: 100, opacity: 0 }}
         animate={{ x: 0, opacity: 1 }}
         transition={{ duration: 0.5 }}
@@ -104,12 +105,14 @@ const HomePage: React.FC = () => {
       {/* Joined salon card */}
       {joinedBusiness && (
         <motion.div
-          className="rounded-2xl border border-gray-100 bg-white p-5 shadow-md dark:border-gray-700 dark:bg-gray-800"
+          className="rounded-[1.4rem] border border-neutral-200/80 bg-white p-5 shadow-sm dark:border-neutral-800 dark:bg-neutral-900"
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
         >
           <div className="flex items-start justify-between gap-3">
-            <div>
+            <div className="flex min-w-0 items-center gap-3">
+              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300"><FaStore size={21}/></span>
+              <div className="min-w-0">
               <p className="text-xs font-medium text-gray-400">سالن شما</p>
               <h2 className="mt-1 text-xl font-bold text-gray-900 dark:text-white">
                 {joinedBusiness.name}
@@ -118,6 +121,7 @@ const HomePage: React.FC = () => {
                 {BUSINESS_TYPE_LABELS[joinedBusiness.business_type] ||
                   joinedBusiness.business_type}
               </p>
+              </div>
             </div>
             <span
               className={`rounded-full bg-${themeColor}-50 px-3 py-1 text-xs font-semibold ${themeText[themeColor as ThemeColorName]} dark:bg-${themeColor}-900/30 dark:text-${themeColor}-300`}
@@ -151,7 +155,7 @@ const HomePage: React.FC = () => {
                 clearJoinedBusiness();
                 navigate("/join-salon");
               }}
-              className="rounded-full border border-gray-200 px-4 py-2 text-sm font-medium text-gray-600 hover:bg-gray-50 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700"
+              className="rounded-full border border-neutral-200 px-4 py-2 text-sm font-medium text-gray-600 hover:bg-gray-50 dark:border-neutral-700 dark:text-gray-300 dark:hover:bg-neutral-800"
             >
               تغییر سالن
             </button>
@@ -163,12 +167,12 @@ const HomePage: React.FC = () => {
 
       {/* Reserve CTA */}
       <motion.div
-        className={`rounded-2xl bg-gradient-to-br from-${themeColor}-500 to-${themeColor}-700 p-6 text-white shadow-xl`}
+        className={`relative overflow-hidden rounded-[1.5rem] bg-gradient-to-br from-emerald-950 to-emerald-700 p-6 text-white shadow-lg dark:from-neutral-950 dark:to-neutral-800 dark:ring-1 dark:ring-neutral-700`}
         initial={{ opacity: 0, scale: 0.97 }}
         animate={{ opacity: 1, scale: 1 }}
       >
         <div className="flex items-center gap-2">
-          <LuCalendarClock size={28} />
+          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-white/15"><LuCalendarClock size={25} /></span>
           <h3 className="text-xl font-bold">
             رزرو نوبت در {joinedBusiness?.name}
           </h3>
@@ -184,8 +188,29 @@ const HomePage: React.FC = () => {
         </Link>
       </motion.div>
 
+      {/* Real data only: service and package counts already scoped to the salon. */}
+      {joinedBusiness && isCustomer && <section aria-label="دسترسی سریع" className="space-y-3">
+        <h3 className="text-base font-bold text-gray-800 dark:text-white">دسترسی سریع</h3>
+        <div className="grid grid-cols-3 gap-2 sm:gap-3">
+          <Link to="/appointments-list" className="min-w-0 rounded-2xl border border-neutral-200 bg-white p-3 text-center shadow-sm dark:border-neutral-800 dark:bg-neutral-900">
+            <span className="mx-auto mb-2 grid h-10 w-10 place-items-center rounded-xl bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300"><LuCalendarDays size={21}/></span>
+            <span className="block text-xs font-bold">رزروهای من</span>
+          </Link>
+          <a href="#salon-services" className="min-w-0 rounded-2xl border border-neutral-200 bg-white p-3 text-center shadow-sm dark:border-neutral-800 dark:bg-neutral-900">
+            <span className="mx-auto mb-2 grid h-10 w-10 place-items-center rounded-xl bg-violet-50 text-violet-700 dark:bg-violet-950 dark:text-violet-300"><LuScissors size={21}/></span>
+            <span className="block text-xs font-bold">خدمات سالن</span>
+            {!servicesLoading && <span className="mt-1 block text-xs text-gray-500 dark:text-gray-400">{services.length.toLocaleString("fa-IR")} خدمت</span>}
+          </a>
+          <a href="#salon-packages" className="min-w-0 rounded-2xl border border-neutral-200 bg-white p-3 text-center shadow-sm dark:border-neutral-800 dark:bg-neutral-900">
+            <span className="mx-auto mb-2 grid h-10 w-10 place-items-center rounded-xl bg-amber-50 text-amber-700 dark:bg-amber-950 dark:text-amber-300"><LuGift size={21}/></span>
+            <span className="block text-xs font-bold">پکیج‌ها</span>
+            {!packagesLoading && <span className="mt-1 block text-xs text-gray-500 dark:text-gray-400">{packages.length.toLocaleString("fa-IR")} پکیج</span>}
+          </a>
+        </div>
+      </section>}
+
       {/* Services of this salon only */}
-      <div>
+      <div id="salon-services" className="scroll-mt-24">
         <h3 className="mb-4 text-xl font-bold text-gray-800 dark:text-white">
           خدمات سالن
         </h3>
@@ -194,7 +219,7 @@ const HomePage: React.FC = () => {
             <Dots />
           </div>
         ) : services.length === 0 ? (
-          <p className="rounded-xl bg-gray-50 p-6 text-center text-sm text-gray-500 dark:bg-gray-800 dark:text-gray-400">
+          <p className="rounded-xl bg-gray-50 p-6 text-center text-sm text-gray-500 dark:bg-neutral-900 dark:text-gray-400">
             هنوز خدمتی برای این سالن ثبت نشده است.
           </p>
         ) : (
@@ -204,7 +229,7 @@ const HomePage: React.FC = () => {
                 key={service.id}
                 type="button"
                 onClick={() => navigate("/reserve")}
-                className="rounded-xl border border-gray-100 bg-white p-4 text-right shadow-sm transition hover:shadow-md dark:border-gray-700 dark:bg-gray-800"
+                className="rounded-2xl border border-neutral-200/80 bg-white p-4 text-right shadow-sm transition hover:border-emerald-400 hover:shadow-sm dark:border-neutral-800 dark:bg-neutral-900"
               >
                 <h4 className="font-semibold text-gray-800 dark:text-white">
                   {service.name}
@@ -231,7 +256,7 @@ const HomePage: React.FC = () => {
       </div>
 
       {/* Packages of this salon only */}
-      <div>
+      <div id="salon-packages" className="scroll-mt-24">
         <h3 className="mb-4 text-xl font-bold text-gray-800 dark:text-white">
           پکیج‌ها
         </h3>
@@ -240,7 +265,7 @@ const HomePage: React.FC = () => {
             <Dots />
           </div>
         ) : packages.length === 0 ? (
-          <p className="rounded-xl bg-gray-50 p-6 text-center text-sm text-gray-500 dark:bg-gray-800 dark:text-gray-400">
+          <p className="rounded-xl bg-gray-50 p-6 text-center text-sm text-gray-500 dark:bg-neutral-900 dark:text-gray-400">
             پکیجی برای این سالن وجود ندارد.
           </p>
         ) : (
@@ -249,7 +274,7 @@ const HomePage: React.FC = () => {
               <Link
                 key={pkg.id}
                 to={`/packages/${pkg.id}`}
-                className="overflow-hidden rounded-xl border border-gray-100 bg-white shadow-sm dark:border-gray-700 dark:bg-gray-800"
+                className="overflow-hidden rounded-xl border border-neutral-200/80 bg-white shadow-sm dark:border-neutral-800 dark:bg-neutral-900"
               >
                 <img
                   src={
@@ -297,7 +322,7 @@ const HomePage: React.FC = () => {
             {approvedComments.map((comment) => (
               <div
                 key={comment.id}
-                className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm dark:border-gray-700 dark:bg-gray-800"
+                className="rounded-[1.4rem] border border-neutral-200/80 bg-white p-5 shadow-sm dark:border-neutral-800 dark:bg-neutral-900"
               >
                 <div className="mb-2 flex items-center gap-1">
                   {[...Array(5)].map((_, i) => (

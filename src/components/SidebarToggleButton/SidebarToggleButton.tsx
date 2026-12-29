@@ -8,7 +8,9 @@ const SidebarToggleButton: React.FC = () => {
   return (
     <button
       onClick={toggleSidebar}
-      className="text-3xl text-white hover:opacity-50 dark:text-white dark:hover:opacity-50 transition"
+      type="button" className="grid size-9 place-items-center rounded-xl text-2xl text-gray-700 transition hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-800"
+      aria-expanded={isSidebarOpen}
+      aria-controls={isSidebarOpen ? "sidebar" : undefined}
       aria-label={isSidebarOpen ? "بستن منو" : "باز کردن منو"}
       id="sidebar-toggle"
     >

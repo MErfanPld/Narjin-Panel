@@ -68,7 +68,7 @@ const Steps: React.FC<{ current: 1 | 2; themeColor: ThemeColorName }> = ({
 
   return (
     <ol
-      className="flex items-center justify-center gap-2 sm:gap-4"
+      className="flex items-center justify-center gap-3 rounded-2xl border border-gray-200 bg-white p-4 sm:p-5 sm:gap-5 dark:border-gray-800 dark:bg-gray-950"
       aria-label="مراحل خرید"
     >
       {items.map((item, i) => {
@@ -79,7 +79,7 @@ const Steps: React.FC<{ current: 1 | 2; themeColor: ThemeColorName }> = ({
             <li className="flex items-center gap-2">
               <span
                 aria-current={active ? "step" : undefined}
-                className={`flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold transition ${
+                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-bold transition ${
                   active
                     ? `text-white ${themeBgSolid[themeColor]}`
                     : done
@@ -132,13 +132,13 @@ const PlanCard: React.FC<PlanCardProps> = ({
     disabled={disabled}
     onClick={onSelect}
     aria-pressed={selected}
-    className={`group flex w-full items-center justify-between gap-3 rounded-2xl border-2 p-4 text-right transition hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${
+    className={`group flex min-w-0 w-full items-center justify-between gap-3 rounded-2xl border-2 px-4 py-5 text-right transition hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${
       selected
-        ? `${themeBorder[themeColor]} bg-white ring-2 ring-offset-2 dark:bg-gray-900`
-        : "border-gray-200 bg-white hover:border-gray-300 dark:border-gray-700 dark:bg-gray-900 dark:hover:border-gray-600"
+        ? `${themeBorder[themeColor]} bg-white ring-1 ring-offset-1 dark:bg-gray-950 dark:ring-offset-gray-950`
+        : "border-gray-200 bg-white hover:border-gray-300 dark:border-gray-800 dark:bg-gray-950 dark:hover:border-gray-600"
     }`}
   >
-    <div className="flex items-center gap-3">
+    <div className="flex min-w-0 flex-1 items-center gap-3">
       <span
         className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 transition ${
           selected
@@ -176,13 +176,13 @@ const CopyField: React.FC<{
   const isCopied = copied === copyKey;
 
   return (
-    <div className="flex items-center justify-between gap-3 rounded-xl bg-gray-50 px-3 py-2.5 ring-1 ring-gray-100 dark:bg-gray-800/60 dark:ring-gray-700">
+    <div className="flex items-center justify-between gap-3 rounded-xl bg-gray-50 px-3 py-3 ring-1 ring-gray-100 dark:bg-gray-800/60 dark:ring-gray-700">
       <div className="min-w-0">
         <p className="text-xs font-medium text-gray-500 dark:text-gray-400">
           {label}
         </p>
         <p
-          className={`truncate text-sm font-semibold text-gray-900 dark:text-white ${
+          className={`break-all text-sm font-bold text-gray-900 dark:text-white ${
             mono ? "font-mono tracking-wider" : ""
           }`}
           dir={ltr ? "ltr" : undefined}
@@ -194,7 +194,7 @@ const CopyField: React.FC<{
         type="button"
         onClick={() => copy(value, copyKey)}
         aria-label={isCopied ? "کپی شد" : `کپی ${label}`}
-        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition hover:bg-gray-200 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 dark:hover:bg-gray-700 ${
+        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg transition hover:bg-gray-200 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 dark:hover:bg-gray-700 ${
           isCopied
             ? "text-emerald-600 dark:text-emerald-400"
             : "text-gray-500 dark:text-gray-400"
@@ -264,13 +264,13 @@ const UploadZone: React.FC<{
             }
           }}
           aria-label="آپلود فیش"
-          className={`group flex cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed px-6 py-10 text-center transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${
+          className={`group flex cursor-pointer flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed px-6 py-10 text-center transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${
             dragOver
               ? "border-emerald-400 bg-emerald-50 dark:border-emerald-500 dark:bg-emerald-900/20"
               : "border-gray-300 bg-gray-50 hover:border-gray-400 dark:border-gray-600 dark:bg-gray-800/50 dark:hover:border-gray-500"
           }`}
         >
-          <div className="flex h-12 w-12 items-center justify-center rounded-full bg-white shadow-sm ring-1 ring-gray-200 transition group-hover:scale-105 dark:bg-gray-800 dark:ring-gray-700">
+          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-white shadow-sm ring-1 ring-gray-200 transition group-hover:scale-105 dark:bg-gray-800 dark:ring-gray-700">
             <LuUpload size={20} className="text-gray-500 dark:text-gray-400" />
           </div>
           <div>
@@ -310,7 +310,7 @@ const UploadZone: React.FC<{
               type="button"
               onClick={onClear}
               aria-label="حذف فایل"
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-gray-500 transition hover:bg-rose-50 hover:text-rose-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 dark:hover:bg-rose-900/30"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-gray-500 transition hover:bg-rose-50 hover:text-rose-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 dark:hover:bg-rose-900/30"
             >
               <LuX size={16} />
             </button>
@@ -355,7 +355,7 @@ const PendingState: React.FC<{
     role="status"
     aria-live="polite"
   >
-    <div className="overflow-hidden rounded-3xl border border-amber-200 bg-linear-to-br from-amber-50 to-white p-6 text-center shadow-sm dark:border-amber-800 dark:from-amber-900/20 dark:to-gray-900">
+    <div className="overflow-hidden rounded-2xl border border-amber-200 bg-white p-6 sm:p-8 text-center shadow-sm dark:border-amber-800 dark:bg-gray-950">
       <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-amber-100 text-amber-600 ring-4 ring-amber-50 dark:bg-amber-900/40 dark:text-amber-400 dark:ring-amber-900/30">
         <LuClock size={24} />
       </div>
@@ -397,7 +397,7 @@ const SuccessState: React.FC<{
     role="status"
     aria-live="polite"
   >
-    <div className="overflow-hidden rounded-3xl border border-emerald-200 bg-linear-to-br from-emerald-50 to-white p-6 text-center shadow-sm dark:border-emerald-800 dark:from-emerald-900/20 dark:to-gray-900">
+    <div className="overflow-hidden rounded-2xl border border-emerald-200 bg-white p-6 sm:p-8 text-center shadow-sm dark:border-emerald-800 dark:bg-gray-950">
       <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100 text-emerald-600 ring-4 ring-emerald-50 dark:bg-emerald-900/40 dark:text-emerald-400 dark:ring-emerald-900/30">
         <LuCircleCheck size={26} />
       </div>
@@ -423,16 +423,16 @@ const SuccessState: React.FC<{
 const money = (amount: number) => `${amount.toLocaleString("fa-IR")} تومان`;
 const AmountSummary = ({ value, themeColor }: {value: SubscriptionOrder | DiscountQuote; themeColor: ThemeColorName}) => {
   const p = priceBreakdown(value);
-  return <dl className="space-y-2 text-sm" data-testid="subscription-price-summary">
+  return <dl className="space-y-3 rounded-xl bg-gray-50 p-4 text-sm dark:bg-gray-900" data-testid="subscription-price-summary">
     {p.code && <div className="flex flex-wrap justify-between gap-2"><dt className="text-gray-500 dark:text-gray-400">کد معرف</dt><dd className="break-all font-semibold" dir="ltr">{p.code}</dd></div>}
     <div className="flex flex-wrap justify-between gap-2"><dt className="text-gray-500 dark:text-gray-400">مبلغ اولیه</dt><dd>{money(p.base)}</dd></div>
     {p.code || p.discount > 0 ? <div className="flex flex-wrap justify-between gap-2 text-emerald-700 dark:text-emerald-400"><dt>تخفیف ({p.percent.toLocaleString("fa-IR")}٪)</dt><dd>{money(p.discount)}</dd></div> : null}
-    <div className="flex flex-wrap justify-between gap-2 border-t border-gray-200 pt-2 dark:border-gray-700"><dt className="font-bold">مبلغ قابل پرداخت</dt><dd className={`font-extrabold tabular-nums ${themeText[themeColor]}`}>{money(p.amount)}</dd></div>
+    <div className="flex flex-wrap justify-between gap-2 border-t border-gray-200 pt-3 dark:border-gray-700"><dt className="font-bold">مبلغ قابل پرداخت</dt><dd className={`text-base font-extrabold tabular-nums sm:text-lg ${themeText[themeColor]}`}>{money(p.amount)}</dd></div>
   </dl>;
 };
 const OrderHistory = ({orders, themeColor}: {orders: SubscriptionOrder[]; themeColor: ThemeColorName}) => {
  const labels: Record<string,string> = {pending:"در انتظار پرداخت",awaiting_review:"در انتظار بررسی",approved:"تأیید شده",rejected:"رد شده",cancelled:"لغو شده"};
- return orders.length ? <section className="space-y-3" aria-label="سوابق سفارش اشتراک"><h2 className="font-bold text-gray-900 dark:text-white">سوابق سفارش اشتراک</h2>{orders.map(o=><details key={o.id} className="rounded-xl border border-gray-200 bg-white p-3 text-gray-900 dark:border-gray-700 dark:bg-gray-900 dark:text-white"><summary className="cursor-pointer"><span className="font-semibold">{o.plan?.title || 'اشتراک'}</span> · {o.receipt_image && o.status === 'pending' ? labels.awaiting_review : labels[o.status] || o.status} · {money(Number(o.amount))}</summary><div className="mt-3 space-y-3"><p className="text-xs text-gray-500 dark:text-gray-400">کد پیگیری: <bdi>{o.tracking_code}</bdi></p><AmountSummary value={o} themeColor={themeColor}/></div></details>)}</section> : null;
+ return orders.length ? <section className="space-y-3" aria-label="سوابق سفارش اشتراک"><h2 className="font-bold text-gray-900 dark:text-white">سوابق سفارش اشتراک</h2>{orders.map(o=><details key={o.id} className="rounded-xl border border-gray-200 bg-white p-3 text-gray-900 dark:border-gray-800 dark:bg-gray-950 dark:text-white"><summary className="cursor-pointer list-none rounded-lg py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-400 [&::-webkit-details-marker]:hidden"><div className="flex flex-wrap items-center justify-between gap-2"><span className="font-bold">{o.plan?.title || 'اشتراک'}</span><span className="text-sm font-bold tabular-nums">{money(Number(o.amount))}</span></div><div className="mt-2 flex items-center justify-between gap-2"><span className={`rounded-lg px-2 py-1 text-xs font-medium ${o.status==='approved'?'bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300':o.status==='rejected'?'bg-rose-50 text-rose-700 dark:bg-rose-900/30 dark:text-rose-300':o.status==='cancelled'?'bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-300':'bg-amber-50 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300'}`}>{o.receipt_image && o.status === 'pending' ? labels.awaiting_review : labels[o.status] || o.status}</span><span className="text-xs text-gray-500 dark:text-gray-400">جزئیات سفارش</span></div></summary><div className="mt-3 space-y-3"><p className="text-xs text-gray-500 dark:text-gray-400">کد پیگیری: <bdi>{o.tracking_code}</bdi></p><AmountSummary value={o} themeColor={themeColor}/></div></details>)}</section> : null;
 };
 
 const BuySubscription: React.FC = () => {
@@ -576,7 +576,7 @@ const BuySubscription: React.FC = () => {
 
   if (!submitted && hasPendingOrder) {
     return (
-      <div className="mx-auto max-w-2xl space-y-8 px-4 py-8">
+      <div className="mx-auto max-w-3xl space-y-6 px-1 py-3 sm:px-4 sm:py-6">
         <PageTitle title="خرید / تمدید اشتراک" />
         <PendingState
           onBack={() => navigate("/dashboard")}
@@ -589,7 +589,7 @@ const BuySubscription: React.FC = () => {
 
   if (submitted) {
     return (
-      <div className="mx-auto max-w-2xl space-y-8 px-4 py-8">
+      <div className="mx-auto max-w-3xl space-y-6 px-1 py-3 sm:px-4 sm:py-6">
         <PageTitle title="خرید / تمدید اشتراک" />
         <SuccessState
           onBack={() => navigate("/dashboard")}
@@ -602,7 +602,7 @@ const BuySubscription: React.FC = () => {
   const step: 1 | 2 = order ? 2 : 1;
 
   return (
-    <div dir="rtl" className="mx-auto max-w-2xl space-y-6 px-4 py-8">
+    <div dir="rtl" className="mx-auto max-w-3xl space-y-5 px-1 py-3 sm:px-4 sm:py-6">
       <PageTitle title="خرید / تمدید اشتراک" />
       <Steps current={step} themeColor={themeColor} />
 
@@ -643,9 +643,9 @@ const BuySubscription: React.FC = () => {
               </div>
             )}
 
-            {selectedPlan && <section className="space-y-3 rounded-2xl border border-gray-200 bg-white p-4 text-gray-900 dark:border-gray-700 dark:bg-gray-900 dark:text-white">
+            {selectedPlan && <section className="space-y-3 rounded-2xl border border-gray-200 bg-white p-4 sm:p-5 text-gray-900 dark:border-gray-800 dark:bg-gray-950 dark:text-white">
               <label htmlFor="subscription-referral" className="block text-sm font-bold">کد معرف (اختیاری)</label>
-              <div className="flex flex-col gap-2 sm:flex-row"><input id="subscription-referral" className="min-w-0 flex-1 rounded-xl border border-gray-300 bg-transparent px-3 py-2 text-sm dark:border-gray-600" dir="ltr" value={code} onChange={e=>updateCode(e.target.value)} maxLength={100} disabled={busy} autoComplete="off" placeholder="Referral code" aria-invalid={!!discountError} aria-describedby="referral-message" onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();void applyCode();}}}/><button type="button" disabled={!cleanCode(code)||quoteBusy||busy} onClick={()=>void applyCode()} className={`rounded-xl px-4 py-2 text-sm font-semibold text-white disabled:opacity-50 ${themeBgSolid[themeColor]}`}>{quoteBusy?"در حال بررسی…":"اعمال کد"}</button>{!!code&&<button type="button" disabled={busy} onClick={()=>updateCode("")} className="rounded-xl border border-gray-300 px-4 py-2 text-sm dark:border-gray-600">حذف کد</button>}</div>
+              <div className="flex flex-col gap-2 sm:flex-row"><input id="subscription-referral" className="min-h-12 min-w-0 flex-1 rounded-xl border border-gray-300 bg-gray-50 px-3 py-2 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-400 dark:border-gray-700 dark:bg-gray-900" dir="ltr" value={code} onChange={e=>updateCode(e.target.value)} maxLength={100} disabled={busy} autoComplete="off" placeholder="Referral code" aria-invalid={!!discountError} aria-describedby="referral-message" onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();void applyCode();}}}/><button type="button" disabled={!cleanCode(code)||quoteBusy||busy} onClick={()=>void applyCode()} className={`min-h-11 rounded-xl px-4 py-2 text-sm font-semibold text-white disabled:opacity-50 ${themeBgSolid[themeColor]}`}>{quoteBusy?"در حال بررسی…":"اعمال کد"}</button>{!!code&&<button type="button" disabled={busy} onClick={()=>updateCode("")} className="min-h-11 rounded-xl border border-gray-300 px-4 py-2 text-sm dark:border-gray-600">حذف کد</button>}</div>
               <p id="referral-message" role={discountError?"alert":"status"} className={discountError?"text-sm text-rose-700 dark:text-rose-400":"text-xs text-gray-600 dark:text-gray-400"}>{discountError || (quote ? "کد معرف معتبر است. مبلغ نهایی در زمان ثبت سفارش تأیید می‌شود." : "برای استفاده از تخفیف ابتدا کد را اعمال کنید.")}</p>
               {quote ? <AmountSummary value={quote} themeColor={themeColor}/> : <div className="flex justify-between gap-2 border-t border-gray-200 pt-2 text-sm font-semibold dark:border-gray-700"><span>قیمت پلن</span><span>{money(Number(selectedPlan.price))}</span></div>}
             </section>}
@@ -654,7 +654,7 @@ const BuySubscription: React.FC = () => {
               type="button"
               onClick={handleCreateOrder}
               disabled={!selectedPlan || !canCreateOrder(selectedPlanId,code,applied) || quoteBusy || busy}
-              className={`flex w-full items-center justify-center gap-1.5 rounded-xl px-4 py-3 text-sm font-semibold text-white shadow-sm transition disabled:cursor-not-allowed disabled:opacity-60 ${themeBgSolid[themeColor]}`}
+              className={`flex min-h-12 w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold text-white shadow-sm transition disabled:cursor-not-allowed disabled:opacity-60 ${themeBgSolid[themeColor]}`}
             >
               {createOrderMutation.isPending ? (
                 <>
@@ -677,12 +677,12 @@ const BuySubscription: React.FC = () => {
             exit={{ opacity: 0, x: 12 }}
             className="space-y-4"
           >
-            <div className="space-y-3 rounded-2xl border border-gray-200 bg-white p-4 text-gray-900 dark:border-gray-700 dark:bg-gray-900 dark:text-white">
+            <div className="space-y-3 rounded-2xl border border-gray-200 bg-white p-4 sm:p-5 text-gray-900 dark:border-gray-800 dark:bg-gray-950 dark:text-white">
               <div><p className="text-xs font-medium text-gray-500 dark:text-gray-400">پلن انتخابی</p><p className="text-sm font-bold">{order.plan?.title ?? selectedPlan?.title}</p></div>
               <AmountSummary value={order} themeColor={themeColor}/>
             </div>
             {orderError&&<p role="alert" className="rounded-xl bg-rose-50 p-3 text-sm text-rose-700 dark:bg-rose-900/20 dark:text-rose-300">{orderError}</p>}
-            <div className="rounded-2xl border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-900">
+            <div className="rounded-2xl border border-gray-200 bg-white p-4 sm:p-5 dark:border-gray-800 dark:bg-gray-950">
               <div className="mb-3 flex items-center gap-2">
                 <LuCreditCard size={16} className={themeText[themeColor]} />
                 <h3 className="text-sm font-bold text-gray-900 dark:text-white">
@@ -734,7 +734,7 @@ const BuySubscription: React.FC = () => {
               </div>
             </div>
 
-            <div className="rounded-2xl border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-900">
+            <div className="rounded-2xl border border-gray-200 bg-white p-4 sm:p-5 dark:border-gray-800 dark:bg-gray-950">
               <div className="mb-3">
                 <h3 className="text-sm font-bold text-gray-900 dark:text-white">
                   آپلود فیش واریزی
@@ -755,7 +755,7 @@ const BuySubscription: React.FC = () => {
               type="button"
               onClick={handleUpload}
               disabled={!receiptFile || !order.card_number || !canCancelOrder(order) || busy}
-              className={`flex w-full items-center justify-center gap-1.5 rounded-xl px-4 py-3 text-sm font-semibold text-white shadow-sm transition disabled:cursor-not-allowed disabled:opacity-60 ${themeBgSolid[themeColor]}`}
+              className={`flex min-h-12 w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold text-white shadow-sm transition disabled:cursor-not-allowed disabled:opacity-60 ${themeBgSolid[themeColor]}`}
             >
               {uploadReceiptMutation.isPending ? (
                 <>
@@ -770,7 +770,7 @@ const BuySubscription: React.FC = () => {
               )}
             </button>
 
-            {canCancelOrder(order) && <div className="space-y-2 rounded-xl border border-gray-200 p-3 text-sm dark:border-gray-700 dark:text-white">
+            {canCancelOrder(order) && <div className="space-y-2 rounded-2xl border border-gray-200 bg-white p-4 text-sm dark:bg-gray-950 dark:border-gray-700 dark:text-white">
               <p>برای تغییر پلن یا کد معرف، سفارش قبلی را فقط در صورتی لغو کنید که هنوز واریزی انجام نداده‌اید.</p>
               {!confirmCancel ? <button type="button" disabled={busy || !!receiptFile} onClick={()=>setConfirmCancel(true)} className="font-semibold text-rose-700 underline disabled:opacity-50 dark:text-rose-400">لغو سفارش و انتخاب دوباره</button> : <div className="flex flex-wrap gap-3"><button type="button" disabled={busy || !!receiptFile} onClick={handleCancelOrder} className="rounded-xl bg-rose-700 px-4 py-2 font-semibold text-white disabled:opacity-50">{cancelOrderMutation.isPending?"در حال لغو…":"تأیید لغو (واریز نکرده‌ام)"}</button><button type="button" disabled={busy} onClick={()=>setConfirmCancel(false)} className="rounded-xl border border-gray-300 px-4 py-2 dark:border-gray-600">انصراف</button></div>}
               {receiptFile && <p className="text-xs">ابتدا فایل انتخاب‌شده را پاک کنید تا گزینه لغو قابل استفاده باشد.</p>}

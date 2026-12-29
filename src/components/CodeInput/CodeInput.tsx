@@ -119,7 +119,7 @@ const CodeInput: React.FC<CodeInputProps> = ({
 
   return (
     <div
-      className="flex justify-center gap-2 sm:gap-3"
+      className="flex w-full min-w-0 justify-center gap-1.5 sm:gap-3"
       dir="ltr"
       role="group"
       aria-label="کد تأیید"
@@ -140,7 +140,7 @@ const CodeInput: React.FC<CodeInputProps> = ({
           onKeyDown={(e) => handleKeyDown(index, e)}
           onPaste={handlePaste}
           aria-label={`رقم ${index + 1}`}
-          className={`h-12 w-11 rounded-xl border-2 bg-white text-center text-xl font-bold text-gray-900 outline-none transition focus:ring-4 disabled:opacity-50 dark:bg-gray-900 dark:text-white sm:h-14 sm:w-12 sm:text-2xl ${themeCell[themeColor]}`}
+          className={`h-12 min-w-0 flex-1 max-w-12 rounded-xl border-2 bg-white text-center text-xl font-bold text-gray-900 outline-none transition focus:ring-4 disabled:opacity-50 dark:bg-gray-900 dark:text-white sm:h-14 sm:text-2xl ${themeCell[themeColor]}`}
         />
       ))}
     </div>

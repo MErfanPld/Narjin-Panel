@@ -224,18 +224,19 @@ const UserProfile: React.FC = () => {
       : null;
 
   return (
-    <section className="mx-auto max-w-2xl space-y-5 pb-12">
+    <section className="mx-auto w-full max-w-4xl space-y-5 pb-12">
+      <header className="space-y-1 px-1"><h2 className="text-xl font-extrabold text-gray-900 dark:text-white">حساب کاربری</h2><p className="text-sm text-gray-500 dark:text-gray-400">اطلاعات شخصی و مدیریت سالن</p></header>
       {/* Hero card */}
       <motion.div
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
-        className={`relative overflow-hidden rounded-3xl bg-linear-to-br from-${themeColor}-500 to-${themeColor}-700 p-6 text-white shadow-lg`}
+        className={`relative overflow-hidden rounded-2xl border border-gray-200 bg-white p-5 text-gray-900 shadow-sm sm:p-7 dark:border-gray-800 dark:bg-gray-950 dark:text-white`}
       >
-        <div className="absolute -left-8 -top-8 h-32 w-32 rounded-full bg-white/10" />
-        <div className="absolute -bottom-10 left-20 h-28 w-28 rounded-full bg-white/10" />
+        <div className="pointer-events-none absolute -left-10 -top-10 h-40 w-40 rounded-full bg-gray-100/70 dark:bg-gray-900" />
+        <div className="pointer-events-none absolute -bottom-12 left-20 h-32 w-32 rounded-full bg-gray-100/50 dark:bg-gray-900/70" />
 
         <div className="relative flex items-center gap-4">
-          <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full border-4 border-white/40 bg-white/20 shadow-inner">
+          <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-gray-200 bg-gray-100 dark:border-gray-700 dark:bg-gray-900">
             {userProfile?.image ? (
               <img
                 src={userProfile.image}
@@ -243,22 +244,22 @@ const UserProfile: React.FC = () => {
                 className="h-full w-full object-cover"
               />
             ) : (
-              <FaUser className="text-3xl text-white/90" />
+              <FaUser className="text-3xl text-gray-500 dark:text-gray-400" />
             )}
           </div>
           <div className="min-w-0 flex-1">
             <h1 className="truncate text-xl font-bold">
               {userProfile?.first_name} {userProfile?.last_name}
             </h1>
-            <p className="mt-0.5 text-sm text-white/85" dir="ltr">
+            <p className="mt-1 text-right text-sm text-gray-600 dark:text-gray-300" dir="ltr">
               {userProfile?.phone_number}
             </p>
             {birthdayLabel && (
-              <p className="mt-0.5 text-xs text-white/75">
+              <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
                 تولد: {birthdayLabel}
               </p>
             )}
-            <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-white/20 px-2.5 py-0.5 text-xs font-medium backdrop-blur">
+            <span className="mt-3 inline-flex items-center gap-1 rounded-lg bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300">
               <IoCheckmarkCircle />
               {roleLabel}
             </span>
@@ -268,14 +269,14 @@ const UserProfile: React.FC = () => {
         <button
           type="button"
           onClick={() => setIsUpdateOpen(true)}
-          className="relative mt-5 flex w-full items-center justify-center gap-2 rounded-2xl bg-white/15 py-2.5 text-sm font-medium backdrop-blur transition hover:bg-white/25"
+          className="relative mt-5 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-gray-200 bg-gray-50 py-3 text-sm font-semibold transition-colors hover:bg-gray-100 dark:border-gray-700 dark:bg-gray-900 dark:hover:bg-gray-800"
         >
           <FaPencil className="text-xs" />
           ویرایش پروفایل
         </button>
       </motion.div>
 
-      <Link to="/help" className="flex items-center gap-3 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm transition hover:border-gray-300 dark:border-gray-700 dark:bg-gray-800">
+      <Link to="/help" className="flex items-center gap-3 rounded-2xl border border-gray-200 bg-white p-4 shadow-sm transition hover:border-gray-300 dark:border-gray-800 dark:bg-gray-950">
         <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${themeBgSoft[themeColor]} ${themeText[themeColor]}`}><LuBookOpen aria-hidden="true" size={21}/></span>
         <span className="min-w-0 flex-1"><span className="block font-bold text-gray-900 dark:text-white">آموزش نارژین</span><span className="mt-1 block text-xs text-gray-500 dark:text-gray-400">راهنمای قدم‌به‌قدم متناسب با نقش شما</span></span>
         <LuChevronLeft aria-hidden="true" className="shrink-0 text-gray-400"/>
@@ -286,9 +287,9 @@ const UserProfile: React.FC = () => {
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.05 }}
-          className="rounded-3xl border border-gray-100 bg-white p-5 shadow-sm dark:border-gray-600 dark:bg-gray-800"
+          className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6 dark:border-gray-800 dark:bg-gray-950"
         >
-          <div className="mb-4 flex items-center justify-between">
+          <div className="mb-5 flex items-center justify-between">
             <div className="flex items-center gap-2">
               <span
                 className={`flex h-9 w-9 items-center justify-center rounded-xl bg-${themeColor}-50 ${themeText[themeColor as ThemeColorName]} dark:bg-gray-700`}
@@ -303,7 +304,7 @@ const UserProfile: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setIsBusinessEditOpen(true)}
-                className={`text-sm font-semibold ${themeText[themeColor as ThemeColorName]} hover:opacity-80`}
+                className={`rounded-lg border border-gray-200 px-3 py-2 text-sm font-semibold ${themeText[themeColor as ThemeColorName]} hover:opacity-80 dark:border-gray-700`}
               >
                 ویرایش
               </button>
@@ -329,8 +330,8 @@ const UserProfile: React.FC = () => {
           )}
 
           {business && (
-            <div className="space-y-3">
-              <div>
+            <div className="space-y-4">
+              <div className="rounded-xl bg-gray-50 p-4 dark:bg-gray-900">
                 <p className="text-lg font-bold text-gray-900 dark:text-white">
                   {business.name}
                 </p>
@@ -368,7 +369,7 @@ const UserProfile: React.FC = () => {
 
               {/* Salon code */}
               <div
-                className={`mt-2 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-${themeColor}-50 px-4 py-3 dark:bg-gray-700/80`}
+                className={`mt-2 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-xl border border-gray-200 bg-gray-50 px-4 py-4 dark:border-gray-800 dark:bg-gray-900`}
               >
                 <div>
                   <p className="text-xs text-gray-500 dark:text-gray-400">
@@ -391,7 +392,7 @@ const UserProfile: React.FC = () => {
 
                 {business?.random_code && (
                   <div
-                    className={`col-span-full flex flex-col items-center gap-3 rounded-2xl border border-gray-100 p-5 dark:border-gray-700 ${themeBgSoft[themeColor]}`}
+                    className={`col-span-full flex flex-col items-center gap-3 rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-950`}
                   >
                     <p className="text-sm font-medium text-gray-700 dark:text-gray-200">
                       کد سالن:{" "}
@@ -408,7 +409,7 @@ const UserProfile: React.FC = () => {
                       height={200}
                       className="rounded-2xl border border-white bg-white p-2 shadow-sm"
                     />
-                    <p className="text-center textarea-xs text-gray-500">
+                    <p className="text-center text-xs leading-6 text-gray-500 dark:text-gray-400">
                       مشتری با اسکن این کد یا وارد کردن عدد، به سالن شما وصل
                       می‌شود
                     </p>
@@ -426,7 +427,7 @@ const UserProfile: React.FC = () => {
                   <Link
                     key={l.to}
                     to={l.to}
-                    className="rounded-xl border border-gray-100 py-2.5 text-center text-xs font-medium text-gray-700 transition hover:border-gray-200 hover:bg-gray-50 dark:border-gray-600 dark:text-gray-200 dark:hover:bg-gray-700"
+                    className="rounded-xl border border-gray-200 py-3 text-center text-xs font-medium text-gray-700 transition hover:border-gray-200 hover:bg-gray-50 dark:border-gray-600 dark:text-gray-200 dark:hover:bg-gray-700"
                   >
                     {l.label}
                   </Link>
@@ -452,9 +453,9 @@ const UserProfile: React.FC = () => {
         title="ویرایش پروفایل"
       >
         <form onSubmit={handleSubmit(onSubmitProfile)} className="space-y-4">
-          <div className="flex gap-3">
-            <div className="flex-1">
-              <label className="mb-1 block text-xs text-gray-500">نام</label>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="min-w-0">
+              <label className="mb-2 block text-sm font-medium text-gray-600 dark:text-gray-300">نام</label>
               <input
                 className={`primary-input ${errors.first_name ? "border-red-500" : ""}`}
                 {...register("first_name", {
@@ -468,8 +469,8 @@ const UserProfile: React.FC = () => {
                 </p>
               )}
             </div>
-            <div className="flex-1">
-              <label className="mb-1 block text-xs text-gray-500">
+            <div className="min-w-0">
+              <label className="mb-2 block text-sm font-medium text-gray-600 dark:text-gray-300">
                 نام خانوادگی
               </label>
               <input
@@ -488,7 +489,7 @@ const UserProfile: React.FC = () => {
           </div>
 
           <div>
-            <label className="mb-1 block text-xs text-gray-500">موبایل</label>
+            <label className="mb-2 block text-sm font-medium text-gray-600 dark:text-gray-300">موبایل</label>
             <input
               className="primary-input cursor-not-allowed bg-gray-100 opacity-80 dark:bg-gray-800"
               readOnly
@@ -504,11 +505,11 @@ const UserProfile: React.FC = () => {
 
           {/* Birthday — day + month only (no year) */}
           <div>
-            <label className="mb-1 block text-xs text-gray-500">
+            <label className="mb-2 block text-sm font-medium text-gray-600 dark:text-gray-300">
               تاریخ تولد
             </label>
             <div className="flex gap-3">
-              <div className="flex-1">
+              <div className="min-w-0">
                 <select
                   className="primary-input"
                   {...register("birthday_day", {
@@ -524,7 +525,7 @@ const UserProfile: React.FC = () => {
                   ))}
                 </select>
               </div>
-              <div className="flex-1">
+              <div className="min-w-0">
                 <select
                   className="primary-input"
                   {...register("birthday_month", {
@@ -587,7 +588,7 @@ const UserProfile: React.FC = () => {
       >
         <form onSubmit={onSaveBusiness} className="space-y-4">
           <div>
-            <label className="mb-1 block text-xs text-gray-500">نام سالن</label>
+            <label className="mb-2 block text-sm font-medium text-gray-600 dark:text-gray-300">نام سالن</label>
             <input
               className="primary-input"
               {...registerBusiness("name", {
@@ -603,7 +604,7 @@ const UserProfile: React.FC = () => {
           </div>
 
           <div>
-            <label className="mb-1 block text-xs text-gray-500">نوع</label>
+            <label className="mb-2 block text-sm font-medium text-gray-600 dark:text-gray-300">نوع</label>
             <select
               className="primary-input"
               {...registerBusiness("business_type")}
@@ -614,7 +615,7 @@ const UserProfile: React.FC = () => {
           </div>
 
           <div>
-            <label className="mb-1 block text-xs text-gray-500">آدرس</label>
+            <label className="mb-2 block text-sm font-medium text-gray-600 dark:text-gray-300">آدرس</label>
             <textarea
               rows={3}
               className="primary-input min-h-20"
@@ -627,7 +628,7 @@ const UserProfile: React.FC = () => {
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-xs text-gray-500">موبایل</label>
+              <label className="mb-2 block text-sm font-medium text-gray-600 dark:text-gray-300">موبایل</label>
               <input
                 className="primary-input"
                 {...registerBusiness("phone_number", {
@@ -640,7 +641,7 @@ const UserProfile: React.FC = () => {
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs text-gray-500">
+              <label className="mb-2 block text-sm font-medium text-gray-600 dark:text-gray-300">
                 تلفن ثابت
               </label>
               <input

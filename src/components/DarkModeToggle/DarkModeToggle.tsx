@@ -48,7 +48,7 @@ const DarkModeToggle: React.FC<DarkModeToggleProps> = ({
       onClick={() => setIsDark((v) => !v)}
       className={
         isCompact
-          ? "flex h-10 w-10 items-center justify-center rounded-xl text-white/95 transition hover:bg-white/15 active:scale-95"
+          ? "flex size-9 items-center justify-center rounded-xl text-gray-700 transition hover:bg-gray-100 active:scale-95 dark:text-gray-200 dark:hover:bg-gray-800"
           : "rounded-full bg-gray-200 p-2 transition hover:bg-gray-300 dark:bg-gray-600 dark:hover:bg-gray-700"
       }
       aria-label={isDark ? "حالت روشن" : "حالت تاریک"}
@@ -63,7 +63,7 @@ const DarkModeToggle: React.FC<DarkModeToggleProps> = ({
       ) : (
         <BsMoonStarsFill
           className={
-            isCompact ? "h-5 w-5 text-white/90" : "h-6 w-6 text-gray-500"
+            isCompact ? "h-5 w-5 text-gray-700 dark:text-gray-200" : "h-6 w-6 text-gray-500"
           }
         />
       )}

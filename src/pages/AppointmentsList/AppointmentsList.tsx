@@ -68,9 +68,9 @@ const AppointmentsList: React.FC = () => {
   if (isPending) return <Loading />;
 
   return (
-    <div className="space-y-6 pb-8">
+    <div className="mx-auto max-w-6xl space-y-5 pb-8 pt-2">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <PageTitle title="رزروهای من" />
+        <div className="space-y-1"><p className="text-xs font-semibold text-emerald-700 dark:text-emerald-300">تقویم شخصی</p><PageTitle title="رزروهای من" /><p className="text-sm text-gray-500 dark:text-gray-400">پیگیری و مدیریت نوبت‌های ثبت‌شده</p></div>
         <Button
           type="button"
           variant="primary"
@@ -80,7 +80,7 @@ const AppointmentsList: React.FC = () => {
         </Button>
       </div>
 
-      <div className="flex flex-wrap gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] scrollbar-none [&::-webkit-scrollbar]:hidden">
+      <div className="grid grid-cols-2 gap-2 rounded-[1.4rem] border border-neutral-200 bg-white p-2 dark:border-neutral-800 dark:bg-neutral-900 sm:grid-cols-4">
         {FILTERS.map((f) => {
           const active = filter === f.key;
           return (
@@ -88,10 +88,11 @@ const AppointmentsList: React.FC = () => {
               key={f.key}
               type="button"
               onClick={() => setFilter(f.key)}
-              className={`whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium transition ${
+              aria-pressed={active}
+              className={`min-w-0 rounded-xl px-2 py-3 text-center text-xs font-semibold transition sm:text-sm ${
                 active
-                  ? "bg-primary-green-600 text-white shadow"
-                  : "border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-300"
+                  ? "bg-emerald-700 text-white shadow-sm dark:bg-emerald-600"
+                  : "border border-neutral-200 bg-white text-gray-600 hover:bg-gray-50 dark:border-neutral-700 dark:bg-neutral-900 dark:text-gray-300"
               }`}
             >
               {f.label}
@@ -119,7 +120,7 @@ const AppointmentsList: React.FC = () => {
           ))}
         </motion.div>
       ) : (
-        <div className="flex flex-col items-center justify-center gap-4 rounded-2xl border border-dashed border-gray-200 bg-white px-4 py-16 dark:border-gray-600 dark:bg-gray-800">
+        <div className="flex flex-col items-center justify-center gap-4 rounded-2xl border border-dashed border-neutral-200 bg-white px-4 py-16 dark:border-neutral-700 dark:bg-neutral-900">
           <PiFilesDuotone size={56} className="text-gray-400" />
           <h2 className="text-lg font-semibold text-gray-800 dark:text-gray-200">
             {filter === "all"

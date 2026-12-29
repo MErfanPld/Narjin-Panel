@@ -77,9 +77,9 @@ const UpdateAppointment: React.FC = () => {
   };
 
   return (
-    <div>
-      <PageTitle title="ویرایش رزرو" />
-      <div className="space-y-6 mt-8">
+    <div className="mx-auto max-w-2xl space-y-4 pb-10 pt-2">
+      <header><p className="mb-1 text-xs font-semibold text-emerald-700 dark:text-emerald-300">مدیریت نوبت</p><PageTitle title="ویرایش رزرو" /><p className="mt-2 text-sm text-gray-500 dark:text-gray-400">تاریخ و ساعت جدید نوبت را انتخاب کنید.</p></header>
+      <div className="space-y-6 rounded-[1.4rem] border border-neutral-200 bg-white p-5 shadow-sm dark:border-neutral-800 dark:bg-neutral-900">
         <div className="flex flex-col gap-4">
           <label className="flex items-center gap-2 text-base font-semibold text-gray-700 dark:text-white">
             <FaRegCalendarAlt size={25} className={`text-${themeColor}-500`} />
@@ -104,15 +104,15 @@ const UpdateAppointment: React.FC = () => {
             inputClass="primary-input"
           />
         </div>
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-2 rounded-xl bg-neutral-50 p-4 dark:bg-neutral-950">
           {date && (
             <p className="text-gray-600 dark:text-gray-300 text-base">
-              📅 تاریخ انتخاب شده: {date.toLocaleDateString("fa-IR")}
+              تاریخ انتخاب شده: {date.toLocaleDateString("fa-IR")}
             </p>
           )}
           {time && (
             <p className="text-gray-600 dark:text-gray-300 text-base">
-              ⏰ ساعت انتخاب شده:{" "}
+              ساعت انتخاب شده:{" "}
               {`${String(time.hour).padStart(2, "0")}:${String(
                 time.minute
               ).padStart(2, "0")}:00`}
@@ -123,7 +123,7 @@ const UpdateAppointment: React.FC = () => {
           <Button onClick={handleUpdateAppointment}>بروزرسانی</Button>
           <button
             onClick={() => navigate("/appointments-list")}
-            className="py-2 px-4 rounded-full bg-white border border-red-500 hover:bg-red-500 text-red-500 hover:text-white transition dark:bg-red-500 dark:text-white"
+            className="rounded-xl border border-neutral-200 bg-white px-4 py-3 font-semibold text-gray-700 transition hover:bg-neutral-100 dark:border-neutral-700 dark:bg-neutral-900 dark:text-gray-200"
           >
             لغو
           </button>

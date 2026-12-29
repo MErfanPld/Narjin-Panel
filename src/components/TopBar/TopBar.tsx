@@ -15,7 +15,7 @@ import { useMarkAllNotificationsRead } from "../../hooks/notifications/useMarkAl
 import { useDeleteNotification } from "../../hooks/notifications/useDeleteNotification";
 import { AppNotification } from "../../types/notifications";
 import Dots from "../Dots/Dots";
-import { themeGradientBar, themeText } from "../../utils/themeClasses";
+import { themeText } from "../../utils/themeClasses";
 import { useUserType } from "../../context/UserTypeContext";
 
 /* -------------------------------------------------------------------------- */
@@ -272,13 +272,13 @@ const TopBar: React.FC = () => {
 
   return (
     <motion.header
-      className={`topbar-motion-fix sticky top-0 z-30 mb-4 flex items-center justify-between rounded-2xl px-3 py-2.5 shadow-lg ${themeGradientBar[themeColor]}`}
+      className="nr-topbar topbar-motion-fix sticky top-0 z-30 mx-auto mb-4 flex max-w-xl items-center justify-between gap-1 rounded-2xl px-2.5 py-2"
       initial={{ y: -24, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.4, ease: "easeOut" }}
     >
       {/* راست: منو + تم + تنظیمات رنگ + اعلان */}
-      <div className="flex items-center gap-1">
+      <div className="order-2 flex shrink-0 items-center gap-0.5">
         <SidebarToggleButton />
 
         {/* فقط آیکون تغییر تم (خورشید / ماه) */}
@@ -288,7 +288,7 @@ const TopBar: React.FC = () => {
           type="button"
           id="settings"
           onClick={() => navigate("/settings")}
-          className="flex h-10 w-10 items-center justify-center rounded-xl text-white/95 transition hover:bg-white/15 active:scale-95"
+          className="flex h-9 w-9 items-center justify-center rounded-xl border border-transparent text-gray-700 transition hover:border-gray-200 hover:bg-gray-100 active:scale-95 dark:text-gray-200 dark:hover:border-gray-700 dark:hover:bg-gray-800"
           aria-label="تنظیمات"
         >
           <IoSettingsOutline size={22} />
@@ -298,29 +298,29 @@ const TopBar: React.FC = () => {
           type="button"
           id="notif"
           onClick={() => setIsNotifOpen(true)}
-          className="relative flex h-10 w-10 items-center justify-center rounded-xl text-white/95 transition hover:bg-white/15 active:scale-95"
+          className="relative flex h-9 w-9 items-center justify-center rounded-xl border border-transparent text-gray-700 transition hover:border-gray-200 hover:bg-gray-100 active:scale-95 dark:text-gray-200 dark:hover:border-gray-700 dark:hover:bg-gray-800"
           aria-label="اعلان‌ها"
         >
           <IoNotificationsOutline size={22} />
           {unreadCount > 0 && (
-            <span className="absolute left-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-bold text-white ring-2 ring-white/30">
+            <span className="absolute left-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-bold text-white ring-2 ring-white dark:ring-gray-900">
               {unreadCount > 9 ? "9+" : unreadCount}
             </span>
           )}
         </button>
       </div>
 
-      <div className="flex items-center gap-2.5">
-        <div className="hidden text-left sm:block">
+      <div className="order-1 flex min-w-0 flex-row-reverse items-center gap-1.5">
+        <div className="min-w-0 text-right">
           <p
-            className="text-2xl font-bold leading-none text-white"
+            className={`truncate text-lg font-bold leading-none ${themeText[themeColor]}`}
             style={{ fontFamily: "IranNastaliq, mainFont, sans-serif" }}
           >
             نارژین
           </p>
-          <p className="mt-0.5 text-[10px] text-white/70">سالن زیبایی</p>
+          <p className="mt-1 truncate text-[9px] text-gray-500 dark:text-gray-400">پنل نارژین</p>
         </div>
-        <div className="h-11 w-11 overflow-hidden rounded-full border-2 border-white/40 bg-white/20 shadow-inner">
+        <div className="size-10 shrink-0 overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-gray-700">
           <img
             src={logoSrc}
             alt="نارژین"

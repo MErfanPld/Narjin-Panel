@@ -190,15 +190,15 @@ const ChangePassword: React.FC = () => {
   return (
     <section
       dir="rtl"
-      className="flex min-h-dvh flex-col bg-gray-50 p-4 dark:bg-gray-900"
+      className="flex h-dvh overflow-y-auto flex-col nr-auth-page p-4"
     >
       <PageBar title="رمز عبور جدید" handleClick={handleBack} />
 
       <div className="mx-auto mt-6 flex w-full max-w-sm flex-1 flex-col">
-        <div className="rounded-2xl border border-gray-100 bg-white p-6 shadow-lg dark:border-gray-700 dark:bg-gray-800">
+        <div className="nr-auth-card p-5">
           <form
             onSubmit={handleSubmit}
-            className="flex flex-col gap-6"
+            className="flex flex-col gap-5"
             noValidate
             aria-busy={resetMutation.isPending}
           >

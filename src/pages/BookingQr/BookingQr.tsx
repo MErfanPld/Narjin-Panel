@@ -191,17 +191,17 @@ const BookingQr: React.FC = () => {
 
   return (
     <div className="mx-auto max-w-md space-y-5 pb-24">
-      <header>
-        <PageTitle title="کد QR رزرو" />
+      <header className="rounded-3xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-900 sm:p-5">
+        <p className="mb-1 text-[11px] font-medium tracking-wide text-gray-500 dark:text-gray-400">رزرو آنلاین</p><PageTitle title="کد QR رزرو" />
         <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
           مشتریان با اسکن این کد وارد صفحه رزرو سالن شما می‌شوند.
         </p>
       </header>
 
-      <div className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm dark:border-gray-700 dark:bg-gray-800">
+      <div className="overflow-hidden rounded-3xl border border-gray-200 bg-white shadow-sm dark:border-gray-700 dark:bg-gray-900">
         {/* Business header */}
         <div
-          className={`flex items-center gap-3 px-4 py-3 ${themeBgSoft[themeColor]}`}
+          className={`flex items-center gap-3 border-b border-gray-200 px-4 py-4 dark:border-gray-700 bg-gray-50 dark:bg-gray-800`}
         >
           <div className="shrink-0">
             {logoSrc ? (
@@ -236,18 +236,18 @@ const BookingQr: React.FC = () => {
         {/* QR stage */}
         <div className="flex flex-col items-center gap-5 p-6">
           {data.qr_image_base64 ? (
-            <div className="rounded-2xl border border-gray-100 bg-white p-3 shadow-sm dark:border-gray-700 dark:bg-gray-900">
+            <div className="rounded-2xl border border-gray-200 bg-white p-3 shadow-sm">
               <img
                 src={data.qr_image_base64}
                 alt="کد QR رزرو"
                 width={248}
                 height={248}
-                className="h-62 w-62 rounded-lg object-contain"
+                className="h-auto w-full max-w-[248px] rounded-lg object-contain"
                 draggable={false}
               />
             </div>
           ) : (
-            <div className="flex h-68 w-68 flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-gray-300 text-sm text-gray-400 dark:border-gray-600">
+            <div className="flex aspect-square w-full max-w-[248px] flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-gray-300 text-sm text-gray-400 dark:border-gray-600">
               <FaQrcode size={32} className="opacity-40" />
               <span>بدون تصویر QR</span>
             </div>
@@ -257,6 +257,7 @@ const BookingQr: React.FC = () => {
             QR را روی میز پذیرش یا ویترین قرار دهید
           </p>
 
+          <h2 className="self-start text-sm font-bold text-gray-900 dark:text-white">لینک مستقیم رزرو</h2>
           {/* URL row */}
           <div className="w-full">
             <div className="flex items-center justify-between gap-2 rounded-xl border border-gray-100 bg-gray-50 px-3 py-2.5 dark:border-gray-700 dark:bg-gray-900/60">

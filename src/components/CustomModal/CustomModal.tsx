@@ -88,10 +88,10 @@ const CustomModal: React.FC<ModalProps> = ({
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className={`relative z-10 flex max-h-[90dvh] w-full flex-col overflow-hidden rounded-t-2xl bg-white shadow-2xl dark:bg-gray-800 sm:rounded-2xl ${sizeClass[size]}`}
+        className={`relative z-10 flex max-h-[90dvh] w-full flex-col overflow-hidden rounded-t-3xl border border-gray-200 bg-white shadow-2xl dark:border-gray-700 dark:bg-gray-900 sm:rounded-2xl ${sizeClass[size]}`}
         style={{ animation: "modalEnter 0.28s ease-out forwards" }}
       >
-        <div className="flex shrink-0 items-center justify-between border-b border-gray-100 px-5 py-4 dark:border-gray-700">
+        <div className="flex shrink-0 items-center justify-between border-b border-gray-100 px-4 py-4 dark:border-gray-700">
           <h3
             id={titleId}
             className="text-base font-bold text-gray-900 dark:text-white"
@@ -101,7 +101,7 @@ const CustomModal: React.FC<ModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl p-1.5 text-gray-400 transition hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-gray-700 dark:hover:text-gray-200"
+            className="grid min-h-10 min-w-10 place-items-center rounded-xl p-2 text-gray-500 transition hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-gray-700 dark:hover:text-gray-200"
             aria-label="بستن"
           >
             <svg
@@ -120,7 +120,7 @@ const CustomModal: React.FC<ModalProps> = ({
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto overscroll-contain px-5 py-4">
+        <div className="flex-1 overflow-y-auto overscroll-contain px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-4">
           {children}
         </div>
       </div>
@@ -130,6 +130,7 @@ const CustomModal: React.FC<ModalProps> = ({
           from { opacity: 0; transform: translateY(16px) scale(0.98); }
           to   { opacity: 1; transform: translateY(0) scale(1); }
         }
+        @media (prefers-reduced-motion: reduce) { [role=dialog] { animation-duration: 0.01ms !important; } }
       `}</style>
     </div>,
     document.body,

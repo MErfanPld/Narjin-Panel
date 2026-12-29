@@ -9,7 +9,7 @@ import {
   useBusinessMe,
   useUpdateBusinessLogo,
 } from "../../hooks/business/useBusinessMe";
-import { mediaUrl, themeBgSoft, themeText } from "../../utils/themeClasses";
+import { mediaUrl, themeBgSoft, themeText, themeBgSolid } from "../../utils/themeClasses";
 import { useThemeColor } from "../../context/ThemeColor";
 
 const BusinessLogo: React.FC = () => {
@@ -53,18 +53,19 @@ const BusinessLogo: React.FC = () => {
   const currentLogo = preview || mediaUrl(business?.logo);
 
   return (
-    <div className="mx-auto max-w-md space-y-5 p-4 pb-24">
-      <div>
+    <div className="mx-auto max-w-md space-y-4 pb-24">
+      <header className="rounded-3xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-900 sm:p-5">
+        <p className="mb-1 text-[11px] font-medium tracking-wide text-gray-500 dark:text-gray-400">هویت بصری سالن</p>
         <PageTitle title="لوگوی سالن" />
         <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
           این لوگو در مرکز کد QR رزرو نمایش داده می‌شود
         </p>
-      </div>
+      </header>
 
-      <div className="flex flex-col items-center gap-5 rounded-2xl border border-gray-100 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+      <div className="flex flex-col items-center gap-5 rounded-3xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-700 dark:bg-gray-900">
         <div className="relative">
           <div
-            className={`flex h-28 w-28 items-center justify-center overflow-hidden rounded-full border-4 border-white shadow-md ${themeBgSoft[themeColor]}`}
+            className={`flex h-32 w-32 items-center justify-center overflow-hidden rounded-full border-4 border-white shadow-md ${themeBgSoft[themeColor]}`}
           >
             {business?.logo || preview ? (
               <img
@@ -80,7 +81,7 @@ const BusinessLogo: React.FC = () => {
             type="button"
             onClick={() => fileRef.current?.click()}
             disabled={updateMut.isPending || !business?.id}
-            className={`absolute bottom-0 left-0 flex h-9 w-9 items-center justify-center rounded-full bg-${themeColor}-500 text-white shadow-md disabled:opacity-50`}
+            className={`absolute bottom-0 left-0 flex h-9 w-9 items-center justify-center rounded-full ${themeBgSolid[themeColor]} text-white shadow-md disabled:opacity-50`}
             aria-label="تغییر لوگو"
           >
             <FaCamera size={14} />
@@ -92,10 +93,11 @@ const BusinessLogo: React.FC = () => {
             {business?.name ?? "سالن شما"}
           </p>
           <p className="text-xs text-gray-500" dir="ltr">
-            id: {business?.id} · code: {business?.random_code}
+            {business?.random_code}
           </p>
         </div>
 
+        <p className="rounded-xl bg-gray-50 p-3 text-xs leading-6 text-gray-600 dark:bg-gray-800 dark:text-gray-300">تصویری واضح و ساده انتخاب کنید تا در ابعاد کوچک QR خوانا باشد.</p>
         <input
           ref={fileRef}
           type="file"

@@ -130,7 +130,7 @@ const PaymentCard: React.FC<PaymentCardProps> = ({
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.96 }}
       transition={{ delay, duration: 0.3 }}
-      className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm transition-shadow hover:shadow-md dark:border-gray-700 dark:bg-gray-800"
+      className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm transition-shadow hover:shadow-md dark:border-gray-700 dark:bg-gray-900"
     >
       <div className="flex flex-col gap-4 p-4 sm:flex-row">
         {/* Receipt images are private: retrieve only after an authorized click. */}
@@ -389,9 +389,9 @@ const ManualPayments: React.FC = () => {
   return (
     <div className="mx-auto max-w-3xl space-y-5 pb-24">
       {/* Header */}
-      <header>
+      <header className="rounded-3xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-900 sm:p-5">
         <div className="flex items-center justify-between gap-3">
-          <div>
+          <div><p className="mb-1 text-[11px] font-medium tracking-wide text-gray-500 dark:text-gray-400">مدیریت مالی</p>
             <div className="flex items-center gap-2">
               <PageTitle title="فیش‌های پرداخت دستی" />
               {counts.all > 0 && (
@@ -431,9 +431,14 @@ const ManualPayments: React.FC = () => {
         )}
       </header>
 
+      <div className="grid grid-cols-3 gap-2 w-full">
+        <div className="min-w-0 rounded-2xl border border-gray-200 bg-white p-3 shadow-sm dark:border-gray-700 dark:bg-gray-900"><p className="text-xs font-medium text-gray-500 dark:text-gray-400">در انتظار</p><p className="mt-2 text-xl font-extrabold tabular-nums text-amber-700 dark:text-amber-300">{faNum(counts.pending)}</p></div>
+        <div className="min-w-0 rounded-2xl border border-gray-200 bg-white p-3 shadow-sm dark:border-gray-700 dark:bg-gray-900"><p className="text-xs font-medium text-gray-500 dark:text-gray-400">تأیید شده</p><p className="mt-2 text-xl font-extrabold tabular-nums text-emerald-700 dark:text-emerald-300">{faNum(counts.approved)}</p></div>
+        <div className="min-w-0 rounded-2xl border border-gray-200 bg-white p-3 shadow-sm dark:border-gray-700 dark:bg-gray-900"><p className="text-xs font-medium text-gray-500 dark:text-gray-400">رد شده</p><p className="mt-2 text-xl font-extrabold tabular-nums text-rose-700 dark:text-rose-300">{faNum(counts.rejected)}</p></div></div>
+      <h2 className="text-sm font-bold text-gray-900 dark:text-white">رسیدهای واریز</h2>
       {/* Filters */}
       {counts.all > 0 && (
-        <div className="flex flex-wrap gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] scrollbar-none [&::-webkit-scrollbar]:hidden">
+        <div className="flex flex-wrap gap-2 rounded-2xl border border-gray-200 bg-white p-3 dark:border-gray-700 dark:bg-gray-900 overflow-x-auto pb-3 [-ms-overflow-style:none] scrollbar-none [&::-webkit-scrollbar]:hidden">
           {FILTERS.map((f) => {
             const active = filter === f.key;
             const count = counts[f.key];

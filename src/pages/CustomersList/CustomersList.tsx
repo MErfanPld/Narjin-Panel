@@ -87,7 +87,7 @@ const Avatar: React.FC<{
 /* -------------------------------------------------------------------------- */
 
 const CustomerSkeleton: React.FC = () => (
-  <div className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+  <div className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-900">
     <div className="flex items-center gap-3">
       <div className="h-12 w-12 animate-pulse rounded-full bg-gray-200 dark:bg-gray-700" />
       <div className="flex-1 space-y-2">
@@ -140,12 +140,12 @@ const CustomerCard: React.FC<CustomerCardProps> = ({
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay, duration: 0.3 }}
       whileHover={{ y: -2 }}
-      className="group"
+      className="group rounded-2xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-900"
     >
       <button
         type="button"
         onClick={onClick}
-        className={`w-full rounded-2xl border border-gray-100 bg-white p-4 text-right shadow-sm outline-none transition hover:shadow-md focus:ring-2 dark:border-gray-700 dark:bg-gray-800 ${themeRing[themeColor]}`}
+        className={`w-full rounded-xl text-right outline-none focus:ring-2 ${themeRing[themeColor]}`}
         aria-label={`مشتری ${fullName}`}
       >
         <div className="flex items-center gap-3">
@@ -167,6 +167,7 @@ const CustomerCard: React.FC<CustomerCardProps> = ({
             </div>
           </div>
         </div>
+      </button>
 
         <div className="mt-3 flex items-center justify-between gap-2 border-t border-gray-100 pt-3 dark:border-gray-700">
           <div
@@ -185,12 +186,9 @@ const CustomerCard: React.FC<CustomerCardProps> = ({
             >
               <FaPhoneAlt size={12} />
             </a>
-            <span className="flex h-8 w-8 items-center justify-center text-gray-300 transition group-hover:text-gray-500">
-              <FaChevronLeft size={11} />
-            </span>
+            <button type="button" onClick={onClick} aria-label={`جزئیات ${fullName}`} className="flex h-9 w-9 items-center justify-center rounded-lg border border-gray-200 text-gray-500 transition hover:bg-gray-100 dark:border-gray-700 dark:hover:bg-gray-800"><FaChevronLeft size={11} /></button>
           </div>
         </div>
-      </button>
     </motion.div>
   );
 };
@@ -278,8 +276,9 @@ const CustomersList: React.FC = () => {
 
   return (
     <div className="mx-auto max-w-5xl space-y-5 pb-24">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="rounded-3xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-900 sm:p-5 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
+          <p className="mb-1 text-[11px] font-medium tracking-wide text-gray-500 dark:text-gray-400">ارتباط با مشتریان</p>
           <div className="flex items-center gap-2">
             <PageTitle title="مشتریان من" />
             {total > 0 && (
@@ -323,6 +322,7 @@ const CustomersList: React.FC = () => {
         </div>
       </div>
 
+      <div className="flex items-center justify-between gap-2"><h2 className="text-sm font-bold text-gray-900 dark:text-white">فهرست مشتریان</h2><span className="text-xs text-gray-500 dark:text-gray-400">{faNum(shown)} مورد</span></div>
       {shown === 0 ? (
         <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-gray-300 py-16 text-center dark:border-gray-600">
           <div

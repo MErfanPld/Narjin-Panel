@@ -121,7 +121,7 @@ const SplashScreen: React.FC = () => {
       {showSplash && (
         <motion.div
           key="splash"
-          className="flex items-center justify-center h-screen w-screen fixed top-0 left-0 z-50 overflow-hidden"
+          className="nr-auth-page flex h-dvh w-full flex-col items-center justify-center fixed inset-0 z-50 overflow-hidden"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -129,7 +129,7 @@ const SplashScreen: React.FC = () => {
         >
           {/* Animated Gradient Background */}
           <motion.div
-            className="absolute inset-0"
+            className="absolute inset-0 opacity-20 dark:opacity-0"
             animate={{
               background: [
                 `linear-gradient(45deg, ${colors[400]}, ${colors[600]}, ${colors[300]})`,
@@ -151,7 +151,7 @@ const SplashScreen: React.FC = () => {
 
           {/* Wave effect overlay */}
           <motion.div
-            className="absolute inset-0 opacity-30"
+            className="absolute inset-0 opacity-15 dark:opacity-5"
             animate={{
               x: ["-100%", "100%"],
             }}
@@ -170,8 +170,8 @@ const SplashScreen: React.FC = () => {
           {/* Logo */}
           <motion.img
             src={logoSrc}
-            alt="Logo"
-            className="w-44 h-44 object-contain rounded-full border-4 shadow-xl relative z-10"
+            alt="نارژین"
+            className="size-32 object-contain rounded-3xl bg-white border border-gray-200 shadow-xl relative z-10"
             initial={{ scale: 0, rotate: -180, opacity: 0 }}
             animate={{
               scale: [1.2, 1],
@@ -194,6 +194,7 @@ const SplashScreen: React.FC = () => {
               boxShadow: `0 20px 25px -5px rgba(0, 0, 0, 0.3), 0 10px 10px -5px rgba(0, 0, 0, 0.2)`,
             }}
           />
+          <div className="relative z-10 mt-6 text-center"><h1 className="text-2xl font-bold">نارژین</h1><p className="mt-2 text-sm text-gray-500 dark:text-gray-400">مدیریت و رزرو سالن زیبایی</p></div>
         </motion.div>
       )}
     </AnimatePresence>

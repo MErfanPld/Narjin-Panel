@@ -106,10 +106,9 @@ const UpdateSlots: React.FC = () => {
   }
 
   return (
-    <div className="mx-auto max-w-md space-y-6 p-4 pb-10">
-      <h1 className="text-center text-2xl font-bold text-gray-800 dark:text-white">
-        ویرایش زمان
-      </h1>
+    <div className="mx-auto max-w-xl space-y-5 pb-10 pt-2">
+      <header><p className="mb-1 text-xs font-semibold text-emerald-700 dark:text-emerald-300">برنامه کاری · زمان‌های آزاد</p><h1 className="text-2xl font-bold text-gray-800 dark:text-white">ویرایش زمان</h1><p className="mt-2 text-sm text-gray-500 dark:text-gray-400">تاریخ، ساعت، سرویس و وضعیت رزروپذیری را تنظیم کنید.</p></header>
+      <div className="space-y-5 rounded-[1.4rem] border border-neutral-200 bg-white p-5 shadow-sm dark:border-neutral-800 dark:bg-neutral-900">
 
       <PersianDayPicker
         label="تاریخ"
@@ -143,7 +142,7 @@ const UpdateSlots: React.FC = () => {
         </select>
       </div>
 
-      <label className="flex cursor-pointer items-center gap-2 rounded-xl bg-gray-100 px-3 py-2.5 dark:bg-gray-800">
+      <label className="flex cursor-pointer items-center gap-2 rounded-xl border border-neutral-200 bg-neutral-50 px-4 py-3 dark:border-neutral-700 dark:bg-neutral-950">
         <input
           type="checkbox"
           id="is_available"
@@ -156,6 +155,7 @@ const UpdateSlots: React.FC = () => {
         </span>
       </label>
 
+      </div>
       <div className="flex gap-3">
         <Button
           type="button"

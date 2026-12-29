@@ -17,18 +17,18 @@ const Auth: React.FC = () => {
 
   return (
     <section
-      className="relative flex min-h-screen w-screen items-center justify-center overflow-y-auto overflow-x-hidden py-6"
+      className="relative flex h-dvh w-full items-center justify-center overflow-y-auto overflow-x-hidden py-6"
       id="auth_bg"
     >
       {/* Soft overlay content card */}
       <motion.div
-        className="relative z-10 mx-4 w-full max-w-md rounded-3xl border border-white/20 bg-black/40 p-8 text-center shadow-2xl backdrop-blur-md"
+        className="relative z-10 mx-4 w-full max-w-md rounded-3xl border border-white/20 bg-black/60 p-6 text-center shadow-2xl backdrop-blur-md"
         initial={{ opacity: 0, y: 24 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
       >
         <motion.div
-          className={`mx-auto mb-4 h-20 w-20 overflow-hidden sm:mb-6 sm:h-28 sm:w-28 rounded-full border-2 border-${themeColor}-300 bg-${themeColor}-100 shadow-lg`}
+          className={`mx-auto mb-4 h-20 w-20 overflow-hidden sm:mb-6 sm:h-28 sm:w-28 rounded-2xl border-2 border-${themeColor}-300 bg-${themeColor}-100 shadow-lg`}
           initial={{ scale: 0.9 }}
           animate={{ scale: [1, 1.04, 1] }}
           transition={{ duration: 2.5, repeat: Infinity, ease: "easeInOut" }}
@@ -54,7 +54,7 @@ const Auth: React.FC = () => {
           <button
             type="button"
             onClick={() => navigate("/register")}
-            className="h-12 w-full rounded-full border-2 border-white/40 bg-transparent text-base font-medium text-white transition hover:bg-white/10"
+            className="h-12 w-full rounded-2xl border-2 border-white/40 bg-transparent text-base font-medium text-white transition hover:bg-white/10"
           >
             ساخت حساب جدید
           </button>

@@ -45,12 +45,12 @@ const RoleAuthentication = () => {
   };
 
   return (
-    <div className="bg-gray-50 dark:bg-gray-900 flex flex-col items-center justify-center p-4 min-h-full">
-      <div className="bg-white dark:bg-gray-800 rounded-full p-2 flex justify-center items-center my-6">
+    <div className="nr-auth-page flex min-h-full flex-col items-center justify-center px-4 py-5">
+      <div className="nr-auth-card flex justify-center items-center p-2 my-3">
         <img
           src="/images/logo-main.png"
           alt="Logo"
-          className="w-40 h-40 object-contain rounded-full shadow-xl border border-primary-green-500"
+          className="size-20 object-contain rounded-2xl border border-primary-green-200"
         />
       </div>
 
@@ -60,8 +60,8 @@ const RoleAuthentication = () => {
         variants={containerVariants}
         className="w-full max-w-3xl"
       >
-        <motion.div variants={itemVariants} className="text-center mb-10">
-          <div className="inline-block p-4 bg-primary-green-100 dark:bg-primary-green-900/40 rounded-full mb-4">
+        <motion.div variants={itemVariants} className="text-center mb-6">
+          <div className="inline-block p-4 bg-primary-green-100 dark:bg-gray-800 rounded-full mb-4">
             <svg
               className="w-12 h-12 text-primary-green-600 dark:text-primary-green-400"
               fill="none"
@@ -76,10 +76,10 @@ const RoleAuthentication = () => {
               />
             </svg>
           </div>
-          <h1 className="text-3xl md:text-4xl font-extrabold text-gray-800 dark:text-white tracking-tight">
+          <h1 className="text-2xl md:text-3xl font-extrabold text-gray-800 dark:text-white tracking-tight">
             انتخاب نقش کاربری
           </h1>
-          <p className="text-gray-500 dark:text-gray-300 mt-2 text-lg">
+          <p className="text-gray-500 dark:text-gray-300 mt-2 text-sm">
             لطفاً نوع کاربری خود را انتخاب کنید
           </p>
           <div className="w-24 h-1 bg-primary-green-500 mx-auto mt-4 rounded-full" />
@@ -87,15 +87,19 @@ const RoleAuthentication = () => {
 
         <motion.div
           variants={containerVariants}
-          className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10"
+          className="grid grid-cols-1 md:grid-cols-2 gap-5 mb-6"
         >
           {/* Customer */}
           <motion.div
             variants={itemVariants}
+            role="button"
+            tabIndex={0}
+            aria-pressed={selectedType === "customer"}
+            onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); handleSelect("customer"); } }}
             onClick={() => handleSelect("customer")}
-            className={`relative rounded-2xl border-2 p-6 cursor-pointer shadow-sm hover:shadow-md transition-all duration-200 ${
+            className={`relative rounded-2xl border-2 p-5 cursor-pointer shadow-sm hover:shadow-md transition-all duration-200 ${
               selectedType === "customer"
-                ? "border-primary-green-500 bg-primary-green-100 dark:bg-primary-green-900/30"
+                ? "border-primary-green-500 bg-primary-green-100 dark:bg-gray-800"
                 : "border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800"
             }`}
           >
@@ -115,9 +119,9 @@ const RoleAuthentication = () => {
               </div>
             )}
             <div className="flex flex-col items-center text-center">
-              <div className="w-20 h-20 bg-blue-100 dark:bg-blue-900/40 rounded-full flex items-center justify-center mb-4">
+              <div className="w-14 h-14 bg-blue-100 dark:bg-blue-900/40 rounded-full flex items-center justify-center mb-4">
                 <svg
-                  className="w-10 h-10 text-primary-green-600 dark:text-primary-green-400"
+                  className="w-7 h-7 text-primary-green-600 dark:text-primary-green-400"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
@@ -147,10 +151,14 @@ const RoleAuthentication = () => {
           {/* Owner */}
           <motion.div
             variants={itemVariants}
+            role="button"
+            tabIndex={0}
+            aria-pressed={selectedType === "owner"}
+            onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); handleSelect("owner"); } }}
             onClick={() => handleSelect("owner")}
-            className={`relative rounded-2xl border-2 p-6 cursor-pointer shadow-sm hover:shadow-md transition-all duration-200 ${
+            className={`relative rounded-2xl border-2 p-5 cursor-pointer shadow-sm hover:shadow-md transition-all duration-200 ${
               selectedType === "owner"
-                ? "border-primary-green-500 bg-primary-green-100 dark:bg-primary-green-900/30"
+                ? "border-primary-green-500 bg-primary-green-100 dark:bg-gray-800"
                 : "border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800"
             }`}
           >
@@ -170,9 +178,9 @@ const RoleAuthentication = () => {
               </div>
             )}
             <div className="flex flex-col items-center text-center">
-              <div className="w-20 h-20 bg-indigo-100 dark:bg-indigo-900/40 rounded-full flex items-center justify-center mb-4">
+              <div className="w-14 h-14 bg-indigo-100 dark:bg-indigo-900/40 rounded-full flex items-center justify-center mb-4">
                 <svg
-                  className="w-10 h-10 text-primary-green-600 dark:text-primary-green-400"
+                  className="w-7 h-7 text-primary-green-600 dark:text-primary-green-400"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
@@ -207,7 +215,7 @@ const RoleAuthentication = () => {
           <button
             onClick={handleConfirm}
             disabled={!selectedType || isSubmitting}
-            className={`relative w-full md:w-auto px-12 py-4 rounded-2xl font-bold text-white text-lg shadow-lg transition-all duration-200 ${
+            className={`relative w-full md:w-auto px-12 py-4 rounded-2xl font-bold text-white text-sm shadow-sm transition-all duration-200 ${
               selectedType
                 ? "bg-primary-green-600 hover:bg-primary-green-700"
                 : "bg-gray-300 dark:bg-gray-600 cursor-not-allowed"

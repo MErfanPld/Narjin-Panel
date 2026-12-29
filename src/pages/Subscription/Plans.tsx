@@ -58,23 +58,23 @@ const splitFeatures = (
 const formatPrice = (price: number) => price.toLocaleString("fa-IR");
 
 const PlansSkeleton: React.FC = () => (
-  <div className="space-y-5" aria-busy="true">
+  <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3" aria-busy="true">
     {[0, 1, 2].map((i) => (
       <div
         key={i}
-        className="flex animate-pulse flex-col gap-5 rounded-3xl border border-gray-100 bg-white p-6 md:flex-row dark:border-gray-700 dark:bg-gray-900"
+        className="flex animate-pulse flex-col gap-5 rounded-2xl border border-gray-200 bg-white p-6 dark:border-gray-800 dark:bg-gray-950"
       >
-        <div className="space-y-3 md:w-56">
+        <div className="space-y-3 w-full">
           <div className="h-5 w-24 rounded bg-gray-200 dark:bg-gray-700" />
           <div className="h-10 w-32 rounded bg-gray-200 dark:bg-gray-700" />
           <div className="h-3 w-20 rounded bg-gray-100 dark:bg-gray-700/60" />
         </div>
-        <div className="grid flex-1 gap-2.5 sm:grid-cols-2">
+        <div className="grid flex-1 gap-2.5">
           {[0, 1, 2, 3].map((j) => (
             <div key={j} className="h-4 w-full rounded bg-gray-100 dark:bg-gray-700/60" />
           ))}
         </div>
-        <div className="h-11 rounded-xl bg-gray-200 md:w-44 md:self-center dark:bg-gray-700" />
+        <div className="h-11 rounded-xl bg-gray-200 dark:bg-gray-700" />
       </div>
     ))}
   </div>
@@ -103,42 +103,42 @@ const PlanCard: React.FC<PlanCardProps> = ({
       : null;
 
   const surface = featured
-    ? `bg-white dark:bg-gray-900 ring-2 ${themeBorder[themeColor]} shadow-xl shadow-black/5`
-    : "bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 shadow-sm";
+    ? `bg-white dark:bg-gray-950 ring-2 ${themeBorder[themeColor]} shadow-lg shadow-black/5`
+    : "bg-white dark:bg-gray-950 border border-gray-200 dark:border-gray-800 shadow-sm";
 
   return (
     <motion.article
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.35, ease: "easeOut" }}
-      className={`relative flex w-full flex-col gap-5 rounded-3xl p-5 transition-all duration-300 sm:p-6 md:flex-row md:items-stretch md:gap-6 ${surface} ${
+      className={`relative flex min-w-0 w-full flex-col gap-5 rounded-2xl p-5 transition-colors duration-300 sm:p-6 ${surface} ${
         selected ? "ring-2 ring-offset-2 ring-gray-900 dark:ring-gray-100" : ""
       }`}
       aria-label={`پلن ${plan.title}`}
     >
       {featured && (
         <div
-          className={`absolute -top-3 start-6 inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold text-white shadow-md ${themeBgSolid[themeColor]}`}
+          className={`self-start inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold text-white shadow-sm ${themeBgSolid[themeColor]}`}
         >
           <LuCrown size={12} />
           پیشنهادی
         </div>
       )}
 
-      <header className="md:w-56 md:shrink-0 md:border-e md:border-gray-100 md:pe-6 dark:md:border-gray-700">
+      <header className="min-w-0 rounded-xl bg-gray-50 p-4 dark:bg-gray-900">
         <h3 className="text-lg font-bold text-gray-900 dark:text-white">
           {plan.title}
         </h3>
 
-        <div className="mt-3 flex items-baseline gap-1.5">
+        <div className="mt-4 flex flex-wrap items-baseline gap-1.5">
           {plan.price === 0 ? (
-            <span className="text-4xl font-extrabold tracking-tight text-gray-900 dark:text-white">
+            <span className="text-3xl font-extrabold sm:text-4xl tracking-tight text-gray-900 dark:text-white">
               رایگان
             </span>
           ) : (
             <>
               <span
-                className={`text-4xl font-extrabold tracking-tight tabular-nums ${
+                className={`text-3xl font-extrabold sm:text-4xl tracking-tight tabular-nums ${
                   featured
                     ? themeText[themeColor]
                     : "text-gray-900 dark:text-white"
@@ -167,10 +167,10 @@ const PlanCard: React.FC<PlanCardProps> = ({
       </header>
 
       <div className="min-w-0 flex-1">
-        <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500">
-          شامل
+        <p className="mb-4 text-xs font-bold text-gray-600 dark:text-gray-300">
+          امکانات پلن
         </p>
-        <ul className="grid gap-x-6 gap-y-2.5 sm:grid-cols-2">
+        <ul className="grid gap-y-3">
           {included.map((row) => (
             <li key={row.id} className="flex items-start gap-2.5 text-sm">
               <span
@@ -235,9 +235,9 @@ const PlanCard: React.FC<PlanCardProps> = ({
         type="button"
         onClick={() => onSelect(plan)}
         aria-label={`انتخاب پلن ${plan.title}`}
-        className={`flex w-full items-center justify-center gap-1.5 rounded-xl px-4 py-3 text-sm md:w-44 md:shrink-0 md:self-center font-semibold transition hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 motion-reduce:transform-none ${
+        className={`mt-auto flex min-h-12 w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold transition hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 motion-reduce:transform-none ${
           featured
-            ? `text-white shadow-md ${themeBgSolid[themeColor]}`
+            ? `text-white shadow-sm ${themeBgSolid[themeColor]}`
             : "border border-gray-200 bg-white text-gray-800 hover:border-gray-300 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 dark:hover:bg-gray-700"
         }`}
       >
@@ -265,17 +265,17 @@ const Plans: React.FC = () => {
   };
 
   return (
-    <div className="mx-auto max-w-4xl space-y-8 px-1 pb-12 pt-2">
-      <header className="space-y-3 text-center">
+    <div className="mx-auto w-full max-w-7xl space-y-6 px-1 pb-12 pt-2">
+      <header className="space-y-3 rounded-2xl border border-gray-200 bg-white p-5 sm:p-7 dark:border-gray-800 dark:bg-gray-950">
         <PageTitle title="پلن‌ها و اشتراک" />
-        <p className="mx-auto max-w-lg text-sm leading-6 text-gray-500 dark:text-gray-400">
+        <p className="max-w-2xl text-sm leading-6 text-gray-500 dark:text-gray-400">
           {!panelOk
             ? "برای فعال‌سازی پنل، یک پلن انتخاب کنید."
             : "پلن فعلی را ارتقا دهید یا دوره جدیدی شروع کنید."}
         </p>
 
         {!panelOk && (
-          <div className="mx-auto inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1 text-xs font-medium text-amber-800 ring-1 ring-amber-200 dark:bg-amber-900/30 dark:text-amber-200 dark:ring-amber-800">
+          <div className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1 text-xs font-medium text-amber-800 ring-1 ring-amber-200 dark:bg-amber-900/30 dark:text-amber-200 dark:ring-amber-800">
             <LuSparkles size={12} />
             پنل شما در انتظار فعال‌سازی است
           </div>
@@ -294,7 +294,7 @@ const Plans: React.FC = () => {
           </p>
         </div>
       ) : (
-        <div className="space-y-6 pt-3">
+        <div className="grid items-stretch gap-4 md:grid-cols-2 xl:grid-cols-3">
           {(plans as PlanWithMeta[]).map((plan) => (
             <PlanCard
               key={plan.id}
@@ -309,7 +309,7 @@ const Plans: React.FC = () => {
       )}
 
       {plans.length > 0 && (
-        <section className="rounded-2xl border border-gray-200 bg-linear-to-br from-gray-50 to-white p-5 dark:border-gray-700 dark:from-gray-900 dark:to-gray-800">
+        <section className="rounded-2xl border border-gray-200 bg-white p-5 sm:p-6 dark:border-gray-800 dark:bg-gray-950">
           <p className="mb-3 text-sm font-semibold text-gray-800 dark:text-white">
             مراحل فعال‌سازی
           </p>

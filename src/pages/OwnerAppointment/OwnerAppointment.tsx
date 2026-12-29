@@ -13,7 +13,7 @@ import {
   FaTimes,
 } from "react-icons/fa";
 
-import PageTitle from "../../components/PageTitle/PageTitle";
+import { paymentText, cancellation } from "../../utils/booking";
 import Button from "../../components/Button/Button";
 import Dots from "../../components/Dots/Dots";
 import {
@@ -31,16 +31,16 @@ const statusMeta: Record<
   pending: {
     label: "در انتظار تأیید",
     className:
-      "bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200",
+      "bg-amber-100 text-amber-800 dark:bg-neutral-800 dark:text-amber-200",
   },
   confirmed: {
     label: "تأیید شده",
     className:
-      "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-200",
+      "bg-emerald-100 text-emerald-800 dark:bg-neutral-800 dark:text-emerald-200",
   },
   canceled: {
     label: "لغو شده",
-    className: "bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-200",
+    className: "bg-red-100 text-red-800 dark:bg-neutral-800 dark:text-red-200",
   },
 };
 
@@ -86,7 +86,7 @@ const OwnerAppointment: React.FC = () => {
     // Hard guard: never re-open canceled/confirmed as pending from client
     if (appt.status !== "pending" && !(appt.status === "confirmed" && status === "canceled")) return;
 
-    const msg = status === "confirmed" ? "نوبت تأیید شود؟" : "نوبت رد/لغو شود؟";
+    const msg = status === "confirmed" ? "نوبت تأیید شود؟" : cancellation(appt);
     if (!window.confirm(msg)) return;
 
     updateMut.mutate({ id: appt.id, payload: { status } });
@@ -103,7 +103,7 @@ const OwnerAppointment: React.FC = () => {
   if (isError || !appt) {
     return (
       <div className="mx-auto max-w-lg space-y-4 p-4 text-center">
-        <p className="rounded-2xl bg-red-50 p-4 text-red-600 dark:bg-red-900/20">
+        <p className="rounded-2xl bg-red-50 p-4 text-red-600 dark:bg-neutral-900">
           نوبت یافت نشد یا دسترسی ندارید
         </p>
         <div className="mx-auto flex w-full max-w-xs gap-2">
@@ -166,25 +166,25 @@ const OwnerAppointment: React.FC = () => {
   ];
 
   return (
-    <div className="mx-auto max-w-lg space-y-5 pb-28">
+    <div dir="rtl" className="mx-auto max-w-lg space-y-4 pb-20">
       <div className="flex items-center gap-3">
         <button
           type="button"
           onClick={() => navigate(-1)}
-          className="flex h-10 w-10 items-center justify-center rounded-xl text-gray-500 transition hover:bg-gray-100 dark:hover:bg-gray-800"
+          className="flex h-10 w-10 items-center justify-center rounded-xl text-gray-500 transition hover:bg-gray-100 dark:hover:bg-neutral-800"
           aria-label="بازگشت"
         >
           <FaArrowRight size={16} />
         </button>
         <div>
-          <PageTitle title="جزئیات نوبت" />
+          <h1 className="text-[1.35rem] font-extrabold text-[#173c34] dark:text-white">جزئیات نوبت</h1>
           <p className="text-xs text-gray-500">مدیریت نوبت مشتری</p>
         </div>
       </div>
 
-      <div className="flex items-center justify-between rounded-2xl border border-gray-100 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+      <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#dce4df] bg-white p-4 dark:border-neutral-700 dark:bg-[#181818]">
         <div>
-          <p className="text-xs text-gray-500">وضعیت</p>
+          <p className="text-xs text-gray-500 dark:text-neutral-400">وضعیت نوبت</p><p className="mt-1 break-words text-base font-bold">{appt.customer_name||"مشتری"}</p>
           <span
             className={`mt-1 inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ${st.className}`}
           >
@@ -198,19 +198,19 @@ const OwnerAppointment: React.FC = () => {
         </div>
       </div>
 
-      <div className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm dark:border-gray-700 dark:bg-gray-800">
-        <ul className="divide-y divide-gray-100 dark:divide-gray-700">
+      <div className="overflow-hidden rounded-2xl border border-[#dce4df] bg-white dark:border-neutral-700 dark:bg-[#181818]">
+        <h2 className="px-4 pt-4 pb-2 text-sm font-bold">اطلاعات نوبت</h2><ul className="divide-y divide-gray-100 dark:divide-neutral-700">
           {rows.map((row) => (
             <li key={row.label} className="flex items-center gap-3 px-4 py-3.5">
               <span
-                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${themeBgSoft[themeColor]} ${themeText[themeColor]}`}
+                className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${themeBgSoft[themeColor]} ${themeText[themeColor]} dark:!bg-neutral-800`}
               >
                 {row.icon}
               </span>
               <div className="min-w-0 flex-1">
                 <p className="text-xs text-gray-500">{row.label}</p>
                 <p
-                  className="truncate text-sm font-medium text-gray-900 dark:text-white"
+                  className="break-words text-sm font-medium text-gray-900 dark:text-white"
                   dir={row.dir}
                 >
                   {row.value || "—"}
@@ -221,6 +221,7 @@ const OwnerAppointment: React.FC = () => {
         </ul>
       </div>
 
+      {paymentText(appt)&&<div className="rounded-2xl border border-neutral-200 bg-white p-4 text-sm dark:border-neutral-700 dark:bg-[#181818]"><h2 className="mb-2 font-bold">وضعیت پرداخت</h2><p className="text-neutral-600 dark:text-neutral-300">{paymentText(appt)}</p></div>}
       {appt.package_booking && <PackageSchedule services={appt.package_booking.services}/>}
       {/* Only pending: confirm or reject. No restore / activate for canceled. */}
       {canDecide && (
@@ -229,10 +230,10 @@ const OwnerAppointment: React.FC = () => {
             type="button"
             disabled={updateMut.isPending}
             onClick={() => setStatus("canceled")}
-            className="flex items-center justify-center gap-2 rounded-xl bg-red-600 py-3 text-sm font-semibold text-white transition hover:bg-red-700 disabled:opacity-60"
+            className="flex min-h-12 items-center justify-center gap-2 rounded-xl border border-rose-200 bg-white py-3 text-sm font-semibold text-rose-700 transition hover:bg-rose-50 disabled:opacity-60 dark:border-neutral-700 dark:bg-neutral-900 dark:text-rose-300"
           >
             <FaTimes size={14} />
-            رد نوبت
+            {appt.status==="confirmed"?"لغو نوبت":"رد نوبت"}
           </button>
           <button
             type="button"
@@ -247,13 +248,13 @@ const OwnerAppointment: React.FC = () => {
       )}
 
       {appt.status === "confirmed" && (
-        <div className="rounded-2xl border border-dashed border-emerald-300 bg-emerald-50/60 py-5 text-center text-sm text-emerald-800 dark:border-emerald-700 dark:bg-emerald-900/20 dark:text-emerald-200">
-          این نوبت تأیید شده است و از این صفحه قابل تغییر نیست.
+        <div className="rounded-2xl border border-dashed border-emerald-300 bg-emerald-50/60 py-5 text-center text-sm text-emerald-800 dark:border-neutral-700 dark:bg-neutral-900 dark:text-emerald-200">
+          این نوبت تأیید شده است؛ فقط لغو آن مجاز است.
         </div>
       )}
 
       {appt.status === "canceled" && (
-        <div className="rounded-2xl border border-dashed border-red-300 bg-red-50/60 py-5 text-center text-sm text-red-800 dark:border-red-700 dark:bg-red-900/20 dark:text-red-200">
+        <div className="rounded-2xl border border-dashed border-red-300 bg-red-50/60 py-5 text-center text-sm text-red-800 dark:border-neutral-700 dark:bg-neutral-900 dark:text-red-200">
           این نوبت لغو شده است. امکان فعال‌سازی مجدد از پنل وجود ندارد.
         </div>
       )}

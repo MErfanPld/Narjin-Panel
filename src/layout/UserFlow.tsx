@@ -2,9 +2,9 @@ import { Outlet } from "react-router";
 
 const UserFlow = () => {
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div className="nr-shell min-h-dvh">
       <main
-        className="h-screen overflow-y-auto
+        className="h-dvh overflow-y-auto overflow-x-hidden
     [-webkit-overflow-scrolling:touch]
     [scrollbar-width:none]
     [&::-webkit-scrollbar]:hidden"

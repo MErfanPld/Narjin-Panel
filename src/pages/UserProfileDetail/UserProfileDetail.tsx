@@ -47,11 +47,11 @@ const UserProfileDetail: React.FC = () => {
 
   return (
     <>
-      <div className="flex items-center justify-center mt-12">
+      <div className="mx-auto w-full max-w-2xl px-1 pb-10 pt-2">
         {matchUser?.map((user) => (
           <div
             key={user.id}
-            className="bg-white dark:bg-gray-700 p-4 rounded-xl shadow-sm min-w-72"
+            className="w-full min-w-0 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-8 dark:border-gray-800 dark:bg-gray-950"
           >
             {isRemoveOpen && (
               <CustomModal
@@ -82,42 +82,44 @@ const UserProfileDetail: React.FC = () => {
               </CustomModal>
             )}
             <div
-              className={`w-32 h-32 flex items-center justify-center rounded-full mx-auto border-4 border-${themeColor}-500`}
+              className={`w-24 h-24 flex items-center justify-center rounded-2xl mx-auto border border-gray-200 bg-gray-50 dark:border-gray-700 dark:bg-gray-900`}
               id="rotation_profile"
             >
               {user?.image ? (
                 <img
                   src={user?.image}
                   alt="User Image"
-                  className="rounded-full object-cover w-full h-full"
+                  className="rounded-2xl object-cover w-full h-full"
                 />
               ) : (
                 <FaUser className="text-4xl text-gray-400" />
               )}
             </div>
-            <div className="mt-8 text-center flex flex-col gap-4">
+            <div className="mt-5 text-center flex flex-col gap-3">
               <h3 className="text-gray-800 dark:text-white text-lg font-semibold">
                 {user.first_name} {user.last_name}
               </h3>
               <span className="text-base text-gray-500 dark:text-gray-300 font-medium">
                 {user.phone_number}
               </span>
-              <span className={`text-base text-${themeColor}-500 font-medium`}>
+              <span className={`mx-auto rounded-lg bg-gray-100 px-3 py-1 text-sm text-${themeColor}-500 font-medium dark:bg-gray-900`}>
                 {user.is_owner ? "مدیر" : "کاربر"}
               </span>
-              <div className="flex flex-row items-center justify-between">
+              <div className="mt-3 flex flex-row items-center justify-center gap-3 border-t border-gray-100 pt-4 dark:border-gray-800">
                 <button
                   type="button"
-                  className="p-3 rounded-full bg-gray-100 dark:bg-gray-800 dark:border-none text-gray-600 dark:text-gray-300 shadow-md border border-gray-200 hover:opacity-50 transition-opacity"
+                  aria-label="ویرایش کاربر"
+                  className="min-h-11 min-w-11 p-3 rounded-xl bg-gray-100 dark:bg-gray-800 dark:border-none text-gray-600 dark:text-gray-300 shadow-sm border border-gray-200 hover:opacity-50 transition-opacity"
                 >
-                  <FaPen />
+                  <FaPen aria-hidden="true" />
                 </button>
                 <button
                   type="button"
-                  className="p-3 rounded-full bg-gray-100 dark:bg-gray-800 dark:border-none text-red-500 shadow-md border border-gray-200 hover:opacity-50 transition-opacity"
+                  aria-label="حذف کاربر"
+                  className="min-h-11 min-w-11 p-3 rounded-xl bg-gray-100 dark:bg-gray-800 dark:border-none text-red-500 shadow-sm border border-gray-200 hover:opacity-50 transition-opacity"
                   onClick={() => setIsRemoveOpen(true)}
                 >
-                  <FaTrash />
+                  <FaTrash aria-hidden="true" />
                 </button>
               </div>
             </div>

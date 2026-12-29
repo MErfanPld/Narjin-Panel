@@ -72,19 +72,20 @@ const Settings: React.FC = () => {
   }, []);
 
   return (
-    <div className="mx-auto max-w-lg space-y-6 px-1 pb-16 pt-2">
-      <header className="space-y-2">
+    <div className="mx-auto w-full max-w-4xl space-y-5 px-1 pb-16 pt-2">
+      <header className="space-y-2 rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-950">
         <PageTitle title="تنظیمات" />
         <p className="text-sm text-gray-500 dark:text-gray-400">
           امنیت حساب، ظاهر و اعلان‌ها
         </p>
       </header>
 
+      <div className="grid items-start gap-5 md:grid-cols-[200px_minmax(0,1fr)]">
       {/* Tabs */}
       {available.length > 1 && (
         <nav
           aria-label="بخش‌های تنظیمات"
-          className="flex gap-1 overflow-x-auto rounded-xl border border-gray-100 bg-white p-1 dark:border-gray-800 dark:bg-gray-900"
+          className="grid grid-cols-3 gap-1 rounded-2xl border border-gray-200 bg-white p-2 md:grid-cols-1 dark:border-gray-800 dark:bg-gray-950"
         >
           {available.map(({ id, label, icon: Icon }) => {
             const isActive = id === active;
@@ -94,13 +95,13 @@ const Settings: React.FC = () => {
                 type="button"
                 onClick={() => handleTabChange(id)}
                 aria-current={isActive ? "page" : undefined}
-                className={`flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-2 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-400 dark:focus-visible:ring-gray-500 ${
+                className={`flex min-h-12 min-w-0 items-center justify-center gap-2 rounded-xl px-2 py-3 text-xs font-semibold md:justify-start md:px-4 md:text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-400 dark:focus-visible:ring-gray-500 ${
                   isActive
                     ? "bg-gray-100 text-gray-900 dark:bg-gray-800 dark:text-white"
                     : "text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
                 }`}
               >
-                <Icon size={14} aria-hidden="true" />
+                <Icon size={19} aria-hidden="true" />
                 {label}
               </button>
             );
@@ -116,10 +117,12 @@ const Settings: React.FC = () => {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -6 }}
           transition={{ duration: 0.18 }}
+          className="min-w-0 rounded-2xl border border-gray-200 bg-white p-4 sm:p-6 dark:border-gray-800 dark:bg-gray-950"
         >
           {activeDef.render()}
         </motion.div>
       </AnimatePresence>
+      </div>
     </div>
   );
 };

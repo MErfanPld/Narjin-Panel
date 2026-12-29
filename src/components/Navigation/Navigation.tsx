@@ -2,13 +2,14 @@ import React, { useEffect, useMemo, useState } from "react";
 import { FaRegUser } from "react-icons/fa";
 import { GrHomeRounded } from "react-icons/gr";
 import { LuNotebookText } from "react-icons/lu";
-import { MdOutlineDesignServices, MdPeopleOutline } from "react-icons/md";
+import { MdOutlineDesignServices, MdPeopleOutline, MdMenu, MdOutlineCalendarMonth } from "react-icons/md";
 import { useLocation, useNavigate } from "react-router";
 import { useThemeColor } from "../../context/ThemeColor";
 import { useAcl } from "../../context/AclContext";
 import { useUserType } from "../../context/UserTypeContext";
 import { useAuth } from "../../context/AuthContext";
-import { themeText } from "../../utils/themeClasses";
+import { useSidebar } from "../../context/SidebarContext";
+import { themeText, themeBgSoft } from "../../utils/themeClasses";
 
 type Tab = {
   id: string;
@@ -24,6 +25,7 @@ const Navigation: React.FC = () => {
   const [isVisible, setIsVisible] = useState(true);
   const [lastScrollY, setLastScrollY] = useState(0);
   const navigate = useNavigate();
+  const {setIsSidebarOpen}=useSidebar();
   const location = useLocation();
   const { themeColor } = useThemeColor();
   const { role, isBusinessOwner } = useAcl();
@@ -67,6 +69,9 @@ const Navigation: React.FC = () => {
         icon: <LuNotebookText size={20} />,
         match: (p) => p.startsWith("/appointments"),
         customerOnly: true, // only customers
+      },
+      {
+        id: "owner-appointments", label: "نوبت‌ها", path: "/manage-appointments", icon: <MdOutlineCalendarMonth size={21}/>, match: (p) => p.startsWith("/manage-appointments") || p.startsWith("/owner-appointment"), ownerOnly: true,
       },
       {
         id: "services",
@@ -113,18 +118,19 @@ const Navigation: React.FC = () => {
         isVisible ? "translate-y-0" : "translate-y-[120%]"
       }`}
     >
-      <div className="mx-auto flex max-w-lg justify-around gap-1 rounded-2xl border border-white/20 bg-white/90 px-1 py-1.5 shadow-[0_-8px_30px_rgba(0,0,0,0.12)] backdrop-blur-xl dark:border-gray-600/50 dark:bg-gray-900/90">
+      <div className="nr-nav mx-auto flex max-w-lg items-stretch justify-around gap-0.5 rounded-2xl px-1 py-1.5">
         {visibleTabs.map((tab) => {
           const active = tab.match(location.pathname);
           return (
             <button
               key={tab.id}
               type="button"
+              aria-current={active ? "page" : undefined}
               onClick={() => navigate(tab.path)}
-              className={`relative flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-xl px-1 py-2 transition-all ${
+              className={`relative flex min-w-0 flex-1 flex-col items-center gap-1 rounded-xl px-0.5 py-1.5 transition-all ${
                 active
                   ? `${themeText[themeColor]} dark:text-${themeColor}-400`
-                  : "text-gray-400 dark:text-gray-500"
+                  : "text-gray-500 dark:text-gray-400"
               }`}
             >
               {active && (
@@ -133,9 +139,9 @@ const Navigation: React.FC = () => {
                 />
               )}
               <span
-                className={`flex h-9 w-9 items-center justify-center rounded-xl ${
+                className={`flex h-8 w-8 items-center justify-center rounded-xl ${
                   active
-                    ? `bg-${themeColor}-50 dark:bg-${themeColor}-900/40`
+                    ? `${themeBgSoft[themeColor]}`
                     : ""
                 }`}
               >
@@ -147,6 +153,10 @@ const Navigation: React.FC = () => {
             </button>
           );
         })}
+        <button type="button" aria-label="بیشتر، همه امکانات" onClick={()=>setIsSidebarOpen(true)} className="flex min-w-0 flex-1 flex-col items-center gap-1 rounded-xl px-0.5 py-1.5 text-gray-500 dark:text-gray-400">
+          <span className="flex size-8 items-center justify-center"><MdMenu size={23}/></span>
+          <span className="truncate text-[10px] font-medium">بیشتر</span>
+        </button>
       </div>
     </nav>
   );

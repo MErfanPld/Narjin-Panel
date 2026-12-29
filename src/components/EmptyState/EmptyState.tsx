@@ -36,15 +36,15 @@ const EmptyState: React.FC<EmptyStateProps> = ({
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.35, ease: "easeOut" }}
-      className={`flex flex-col items-center justify-center px-4 py-14 text-center ${className}`}
+      className={`flex flex-col items-center justify-center px-4 py-9 text-center ${className}`}
       role="status"
       aria-live="polite"
     >
       {icon ? (
         <div
-          className={`mb-5 flex h-20 w-20 items-center justify-center rounded-3xl bg-gray-100 text-gray-400 dark:bg-gray-800 dark:text-gray-500`}
+          className={`mb-5 flex h-16 w-16 items-center justify-center rounded-2xl border border-gray-200 bg-gray-100 text-gray-400 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400`}
         >
-          <div className={`text-4xl ${themeText[themeColor]}`}>{icon}</div>
+          <div className={`text-3xl ${themeText[themeColor]}`}>{icon}</div>
         </div>
       ) : null}
 

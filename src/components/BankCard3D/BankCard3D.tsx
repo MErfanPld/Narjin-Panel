@@ -333,7 +333,7 @@ const BankCard3D: React.FC<BankCard3DProps> = ({
 
   const cardBody = (
     <div
-      className={`relative w-full select-none rounded-2xl shadow-xl transition-transform duration-700 aspect-16/10 min-h-47.5 max-h-70 ${
+      className={`relative min-w-0 max-w-full w-full select-none rounded-2xl shadow-md transition-transform duration-700 aspect-16/10 min-h-47.5 max-h-70 ${
         disableFlip ? "" : "cursor-pointer"
       }`}
       style={{
@@ -508,12 +508,12 @@ const BankCard3D: React.FC<BankCard3DProps> = ({
 
   return (
     <div
-      className={`group relative w-full ${className}`}
+      className={`group relative min-w-0 max-w-full w-full ${className}`}
       style={{ perspective: "1200px" }}
     >
       {/* Action buttons — floating outside the card */}
       {showActions && (
-        <div className="absolute -top-3 left-3 z-20 flex gap-1 opacity-0 transition group-hover:opacity-100">
+        <div className="mb-3 flex justify-end gap-2">
           {onEdit && (
             <button
               type="button"
@@ -521,7 +521,7 @@ const BankCard3D: React.FC<BankCard3DProps> = ({
                 e.stopPropagation();
                 onEdit(card);
               }}
-              className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-gray-600 shadow-md transition hover:bg-gray-100 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700"
+              className="flex h-10 w-10 items-center justify-center rounded-xl border border-gray-200 bg-white text-gray-600 shadow-sm dark:border-gray-700 transition hover:bg-gray-100 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700"
               aria-label="ویرایش"
             >
               <FaEdit size={13} />
