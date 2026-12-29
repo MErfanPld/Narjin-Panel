@@ -127,7 +127,10 @@ const AppointmentCard: React.FC<AppointmentCardProps> = ({ appointment }) => {
             )}
           </p>
 
-          <p className="text-sm">{schedule(appointment)}</p><p>{paymentText(appointment)}</p>
+          <div className="mt-2 space-y-1 text-sm text-gray-800 dark:text-gray-100">
+            <p>{schedule(appointment)}</p>
+            <p>{paymentText(appointment)}</p>
+          </div>
           {(appointment.service?.price || appointment.service?.duration) && (
             <div className="mt-3 flex flex-wrap gap-3 text-xs text-gray-500 dark:text-gray-400">
               {appointment.service?.duration && (

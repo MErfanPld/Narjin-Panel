@@ -11,19 +11,15 @@ import { GetServicesItem } from "../../types/services";
 import PersianDayPicker from "../../components/PersianDayPicker/PersianDayPicker";
 import PersianTimePicker from "../../components/PersianTimePicker/PersianTimePicker";
 import Button from "../../components/Button/Button";
-import { useThemeColor } from "../../context/ThemeColor";
 import { useQueryClient } from "@tanstack/react-query";
-import { FaPencil, FaTrashCan } from "react-icons/fa6";
 import { useUpdateSlots } from "../../hooks/slots/useUpdateSlots";
 import { useRemoveSlots } from "../../hooks/slots/useRemoveSlots";
-import Dropdown from "../../components/Dropdown/Dropdown";
 import { motion } from "framer-motion";
 import { formatTime, toPersianLabel } from "../../utils/date";
 import { isoToJalali, todayIso, toPersianDigits } from "../../utils/jalali";
 import { useHasFeature } from "../../hooks/subscription/useHasFeature";
 import FeatureLocked from "../../components/FeatureLocked/FeatureLocked";
 import Loading from "../../components/Loading/Loading";
-import { themeText } from "../../utils/themeClasses";
 import { parseApiError } from "../../utils/parseApiError";
 import { FEATURE } from "../../constants/featureRoutes";
 
@@ -57,7 +53,7 @@ const AvailableTimes: React.FC = () => {
 
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [isUpdateOpen, setIsUpdateOpen] = useState(false);
-  const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<SlotsResponse | null>(null);
   const [isAvailable, setIsAvailable] = useState(true);
   const [filteredSlots, setFilteredSlots] = useState<
     "all" | "available" | "unavailable"
@@ -67,12 +63,11 @@ const AvailableTimes: React.FC = () => {
     FEATURE.services, // بازه‌های زمانی در بستهٔ «خدمات و زمان‌های قابل رزرو»
   );
 
-  const { data: slots, isPending, isError } = useGetSlots();
+  const { data: slots, isPending, isError, error, refetch } = useGetSlots();
   const addSlotMutation = useAddSlots();
   const updateSlotMutation = useUpdateSlots();
   const removeSlotMutation = useRemoveSlots();
   const { data: services } = useGetServices();
-  const { themeColor } = useThemeColor();
   const queryClient = useQueryClient();
 
   const handleAddSlot = (e: React.FormEvent) => {
@@ -162,6 +157,7 @@ const AvailableTimes: React.FC = () => {
     const slotId = toast.loading("درحال حذف زمان...");
     removeSlotMutation.mutate(id, {
       onSuccess: () => {
+        setDeleteTarget(null);
         toast.success("زمان حذف شد", { id: slotId });
         queryClient.invalidateQueries({ queryKey: ["slots"] });
       },
@@ -183,13 +179,23 @@ const AvailableTimes: React.FC = () => {
     }
   }, [slots, filteredSlots]);
 
+  const days = useMemo(() => {
+    const groups = new Map<string, SlotsResponse[]>();
+    for (const slot of [...filteredSlotsArray].sort((a, b) =>
+      a.date.localeCompare(b.date) || a.start_time.localeCompare(b.start_time))) {
+      const group = groups.get(slot.date);
+      if (group) group.push(slot);
+      else groups.set(slot.date, [slot]);
+    }
+    return Array.from(groups);
+  }, [filteredSlotsArray]);
+
   const allSlotsCount = slots?.length || 0;
   const availableSlotsCount =
     slots?.filter((slot) => slot.is_available).length || 0;
   const unavailableSlotsCount =
     slots?.filter((slot) => !slot.is_available).length || 0;
 
-  const freeSlots = slots?.filter((s) => s.is_available);
 
   if (featureLoading) return <Loading />;
 
@@ -212,8 +218,7 @@ const AvailableTimes: React.FC = () => {
       >
         <form onSubmit={handleAddSlot} className="space-y-4">
           <p className="rounded-xl bg-emerald-50 px-3 py-2 text-xs leading-5 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-200">
-            تاریخ را شمسی انتخاب کنید؛ برای سرور به‌صورت میلادی (YYYY-MM-DD)
-            ذخیره می‌شود.
+            روز، ساعت شروع و خدمت را انتخاب کنید.
           </p>
 
           <PersianDayPicker
@@ -223,7 +228,7 @@ const AvailableTimes: React.FC = () => {
             onChange={setDateValue}
             helperText={
               dateValue
-                ? `شمسی: ${formatJalali(dateValue)} · میلادی: ${dateValue}`
+                ? `شمسی: ${formatJalali(dateValue)}`
                 : "یک روز را از تقویم انتخاب کنید"
             }
           />
@@ -282,33 +287,6 @@ const AvailableTimes: React.FC = () => {
         }}
         title="بروزرسانی زمان"
       >
-        {!selectedSlot && (
-          <div className="mb-4 space-y-2">
-            <p className="text-xs text-gray-500">
-              یک زمان را برای ویرایش انتخاب کنید:
-            </p>
-            {freeSlots && freeSlots.length > 0 ? (
-              freeSlots.map((slot) => (
-                <button
-                  key={slot.id}
-                  type="button"
-                  onClick={() => openEditSlot(slot)}
-                  className="flex w-full items-center justify-between rounded-xl border border-gray-100 bg-slate-50 p-3 text-right dark:border-gray-600 dark:bg-gray-700"
-                >
-                  <span className="text-sm font-medium text-gray-800 dark:text-white">
-                    {toPersianLabel(slot.date)} — {formatTime(slot.start_time)}
-                  </span>
-                  <FaPencil className={themeText[themeColor]} />
-                </button>
-              ))
-            ) : (
-              <p className="text-sm text-gray-500">
-                زمان آزادی برای ویرایش نیست.
-              </p>
-            )}
-          </div>
-        )}
-
         {selectedSlot && (
           <form onSubmit={handleUpdateSlot} className="space-y-4">
             <p className="text-xs text-gray-400">
@@ -322,7 +300,7 @@ const AvailableTimes: React.FC = () => {
               onChange={setDateValue}
               helperText={
                 dateValue
-                  ? `شمسی: ${formatJalali(dateValue)} · میلادی: ${dateValue}`
+                  ? `شمسی: ${formatJalali(dateValue)}`
                   : undefined
               }
             />
@@ -370,9 +348,9 @@ const AvailableTimes: React.FC = () => {
               <button
                 type="button"
                 className="rounded-xl px-4 text-sm text-gray-500"
-                onClick={() => setSelectedSlot(null)}
+                onClick={() => setIsUpdateOpen(false)}
               >
-                بازگشت به لیست
+                انصراف
               </button>
             </div>
           </form>
@@ -381,49 +359,28 @@ const AvailableTimes: React.FC = () => {
 
       {/* ==================== DELETE MODAL ==================== */}
       <CustomModal
-        isOpen={isDeleteOpen}
-        onClose={() => setIsDeleteOpen(false)}
+        isOpen={!!deleteTarget}
+        onClose={() => setDeleteTarget(null)}
         title="حذف زمان آزاد"
       >
-        {freeSlots && freeSlots.length > 0 ? (
-          freeSlots.map((slot) => (
-            <div
-              key={slot.id}
-              className="relative mb-3 flex flex-col gap-1 rounded-e-xl border-s-2 border-s-red-500 bg-slate-100 p-3 dark:bg-gray-700"
-            >
-              <p className="text-sm text-gray-700 dark:text-gray-200">
-                {toPersianLabel(slot.date)} — {formatTime(slot.start_time)}
-              </p>
-              <button
-                type="button"
-                className="absolute left-3 top-3 text-lg text-red-500"
-                onClick={() => handleRemoveSlot(slot.id)}
-              >
-                <FaTrashCan />
-              </button>
-            </div>
-          ))
-        ) : (
-          <p className="text-sm text-gray-500">زمان آزادی برای حذف نیست.</p>
-        )}
+        {deleteTarget && <div className="space-y-4">
+          <p>زمان آزاد {toPersianLabel(deleteTarget.date)} ساعت {formatTime(deleteTarget.start_time)} حذف شود؟</p>
+          <div className="flex gap-4">
+            <button type="button" className="rounded-xl bg-red-700 px-4 py-2 text-white" disabled={removeSlotMutation.isPending} onClick={() => handleRemoveSlot(deleteTarget.id)}>حذف زمان</button>
+            <button type="button" onClick={() => setDeleteTarget(null)}>انصراف</button>
+          </div>
+        </div>}
       </CustomModal>
 
       {/* ==================== HEADER ==================== */}
       <div className="mt-8 flex items-center justify-between">
         <PageTitle title="زمان‌های در دسترس" />
-        <Dropdown
-          isAddOpen={isAddOpen}
-          setIsAddOpen={setIsAddOpen}
-          isUpdateOpen={isUpdateOpen}
-          setIsUpdateOpen={setIsUpdateOpen}
-          isDeleteOpen={isDeleteOpen}
-          setIsDeleteOpen={setIsDeleteOpen}
-        />
+        <Button type="button" onClick={() => setIsAddOpen(true)}>افزودن ساعت آزاد</Button>
       </div>
 
       {isError && (
         <p className="text-center text-sm text-rose-500">
-          خطا در بارگذاری زمان‌ها
+          {parseApiError(error)} <button type="button" className="underline" onClick={() => refetch()}>تلاش مجدد</button>
         </p>
       )}
 
@@ -479,12 +436,15 @@ const AvailableTimes: React.FC = () => {
 
         {filteredSlotsArray.length > 0 ? (
           <motion.div
-            className="grid w-full max-w-2xl grid-cols-1 gap-3 md:grid-cols-2"
+            className="w-full max-w-3xl space-y-5"
             variants={parentVariants}
             initial="hidden"
             animate="visible"
           >
-            {filteredSlotsArray.map((slot: SlotsResponse) => (
+            {days.map(([day, entries]) => <section key={day}>
+              <h2 className="mb-2 font-semibold text-gray-800 dark:text-gray-100">{toPersianLabel(day)}</h2>
+              <div className="grid gap-3 sm:grid-cols-2">
+              {entries.map(slot => (
               <motion.div
                 key={slot.id}
                 variants={childrenVariants}
@@ -494,15 +454,11 @@ const AvailableTimes: React.FC = () => {
                     : "border-rose-300 bg-rose-50 dark:border-rose-700 dark:bg-rose-900/30"
                 }`}
               >
-                <p className="text-sm font-semibold text-gray-800 dark:text-white">
-                  {toPersianLabel(slot.date)}
-                </p>
+                <p className="text-sm text-gray-700 dark:text-gray-200">{services?.find(service => service.id === slot.service)?.name}</p>
                 <p className="mt-1 text-lg font-bold text-gray-900 dark:text-gray-100">
                   {formatTime(slot.start_time)}
                 </p>
-                <p className="mt-0.5 text-xs text-gray-400" dir="ltr">
-                  {slot.date}
-                </p>
+
                 <span
                   className={`mt-2 inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${
                     slot.is_available
@@ -512,11 +468,17 @@ const AvailableTimes: React.FC = () => {
                 >
                   {slot.is_available ? "آزاد" : "رزرو شده"}
                 </span>
+                {slot.is_available && <div className="mt-3 flex gap-4 border-t border-emerald-200 pt-2 text-sm">
+                  <button type="button" className="min-h-11 font-semibold text-emerald-800 dark:text-emerald-200" onClick={() => openEditSlot(slot)}>ویرایش ساعت</button>
+                  <button type="button" className="min-h-11 text-red-700 dark:text-red-300" onClick={() => setDeleteTarget(slot)}>حذف</button>
+                </div>}
               </motion.div>
             ))}
+              </div>
+            </section>)}
           </motion.div>
         ) : (
-          !isPending && (
+          !isPending && !isError && (
             <p className="mt-8 text-gray-500">
               {filteredSlots === "all"
                 ? "زمانی برای نمایش وجود ندارد."

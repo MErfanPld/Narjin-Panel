@@ -1,4 +1,4 @@
-import { schedule } from "../../utils/booking";
+import { paymentText, schedule } from "../../utils/booking";
 import React, { useMemo } from "react";
 import { Link } from "react-router";
 import { motion } from "framer-motion";
@@ -614,7 +614,10 @@ const UserDashboardView: React.FC<{
             </span>
             <StatusChip status={a.status} label={a.get_status || a.status} />
           </div>
-          <p>{schedule(a)}</p>
+          <div className="mt-2 space-y-1 text-sm text-gray-800 dark:text-gray-100">
+            <p>{schedule(a)}</p>
+            {a.payment_status && <p>{paymentText(a)}</p>}
+          </div>
           {a.employee_name && (
             <p className="mt-1 truncate text-xs text-gray-500">
               {a.employee_name}

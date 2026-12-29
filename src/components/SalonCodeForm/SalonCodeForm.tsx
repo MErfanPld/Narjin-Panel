@@ -11,6 +11,7 @@ import {
 } from "react-icons/lu";
 import { motion, AnimatePresence } from "framer-motion";
 import toast from "react-hot-toast";
+import { parseApiError } from "../../utils/parseApiError";
 import { isAxiosError } from "axios";
 import { useResolveBusiness } from "../../hooks/business/useResolveBusiness";
 import { useJoinedBusiness } from "../../context/JoinedBusinessContext";
@@ -71,61 +72,8 @@ const SalonCodeForm: React.FC<SalonCodeFormProps> = ({
         onSuccess(safe);
       },
       onError: (error: unknown) => {
-        console.error("resolve error", error);
-
-        if (isAxiosError(error)) {
-          const status = error.response?.status;
-          const data = error.response?.data as
-            | { detail?: string | string[]; message?: string }
-            | undefined;
-
-          if (status === 401) {
-            toast.error("برای اتصال به سالن ابتدا وارد حساب کاربری شوید");
-            return;
-          }
-          if (status === 403) {
-            toast.error("دسترسی به این سالن مجاز نیست");
-            return;
-          }
-          if (status === 404) {
-            toast.error(
-              typeof data?.detail === "string"
-                ? data.detail
-                : "آرایشگاهی با این کد یافت نشد.",
-            );
-            return;
-          }
-          if (status === 400) {
-            const detail = data?.detail;
-            toast.error(
-              typeof detail === "string"
-                ? detail
-                : Array.isArray(detail)
-                  ? String(detail[0])
-                  : data?.message || "کد نامعتبر است",
-            );
-            return;
-          }
-
-          toast.error(
-            typeof data?.detail === "string"
-              ? data.detail
-              : `خطای سرور (${status ?? "شبکه"})`,
-          );
-          return;
-        }
-
-        // Non-Axios errors that still carry .response (from resolveBusiness)
-        const anyErr = error as {
-          response?: { status?: number; data?: { detail?: string } };
-          message?: string;
-        };
-        if (anyErr?.response?.data?.detail) {
-          toast.error(String(anyErr.response.data.detail));
-          return;
-        }
-
-        toast.error("خطا در اتصال به کسب‌وکار. دوباره تلاش کنید.");
+        const status = isAxiosError(error) ? error.response?.status : undefined;
+        toast.error(status === 404 ? "سالنی با این کد پیدا نشد. کد سالن را بررسی کنید." : parseApiError(error));
       },
     });
   };

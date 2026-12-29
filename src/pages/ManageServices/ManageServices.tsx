@@ -7,7 +7,7 @@ import { FaPencil } from "react-icons/fa6";
 import CustomModal from "../../components/CustomModal/CustomModal";
 import { FaRegTrashAlt, FaUser } from "react-icons/fa";
 import toast from "react-hot-toast";
-import { AxiosError } from "axios";
+import { parseApiError } from "../../utils/parseApiError";
 import { useQueryClient } from "@tanstack/react-query";
 import { useGetServices } from "../../hooks/services/useGetServices";
 import { useRemoveService } from "../../hooks/services/useRemoveService";
@@ -208,26 +208,7 @@ const ManageServices: React.FC = () => {
     };
 
     const onFail = (err: unknown) => {
-      const ax = err as AxiosError<Record<string, unknown> | string[]>;
-      const body = ax.response?.data;
-      let message = serviceIdToEdit
-        ? "خطا در بروزرسانی سرویس"
-        : "خطا در افزودن سرویس";
-
-      if (Array.isArray(body) && body[0]) message = String(body[0]);
-      else if (body && typeof body === "object") {
-        if (typeof (body as { detail?: string }).detail === "string") {
-          message = (body as { detail: string }).detail;
-        } else {
-          const first = Object.values(body).find(
-            (v) => Array.isArray(v) && v[0],
-          ) as string[] | undefined;
-          if (first?.[0]) message = String(first[0]);
-        }
-      }
-
-      toast.error(message, { id: toastId });
-      console.error(ax.response?.status, body);
+      toast.error(parseApiError(err), { id: toastId });
     };
 
     if (serviceIdToEdit) {

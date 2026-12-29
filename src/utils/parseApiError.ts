@@ -7,6 +7,25 @@ type ErrorBody =
   | Record<string, string[] | string>
   | string;
 
+const validationMessages: Record<string, string> = {
+  "This field is required.": "این قسمت را تکمیل کنید.",
+  "This field may not be blank.": "این قسمت را تکمیل کنید.",
+  "Enter a valid email address.": "نشانی ایمیل را بررسی کنید.",
+};
+
+function userMessage(value: unknown): string {
+  if (typeof value === "string") {
+    if (/<[^>]+>/.test(value)) return "";
+    return validationMessages[value] || (/[آ-ی]/.test(value) ? value : "");
+  }
+  if (Array.isArray(value)) return value.map(userMessage).filter(Boolean).join("، ");
+  if (value && typeof value === "object") {
+    return Object.entries(value).filter(([key]) => key !== "code")
+      .map(([, item]) => userMessage(item)).filter(Boolean).join("، ");
+  }
+  return "";
+}
+
 export function parseApiError(error: unknown): string {
   if (!error || typeof error !== "object") {
     return "خطای ناشناخته رخ داد.";
@@ -27,6 +46,8 @@ export function parseApiError(error: unknown): string {
   if (status === 401 && axiosError.config?.url?.includes("/accounts/login")) return "شماره موبایل یا رمز عبور صحیح نیست.";
   if (status === 503 && axiosError.config?.url?.includes("/accounts/register")) return "ارسال کد تأیید فعلاً ممکن نیست؛ چند دقیقه دیگر دوباره تلاش کنید.";
   if (status && status >= 500) return "مشکلی در ارتباط با سرور پیش آمده است. دوباره تلاش کنید.";
+  if (["ECONNABORTED", "ETIMEDOUT"].includes(axiosError.code ?? "")) return "پاسخ سرور طول کشید. دوباره تلاش کنید.";
+  if (status === 409) return userMessage(data) || "اطلاعات تغییر کرده است. صفحه را تازه کنید و دوباره تلاش کنید.";
   if (axiosError.code === "ERR_NETWORK") return "اتصال اینترنت خود را بررسی کنید.";
   if (data && typeof data === "object" && "code" in data && data.code === "duplicate_tracking_code") return "این کد پیگیری قبلاً ثبت شده است.";
   if (status === 401) {
@@ -50,27 +71,7 @@ export function parseApiError(error: unknown): string {
     if (code === "subscription_required") {
       return "برای استفاده از این بخش نیاز به اشتراک فعال دارید.";
     }
-    // سقف پلن / ویژگی خارج از پلن: پیام سرور برای کاربر قابل‌فهم است
-    if (
-      (code === "feature_limit_exceeded" || code === "feature_not_available") &&
-      typeof body.detail === "string"
-    ) {
-      return body.detail;
-    }
-
-    if (
-      typeof data === "object" &&
-      data &&
-      "detail" in data &&
-      (data as { detail?: unknown }).detail
-    ) {
-      const detail = (data as { detail: unknown }).detail;
-      if (typeof detail === "string") return detail;
-      if (typeof detail === "object" && detail && "message" in detail) {
-        return String((detail as { message?: string }).message);
-      }
-    }
-    return "دسترسی ندارید.";
+    return userMessage(body.detail) || "دسترسی ندارید.";
   }
 
   if (status === 404) {
@@ -81,37 +82,8 @@ export function parseApiError(error: unknown): string {
     return "این عملیات مجاز نیست.";
   }
 
-  if (!data) return "خطا در ارتباط با سرور.";
-
-  if (typeof data === "string") {
-    if (/^\s*<(?:!doctype|html|head|body|h1)\b/i.test(data)) {
-      return status === 400
-        ? "اطلاعات ارسالی پذیرفته نشد. فیلدها و تصویر را بررسی کنید."
-        : "خطا در ارتباط با سرور.";
-    }
-    return data;
-  }
-
-  if ("detail" in data && data.detail) return String(data.detail);
-  if ("error" in data && data.error) return String(data.error);
-
-  if ("non_field_errors" in data && Array.isArray(data.non_field_errors)) {
-    return data.non_field_errors.join("، ");
-  }
-
-  // field errors: { phone_number: ["..."], ... }
-  const fieldMessages: string[] = [];
-  for (const [key, value] of Object.entries(data)) {
-    if (key === "detail" || key === "error" || key === "non_field_errors")
-      continue;
-    if (Array.isArray(value)) {
-      fieldMessages.push(...value.map(String));
-    } else if (typeof value === "string") {
-      fieldMessages.push(value);
-    }
-  }
-
-  if (fieldMessages.length) return fieldMessages.join("، ");
-
-  return "خطایی رخ داد. لطفاً دوباره تلاش کنید.";
+  const message = userMessage(data);
+  if (message) return message;
+  if (status === 400 || status === 422) return "اطلاعات ارسالی پذیرفته نشد. مقدار فیلدها را بررسی کنید.";
+  return "درخواست انجام نشد. دوباره تلاش کنید.";
 }
