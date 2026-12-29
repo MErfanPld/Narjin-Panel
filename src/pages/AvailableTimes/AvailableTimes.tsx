@@ -107,12 +107,9 @@ export default function AvailableTimes() {
 
   return (
     <section dir="rtl" className="mx-auto w-full max-w-6xl min-w-0 space-y-5 px-1 pb-12 pt-5 text-gray-900 sm:px-2 dark:text-gray-100">
-      <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex min-w-0 items-center gap-3">
-          <div className="grid size-12 shrink-0 place-items-center rounded-2xl bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-200"><FiCalendar size={23} /></div>
-          <div className="min-w-0"><h1 className="text-xl font-extrabold sm:text-2xl">زمان‌های در دسترس</h1><p className="mt-1 text-xs leading-6 text-gray-500 sm:text-sm dark:text-gray-400">ساعت‌های قابل رزرو سالن را به تفکیک روز و خدمت مدیریت کنید.</p></div>
-        </div>
-        <button type="button" className={primary + " w-full shrink-0 sm:w-auto"} onClick={() => openAdd()} disabled={servicesPending || servicesError || !services?.length || busy}><FiPlus size={19} /> افزودن ساعت آزاد</button>
+      <header>
+        <h1 className="sr-only">زمان‌های در دسترس</h1>
+        <button type="button" className={primary + " w-full"} onClick={() => openAdd()} disabled={servicesPending || servicesError || !services?.length || busy}><FiPlus size={19} /> افزودن ساعت آزاد</button>
       </header>
 
       {servicesError && <div role="alert" className={surface + " flex flex-wrap items-center justify-between gap-2 p-4 text-sm text-rose-700 dark:text-rose-300"}>بارگذاری خدمات ناموفق بود. <button className={secondary} onClick={() => refetchServices()}>تلاش مجدد</button></div>}
